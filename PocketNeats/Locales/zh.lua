@@ -14,7 +14,7 @@ ns.T.zh = {
     RUMBLE = "暴击时震动", FARM_PLATE = "刷金面板", FARM_NOTE = "关闭后仍会统计", FARM_PLACE = "面板的位置", BY_XP = "在经验条旁",
     FARM_SIZE = "面板的大小", FARM_MOVE = "移动面板", VENDOR_ONLY = "全部按商人价格", VENDOR_ONLY_D = "不计拍卖行：只算商人给的价",
     AUTO_PAUSE = "在城市或离开时暂停", REPAIRS_OFF = "扣除修理费", CONS_OFF = "扣除消耗品", CONS_OFF_D = "本次使用的食物、水和药水",
-    MAIL = "计入邮件和拍卖", MAIL_D = "通常关闭：这不是战利品", GROUND = "在地面上绘制", GROUND_NONE = "缺少 PocketNeats_Ground 文件夹，其他功能正常",
+    MAIL = "计入邮件和拍卖", MAIL_D = "通常关闭：这不是战利品", GROUND = "在地面上绘制", GROUND_NONE = "缺少高度数据，其他功能正常",
     GROUND_D = "关闭：只有面板、小地图和地图，掌机更轻松", PRICE = "采集点上的价格", PRICE_D = "矿脉或草药的平均收益",
     HIGH = "超出我技能的采集点", HIGH_D = "也显示还不能采集的", PINS = "小地图上的圆环", GATHER_PLATE = "采集面板",
     GATHER_PLATE_D = "仅在采集开启时显示", GATHER_PLACE = "采集面板的位置", OVER_FARM = "在刷金面板上方", GATHER_SIZE = "采集面板的大小",

@@ -756,4 +756,36 @@ do
     PocketPrices = keep
 end
 
+-- prices of other addons: the first fresh one, else an old one; a broken addon or a hidden value is passed over
+do
+    local function eq(a, b, what) ok(a == b, what .. ": " .. tostring(a)) end
+    fresh() ns = W.Load()
+    eq(ns.AddonPrice(5), nil, "no price addon")
+    Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(who, id) return who == "PocketHelper" and id == 5 and 700 or nil end, GetAuctionAgeByItemID = function() return 9 end } } }
+    eq(ns.AddonPrice(5), 700, "an old price when there is no other") eq(ns.AddonPrice(6), nil, "a thing it never saw")
+    GulliAuction = { Price = function() return 800, 1 end, Ready = function() return false end }
+    eq(ns.AddonPrice(5), 700, "one that is not ready is passed over")
+    AuxForeverAPI = { GetLatestPrice = function() error("broken") end } NaowhForever = { AuctionPrice = function() return 900, time() end }
+    eq(ns.AddonPrice(5), 900, "the first fresh one") eq(ns.CleanCore.AuctionPrice(5), 900, "the cleaner asks the same")
+    GulliAuction.Ready = function() return true end eq(ns.AddonPrice(5), 800, "Gulli Vendor Flip first")
+    GulliAuction, Auctionator, AuxForeverAPI, NaowhForever = nil, nil, nil, nil
+    TSM_API = { GetCustomPriceValue = function(_, s) return s == "i:5" and -1 or nil end } Hammerprice = 5
+    eq(ns.AddonPrice(5), nil, "odd answers") TSM_API, Hammerprice = nil, nil
+end
+-- such a price never moves the live lots' price (it may be a bait lot); it only helps where nobody sells the thing
+do
+    local keep = PocketPrices
+    PocketPrices = nil Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function() return 4000 end } } }
+    for _, lots in ipairs({ true, false }) do
+        fresh()
+        W.Item{ id = 700010, name = "Cloth", class = 7, sub = 5, sell = 10, stack = 20 } W.Put(700010, 20)
+        ns = W.Load()
+        if lots then W.List(700010, 500, 60) end
+        W.Fire("AUCTION_HOUSE_SHOW") W.Run(20) W.Pad("PAD1") W.Run(3)
+        local p = (W.posts[1] or {}).price
+        ok(#W.posts == 1 and (lots and p > 300 and p <= 500 or not lots and p == 4000), "price with lots " .. tostring(lots) .. ": " .. tostring(p))
+    end
+    PocketPrices, Auctionator = keep, nil
+end
+
 io.write("ok, ", n, " checks\n")

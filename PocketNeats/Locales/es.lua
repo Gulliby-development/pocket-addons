@@ -14,7 +14,7 @@ ns.T.es = {
     RUMBLE = "Vibración con un crítico", FARM_PLATE = "Placa de farmeo", FARM_NOTE = "Apagada: sigue contando", FARM_PLACE = "Lugar de la placa", BY_XP = "junto a la barra de PX",
     FARM_SIZE = "Tamaño de la placa", FARM_MOVE = "Mover la placa", VENDOR_ONLY = "Todo a precio de vendedor", VENDOR_ONLY_D = "Sin subasta: solo lo que da un vendedor",
     AUTO_PAUSE = "Pausa en ciudad y al ausentarse", REPAIRS_OFF = "Restar reparaciones", CONS_OFF = "Restar consumibles", CONS_OFF_D = "Comida, agua y pociones usadas en la sesión",
-    MAIL = "Contar correo y subasta", MAIL_D = "Normalmente apagado: no es botín", GROUND = "Dibujar en el suelo", GROUND_NONE = "Faltan las carpetas PocketNeats_Ground, lo demás funciona",
+    MAIL = "Contar correo y subasta", MAIL_D = "Normalmente apagado: no es botín", GROUND = "Dibujar en el suelo", GROUND_NONE = "Faltan los datos de altura, lo demás funciona",
     GROUND_D = "Apagado: solo placa, minimapa y mapa, más ligero para la consola", PRICE = "Precio sobre los puntos", PRICE_D = "Lo que da de media una veta o una hierba",
     HIGH = "Puntos por encima de mi habilidad", HIGH_D = "Muestra también lo que aún no puedes recoger", PINS = "Anillos en el minimapa", GATHER_PLATE = "Placa de recolección",
     GATHER_PLATE_D = "Se ve solo con la recolección activa", GATHER_PLACE = "Lugar de la placa de recolección", OVER_FARM = "sobre la de farmeo", GATHER_SIZE = "Tamaño de la placa de recolección",

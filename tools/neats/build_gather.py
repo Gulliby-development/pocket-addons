@@ -77,10 +77,17 @@ loop = swap(read("Loop.lua"), "if not (stop and ns.db.waypoint) then return unpi
             "if ns.paused or not (stop and ns.db.waypoint) then return unpin() end")
 write("Loop.lua", loop)
 
-# The ground data comes as folders of its own, renamed for this addon
+# The ground data: our own folders where they are, else those of Gulli Gathering Ground
 ground = read("Ground.lua")
-for land in ("Azeroth", "Kalimdor", "Zephras"):
-    ground = swap(ground, f'"Gulli-GatheringGround_{land}"', f'"PocketNeats_Ground_{land}"')
+ground = swap(ground, "-- seconds before a data add-on", """-- (Pocket Neats: its own copy of the data comes first)
+local function dataAddon(instance)
+	local name = DATA_ADDON[instance]
+	local own = name and name:gsub("^Gulli%-GatheringGround", "PocketNeats_Ground")
+	local there = C_AddOns and C_AddOns.DoesAddOnExist
+	return own and there and there(own) and own or name
+end
+-- seconds before a data add-on""")
+ground = swap(ground, "local name = DATA_ADDON[instance]\n\tif not name", "local name = dataAddon(instance)\n\tif not name", 2)
 write("Ground.lua", ground)
 
 for name in ("GroundDots", "Circle", "Pins"):
