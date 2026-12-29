@@ -67,7 +67,9 @@ function W.Flat(west, north, height, cells)
         sc = 0, scells = "", steep = "", tc = #keys, tb = 5, tcells = list, tags = digits(8, 2) .. ("J/"):rep(8), taxi = {} }
 end
 W.loaded = {}
-C_AddOns.IsAddOnLoadable = function(name) if W.ground and name == "PocketNeats_Ground_Kalimdor" then return true end return false, "MISSING" end
+W.groundFolder = "PocketNeats_Ground"
+C_AddOns.DoesAddOnExist = function(name) return W.ground ~= nil and name == W.groundFolder .. "_Kalimdor" end
+C_AddOns.IsAddOnLoadable = function(name) if W.ground and name == W.groundFolder .. "_Kalimdor" then return true end return false, "MISSING" end
 C_AddOns.LoadAddOn = function(name)
     W.loaded[#W.loaded + 1] = name
     GulliGroundData = GulliGroundData or {} GulliGroundData[1] = W.ground()

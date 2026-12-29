@@ -68,7 +68,7 @@ function P.Build()
         local stack = m and m.mat or not m and not it.info.slots or false
         if stack and by[it.id] then by[it.id].count = by[it.id].count + it.count return end
         local row = { id = it.id, link = it.link, info = it.info, bag = it.bag, slot = it.slot, count = it.count,
-            dur = m and m.dur or 3, ref = m and m.ref, mat = stack, known = m and true or false, try = try }
+            dur = m and m.dur or 3, ref = m and m.ref, est = not m and ns.AddonPrice(it.id) or nil, mat = stack, known = m and true or false, try = try }
         row.name = stack and "m" .. it.id or it.bag .. ":" .. it.slot .. ":" .. it.link
         if stack then by[it.id] = row end
         rows[#rows + 1] = row
@@ -94,7 +94,7 @@ function P.Build()
         if a.known ~= b.known then return a.known end
         if not a.known and a.info.quality ~= b.info.quality then return a.info.quality > b.info.quality end
         if a.mat ~= b.mat then return a.mat end
-        local x, y = (a.ref or 0) * a.count, (b.ref or 0) * b.count
+        local x, y = (a.ref or a.est or 0) * a.count, (b.ref or b.est or 0) * b.count
         if x ~= y then return x > y end
         return a.name < b.name
     end)
@@ -129,8 +129,10 @@ end
 function P.Price(row)
     local got = answer(row)
     if not got then return nil end
-    local old = not row.ref and #got.lots == 0 and ns.db.seen[ns.KeyName(row.key)]
-    return ns.PickPrice(got.lots, row.ref or old and old.price, row.commodity), got.guess or old and true or nil
+    -- Another addon's price is the lowest lot it saw, bait included: it counts only when nobody sells the thing.
+    local seen = not row.ref and #got.lots == 0 and ns.db.seen[ns.KeyName(row.key)]
+    local old = seen and seen.price or not row.ref and #got.lots == 0 and row.est or nil
+    return ns.PickPrice(got.lots, row.ref or old, row.commodity), got.guess or old and true or nil
 end
 -- The house has answered, and still nothing tells a price: nobody sells it.
 function P.NoPrice(row) return answer(row) and not P.Price(row) or false end

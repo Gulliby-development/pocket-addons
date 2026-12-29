@@ -1,0 +1,8 @@
+{
+  "game_version": "1.60.1",
+  "projects": {
+    "GUI": { "name": "Pocket GUI", "id": null, "hold": true },
+    "Helper": { "name": "Pocket Helper", "id": null, "hold": true, "optional": ["auctionator"] },
+    "Neats": { "name": "Pocket Neats", "id": null, "hold": true, "optional": ["auctionator"] }
+  }
+}

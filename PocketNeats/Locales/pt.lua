@@ -14,7 +14,7 @@ ns.T.pt = {
     RUMBLE = "Vibração no crítico", FARM_PLATE = "Painel de farm", FARM_NOTE = "Desligado: continua contando", FARM_PLACE = "Lugar do painel", BY_XP = "junto à barra de XP",
     FARM_SIZE = "Tamanho do painel", FARM_MOVE = "Mover o painel", VENDOR_ONLY = "Tudo a preço de comerciante", VENDOR_ONLY_D = "Sem leilão: só o que o comerciante paga",
     AUTO_PAUSE = "Pausa na cidade e ao se ausentar", REPAIRS_OFF = "Descontar reparos", CONS_OFF = "Descontar consumíveis", CONS_OFF_D = "Comida, água e poções usadas na sessão",
-    MAIL = "Contar correio e leilão", MAIL_D = "Normalmente desligado: não é saque", GROUND = "Desenhar no chão", GROUND_NONE = "Faltam as pastas PocketNeats_Ground, o resto funciona",
+    MAIL = "Contar correio e leilão", MAIL_D = "Normalmente desligado: não é saque", GROUND = "Desenhar no chão", GROUND_NONE = "Faltam os dados de altura, o resto funciona",
     GROUND_D = "Desligado: só painel, minimapa e mapa, mais leve para o portátil", PRICE = "Preço sobre os pontos", PRICE_D = "Quanto rende em média um veio ou uma erva",
     HIGH = "Pontos acima da minha perícia", HIGH_D = "Mostra também o que você ainda não coleta", PINS = "Anéis no minimapa", GATHER_PLATE = "Painel de coleta",
     GATHER_PLATE_D = "Aparece só com a coleta ligada", GATHER_PLACE = "Lugar do painel de coleta", OVER_FARM = "acima do farm", GATHER_SIZE = "Tamanho do painel de coleta",

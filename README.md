@@ -38,7 +38,7 @@ The game's own frames (minimap, buffs, pad buttons, the places of the health bar
 - One folder is one addon. The rules are in [AGENTS.md](AGENTS.md).
 - Tests: `sh tools/ci/check.sh` (needs Lua 5.1).
 - Releases: the Release workflow, one addon at a time.
-- The way drawn on the ground needs a data package of about 107 MB. It is not in this repository.
+- The way drawn on the ground needs a data package of about 107 MB. It is not in this repository. The folders `PocketNeats_Ground_*` or those of Gulli Gathering Ground both work.
 
 </details>
 

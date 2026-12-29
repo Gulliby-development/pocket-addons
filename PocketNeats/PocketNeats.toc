@@ -14,7 +14,7 @@
 ## Version: 1.10.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\Ability_DualWield
-## OptionalDeps: PocketGUI, PocketPrices, PocketHelper, EllesmereUI, EllesmereUIDamageMeters, Gulli-Gathering, BattleTextForever
+## OptionalDeps: PocketGUI, PocketPrices, PocketHelper, EllesmereUI, EllesmereUIDamageMeters, Gulli-Gathering, BattleTextForever, Gulli-VendorFlip, Auctionator, auxForever, NaowhForever, TradeSkillMaster, Hammerprice
 ## AddonCompartmentFunc: PocketNeats_Toggle
 ## SavedVariables: PocketNeatsDB
 ## SavedVariablesPerCharacter: PocketNeatsCharDB

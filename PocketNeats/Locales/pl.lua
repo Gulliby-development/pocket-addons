@@ -14,7 +14,7 @@ ns.T.pl = {
     RUMBLE = "Wibracja przy krytyku", FARM_PLATE = "Tabliczka farmienia", FARM_NOTE = "Wyłączona: i tak liczy", FARM_PLACE = "Miejsce tabliczki", BY_XP = "przy pasku PD",
     FARM_SIZE = "Rozmiar tabliczki", FARM_MOVE = "Przesuń tabliczkę", VENDOR_ONLY = "Wszystko po cenie handlarza", VENDOR_ONLY_D = "Bez aukcji: tylko tyle, ile da handlarz",
     AUTO_PAUSE = "Pauza w mieście i gdy odejdę", REPAIRS_OFF = "Odejmuj naprawy", CONS_OFF = "Odejmuj zużycie", CONS_OFF_D = "Jedzenie, woda i mikstury zużyte w sesji",
-    MAIL = "Licz pocztę i aukcje", MAIL_D = "Zwykle wyłączone: to nie łup", GROUND = "Rysuj na ziemi", GROUND_NONE = "Brakuje folderów PocketNeats_Ground, reszta działa",
+    MAIL = "Licz pocztę i aukcje", MAIL_D = "Zwykle wyłączone: to nie łup", GROUND = "Rysuj na ziemi", GROUND_NONE = "Brakuje danych o wysokości, reszta działa",
     GROUND_D = "Wyłączone: tylko tabliczka, minimapa i mapa, lżej dla konsoli", PRICE = "Cena nad miejscami", PRICE_D = "Ile średnio daje żyła lub zioło",
     HIGH = "Miejsca ponad moją umiejętność", HIGH_D = "Pokazuj też to, czego jeszcze nie zbierzesz", PINS = "Kółka na minimapie", GATHER_PLATE = "Tabliczka zbierania",
     GATHER_PLATE_D = "Widoczna tylko podczas zbierania", GATHER_PLACE = "Miejsce tabliczki zbierania", OVER_FARM = "nad farmieniem", GATHER_SIZE = "Rozmiar tabliczki zbierania",

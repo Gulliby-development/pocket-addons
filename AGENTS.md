@@ -39,8 +39,8 @@ Addons for WoW Forever (Vanilla content on the Retail engine, `## Interface: 160
 
 ## Data
 
-- **Prices**: no price list is committed here. The addons read the optional addon `PocketPrices` (`PocketPrices.Raw`, `PocketPrices.VendorBetter`; see `PocketHelper/Data.lua` and `PocketNeats/Farm/Prices.lua`) and work without it from live auctions. Tests use the invented ones of `tests/prices.lua`.
-- **Ground**: `ground/` has only the TOCs of the height data packages. The data itself (about 107 MB) is never committed.
+- **Prices**: no price list is committed here. The addons read the optional addon `PocketPrices` (`PocketPrices.Raw`, `PocketPrices.VendorBetter`; see `PocketHelper/Data.lua` and `PocketNeats/Farm/Prices.lua`) and work without it from live auctions. Prices of other addons (Gulli Vendor Flip, Auctionator, Aux Forever, Naowh Forever, TSM, Hammerprice) come only through `ns.AddonPrice` (`PocketHelper/Prices.lua`) and the same list in `PocketNeats/Farm/Rules.lua`: a new price addon goes into both, with its folder in both `OptionalDeps`. Such a price is the lowest lot seen, so it never moves a live price and never sends a thing to a vendor by itself. Tests use the invented ones of `tests/prices.lua`.
+- **Ground**: `ground/` has only the TOCs of the height data packages. The data itself (about 107 MB) is never committed. Pocket Neats takes the folders `PocketNeats_Ground_*`, else those of the public package Gulli Gathering Ground (`Gulli-GatheringGround_*`); both fill `GulliGroundData`.
 - Generated files say so at the top; change the generator in `tools/<name>/` and run it again: `PocketNeats/Farm`, `Gather`, `Engine`, `SuppliesData.lua`; `PocketHelper/BuffData.lua`, `Builds.lua`, `CleanCore.lua`, `CleanData.lua`, `Dungeons.lua`.
 - Code or data from another project goes in only when its licence fits GPL-3.0, with a line in that addon's `LICENSES.txt`. Nothing is taken from an "All Rights Reserved" addon: only its public behaviour is used.
 
@@ -67,4 +67,4 @@ sh tools/ci/check.sh          # syntax, TOCs and every test
 
 `.github/workflows/release.yml` releases one addon at a time from `main`: Actions, Release, "Run workflow", with `addon` GUI, Helper or Neats. It runs the checks, packs `Pocket<Name>-<version>-forever.zip` and `release.json`, and makes the release `<Name>-v<version>`. Without `publish` it stays a draft that only the owner sees. It refuses a version that is already released.
 
-Nothing goes to CurseForge until the owner says so.
+**CurseForge**: each addon has a project of its own (owner's decision). `.github/workflows/curseforge.yml` uploads the newest published release of one addon (`tools/curseforge/upload.py`, ids in `projects.json`): after a release at most one file an hour, by hand at once. A project without an id or with `"hold": true` is never uploaded, and only the owner's word takes a hold away. Nothing is published, there or on GitHub, until the owner says so.

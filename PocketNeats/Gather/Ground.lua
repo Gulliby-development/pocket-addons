@@ -19,7 +19,14 @@ for i = 1, 64 do DEC[byte(ALPHA, i)] = i - 1 end
 
 local OFFSET_XY, OFFSET_Z = 17100, 4000
 
-local DATA_ADDON = { [0] = "PocketNeats_Ground_Azeroth", [1] = "PocketNeats_Ground_Kalimdor", [2991] = "PocketNeats_Ground_Zephras" }
+local DATA_ADDON = { [0] = "Gulli-GatheringGround_Azeroth", [1] = "Gulli-GatheringGround_Kalimdor", [2991] = "Gulli-GatheringGround_Zephras" }
+-- (Pocket Neats: its own copy of the data comes first)
+local function dataAddon(instance)
+	local name = DATA_ADDON[instance]
+	local own = name and name:gsub("^Gulli%-GatheringGround", "PocketNeats_Ground")
+	local there = C_AddOns and C_AddOns.DoesAddOnExist
+	return own and there and there(own) and own or name
+end
 -- seconds before a data add-on that did not load is asked for again (the player may have enabled it meanwhile)
 local RETRY = 20
 local loads = {} -- [instance] = { failed, reason, retryAt }
@@ -31,7 +38,7 @@ local function packed(instance)
 end
 
 local function loadData(instance)
-	local name = DATA_ADDON[instance]
+	local name = dataAddon(instance)
 	if not name then return end
 	local info = loads[instance] or {}
 	loads[instance] = info
@@ -70,7 +77,7 @@ end
 -- "off" (installed, switched off in the game's list) or "none" (not installed, or no data for this place).
 function Ground.State(instance)
 	if rawget(graphs, instance) then return "ready" end
-	local name = DATA_ADDON[instance]
+	local name = dataAddon(instance)
 	if not name then return "none" end
 	local able = C_AddOns and C_AddOns.IsAddOnLoadable
 	if not able then return "none" end

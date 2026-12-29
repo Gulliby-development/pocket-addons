@@ -94,4 +94,10 @@ go("Место плашки сбора") W.Pad("PAD1") eq(PN.db.gatherWhere, "ba
 W.Fire("PLAYER_LOGOUT") W.Fire("PLAYER_ENTERING_WORLD", false, true) W.Run(3) ok(ns.Following() and plate(), "goes on after a loading screen") clean()
 W.addons["Gulli-Gathering"] = true H.Update() ok(not plate() and ns.paused, "steps back for Gulli Gathering") V.Open(V.GATHER) eq(#V.list, 0, "says why") ok(V.empty:find("Gulli Gathering"), "by name") W.Pad("PAD2") W.addons["Gulli-Gathering"] = nil
 H.Off() W.Run(3) eq(dots(), 0, "nothing drawn") ok(not plate(), "no plate") clean()
-W.map, W.east, W.north, W.ground, W.way = 1413, nil, nil, nil, nil
+W.map, W.east, W.north, W.way = 1413, nil, nil, nil
+
+-- the ground data: our own folder wins, else the public package, else none
+local chunk = loadfile("PocketNeats/Gather/Ground.lua")
+local function fresh(folder) W.groundFolder = folder local n = { PN = { Gather = { Kit = {} } } } chunk("PocketNeats", n) return n.PN.Gather.Kit.Ground end
+eq(fresh("PocketNeats_Ground").State(1), "there", "our own folder") eq(fresh("Gulli-GatheringGround").State(1), "there", "Gulli Gathering Ground") eq(fresh("Other").State(1), "none", "nothing installed")
+W.groundFolder, W.ground = "PocketNeats_Ground", nil clean()
