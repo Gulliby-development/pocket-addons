@@ -6,6 +6,7 @@ HG.S = S
 
 S.FONT = "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\FiraSans-Medium.ttf"
 S.BOLD = "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\FiraSans-Bold.ttf"
+if ns.lang == "zh" then S.FONT, S.BOLD = STANDARD_TEXT_FONT, STANDARD_TEXT_FONT end -- ours has no Chinese signs, the game's own font there has
 S.FLAT = "Interface\\Buttons\\WHITE8X8"
 S.GOLD, S.TEXT, S.MUTED = { .93, .74, .36 }, { .96, .92, .85 }, { .69, .62, .52 }
 S.GOOD, S.WARN, S.BAD = { .45, .78, .35 }, { .95, .75, .25 }, { .85, .28, .22 }

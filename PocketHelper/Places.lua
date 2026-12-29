@@ -1,13 +1,14 @@
 -- The two buttons over the game: where they stand. Pocket GUI's Unlock mode moves them when that addon is there;
 -- it is only asked, never needed: without it they stand where they always did.
 local _, ns = ...
+local L = ns.L
 local P = {}
 ns.Places = P
 local I = "Interface\\Icons\\"
 -- w, h, the left edge beside Pocket GUI (clear of the counter under its chat), and how far under the top edge: alone, under Pocket GUI's guide hint, and under Polestar's arrow in it
 P.list = {
-    search = { title = "Поиск группы", icon = I .. "INV_Misc_GroupLooking", w = 236, h = 44, top = 52, low = 82, arrow = 142 },
-    room = { title = "Сумки полны", icon = I .. "INV_Misc_Bag_08", w = 330, h = 44, x = 444, top = 100, low = 148, arrow = 190 },
+    search = { title = L.PLACE_SEARCH, icon = I .. "INV_Misc_GroupLooking", w = 236, h = 44, top = 52, low = 82, arrow = 142 },
+    room = { title = L.PLACE_BAGS, icon = I .. "INV_Misc_Bag_08", w = 330, h = 44, x = 444, top = 100, low = 148, arrow = 190 },
 }
 local function readable(v) return not (issecretvalue and issecretvalue(v)) end
 local function num(v) if readable(v) and type(v) == "number" and v == v and math.abs(v) < 1e5 then return v end end
@@ -82,7 +83,7 @@ ns.On("DISPLAY_SIZE_CHANGED", function() for key in pairs(P.list) do P.Lay(key) 
 
 -- The look of what lies over the game: a see-through black ground with a bright line at its foot, and Pocket GUI's
 -- letters when it is there
-local BOLD = "Interface\\AddOns\\PocketGUI\\Fonts\\FiraSans-Bold.ttf"
+local BOLD = ns.lang == "zh" and STANDARD_TEXT_FONT or "Interface\\AddOns\\PocketGUI\\Fonts\\FiraSans-Bold.ttf" -- that one has no Chinese signs
 function P.Look(f, r, g, b)
     local back = f:CreateTexture(nil, "BACKGROUND")
     back:SetColorTexture(0, 0, 0, .6)

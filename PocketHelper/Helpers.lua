@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- The small automations: trainer, repair, mail, loot, containers, invitations and the like.
 
 -- With the gamepad interface a window of the game's is never closed from here: closing it runs the game's code that
@@ -46,7 +47,7 @@ local function learn(round, spent, count)
     end
     count = count + bought
     if bought > 0 and round < 8 then return C_Timer.After(.7, function() learn(round + 1, spent, count) end) end
-    if count > 0 then ns.Print(("выучено умений: %d за %s"):format(count, ns.Money(spent))) end
+    if count > 0 then ns.Print(L.LEARNED:format(count, ns.Money(spent))) end
 end
 ns.On("TRAINER_SHOW", function()
     trainer = true
@@ -104,7 +105,7 @@ function ns.Uprank()
             done[swap[id]] = true
         end
     end)
-    for id in pairs(done) do ns.Print("на панели новый ранг: " .. (C_Spell.GetSpellLink and C_Spell.GetSpellLink(id) or C_Spell.GetSpellName(id) or id)) end
+    for id in pairs(done) do ns.Print(L.NEW_RANK .. (C_Spell.GetSpellLink and C_Spell.GetSpellLink(id) or C_Spell.GetSpellName(id) or id)) end
 end
 local function ranksSoon() ns.Later("ranks", 1.5, ns.Uprank) end
 ns.On("SPELLS_CHANGED", ranksSoon)
@@ -119,11 +120,11 @@ local function repair(last)
     if not can or (cost or 0) <= 0 then return end
     if cost > GetMoney() then
         -- The sale may bring what is missing.
-        if last then ns.Print("не хватает денег на починку: " .. ns.Money(cost)) else C_Timer.After(6, function() repair(true) end) end
+        if last then ns.Print(L.NO_REPAIR .. ns.Money(cost)) else C_Timer.After(6, function() repair(true) end) end
         return
     end
     RepairAllItems(false)
-    ns.Print("починка: " .. ns.Money(cost))
+    ns.Print(L.REPAIRED .. ns.Money(cost))
 end
 ns.On("MERCHANT_SHOW", function() shop = true repair() end)
 ns.On("MERCHANT_CLOSED", function() shop = false end)
@@ -156,9 +157,9 @@ local function finishMail(m)
     mail = nil
     local parts = {}
     if m.money > 0 then parts[#parts + 1] = ns.Money(m.money) end
-    if m.items > 0 then parts[#parts + 1] = "предметов: " .. m.items end
-    if #parts > 0 then ns.Print("из почты забрано " .. table.concat(parts, ", ")) end
-    if m.full then ns.Print("в сумках нет места, часть писем осталась") end
+    if m.items > 0 then parts[#parts + 1] = L.MAIL_ITEMS .. m.items end
+    if #parts > 0 then ns.Print(L.MAIL_TOOK .. table.concat(parts, ", ")) end
+    if m.full then ns.Print(L.MAIL_FULL) end
     ns.CheckGear()
 end
 local function mailStep(m)
@@ -300,7 +301,7 @@ function openNext()
     if free() < ROOM then -- room made in the bags is an event
         if not toldRoom or GetTime() - toldRoom > 600 then
             toldRoom = GetTime()
-            ns.Print("не открываю " .. (i.hyperlink or "находку") .. ": в сумках нужно " .. ROOM .. " свободных места")
+            ns.Print(L.NOT_OPENING:format(i.hyperlink or L.A_FIND, ROOM))
         end
         return
     end
@@ -346,7 +347,7 @@ function wearBag()
     C_Container.PickupContainerItem(best.bag, best.slot)
     PutItemInBag(place)
     if CursorHasItem and CursorHasItem() then return ClearCursor() end
-    ns.Print("надета сумка " .. best.link)
+    ns.Print(L.BAG_ON .. best.link)
 end
 for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED" }) do ns.On(e, function() ns.Later("bag", 1.5, wearBag) end) end
 
@@ -372,7 +373,7 @@ local function accept()
     if (S.GetSummonConfirmTimeLeft() or 0) <= 0 then summoned = nil return end
     if InCombatLockdown() or UnitAffectingCombat("player") then return end -- the end of the fight asks again
     summoned = nil
-    ns.Print(("принимаю призыв: %s, зовёт %s"):format(S.GetSummonConfirmAreaName() or "?", S.GetSummonConfirmSummoner() or "?"))
+    ns.Print(L.SUMMON_FROM:format(S.GetSummonConfirmAreaName() or "?", S.GetSummonConfirmSummoner() or "?"))
     S.ConfirmSummon()
     ns.HidePopup("CONFIRM_SUMMON")
 end
@@ -395,7 +396,7 @@ ns.On("PARTY_INVITE_REQUEST", function(name, ...)
     if IsInGroup() then return end
     local guid = select(7, ...)
     if friend(guid) and ns.Does("friends") or ns.Group.on and ns.Does("strangers") then
-        ns.Print("вступаю в группу: " .. (ns.Secret(name) and "?" or tostring(name)))
+        ns.Print(L.JOINING .. (ns.Secret(name) and "?" or tostring(name)))
         AcceptGroup()
         joining = true
     end

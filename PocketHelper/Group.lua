@@ -1,15 +1,16 @@
 local _, ns = ...
+local L = ns.L
 -- Fills a dungeon group from the game's own group finder. The game wants a press for the listing
 -- and for each search, one thing a press; the invitations go out by themselves.
 -- The way it judges listings and answers follows Auto Group Finder by Rasalas (MIT, LICENSES.txt).
 
 local G = { on = false, pending = {}, roleOf = {}, skip = {}, found = {}, picked = {}, results = 0 }
 ns.Group = G
-local L = C_LFGList
+local LFG = C_LFGList
 local ROLES = { "TANK", "HEALER", "DAMAGER" }
 local NEED = { TANK = 1, HEALER = 1, DAMAGER = 3 }
-local NAME = { TANK = "Танк", HEALER = "Лекарь", DAMAGER = "Боец" }
-local LOW = { TANK = "танк", HEALER = "лекарь", DAMAGER = "боец" }
+local NAME = { TANK = L.ROLE_TANK, HEALER = L.ROLE_HEALER, DAMAGER = L.ROLE_DAMAGER }
+local LOW = { TANK = L.R_TANK, HEALER = L.R_HEALER, DAMAGER = L.R_DAMAGER }
 local ICON = { TANK = "Interface\\Icons\\INV_Shield_06", HEALER = "Interface\\Icons\\Spell_Holy_FlashHeal", DAMAGER = "Interface\\Icons\\Ability_DualWield" }
 local CAN = { WARRIOR = { "TANK", "DAMAGER" }, PALADIN = { "TANK", "HEALER", "DAMAGER" }, DRUID = { "TANK", "HEALER", "DAMAGER" },
     PRIEST = { "HEALER", "DAMAGER" }, SHAMAN = { "HEALER", "DAMAGER" } }
@@ -40,10 +41,10 @@ end
 
 function G.Dungeons()
     local out, level, seen = {}, UnitLevel("player"), {}
-    if not (L and L.GetAvailableActivities) then return out end
+    if not (LFG and LFG.GetAvailableActivities) then return out end
     local function take(list)
         for _, id in ipairs(list or {}) do
-            local a = not seen[id] and L.GetActivityInfoTable(id)
+            local a = not seen[id] and LFG.GetActivityInfoTable(id)
             seen[id] = true
             if a and (a.maxNumPlayers or 5) <= 5 then
                 local lo, hi = a.minLevelSuggestion or 0, a.maxLevelSuggestion or 0
@@ -54,9 +55,9 @@ function G.Dungeons()
             end
         end
     end
-    take(L.GetAvailableActivities(DUNGEONS))
-    take(L.GetAvailableActivities(DUNGEONS, 0))
-    for _, g in ipairs(L.GetAvailableActivityGroups and L.GetAvailableActivityGroups(DUNGEONS) or {}) do take(L.GetAvailableActivities(DUNGEONS, g)) end
+    take(LFG.GetAvailableActivities(DUNGEONS))
+    take(LFG.GetAvailableActivities(DUNGEONS, 0))
+    for _, g in ipairs(LFG.GetAvailableActivityGroups and LFG.GetAvailableActivityGroups(DUNGEONS) or {}) do take(LFG.GetAvailableActivities(DUNGEONS, g)) end
     table.sort(out, function(a, b)
         if a.lo ~= b.lo then return a.lo > b.lo end
         return a.name < b.name
@@ -109,18 +110,18 @@ local function mayInvite() return not IsInGroup() or UnitIsGroupLeader("player")
 ---- What the search found ------------------------------------------------------------------------------
 function G.Read()
     G.found = {}
-    local _, ids = L.GetSearchResults()
+    local _, ids = LFG.GetSearchResults()
     local here, level = {}, {}
     for _, m in ipairs(members()) do here[m.key] = true end
     for _, id in ipairs(chosen()) do
-        local a = L.GetActivityInfoTable(id)
+        local a = LFG.GetActivityInfoTable(id)
         level[id] = a and (a.minLevelSuggestion or 0) or 0
     end
     for _, id in ipairs(ids or {}) do
-        local r = L.GetSearchResultInfo(id)
+        local r = LFG.GetSearchResultInfo(id)
         if readable(r, "isDelisted", "hasSelf", "numMembers", "leaderName", "activityIDs", "age") and not r.isDelisted and not r.hasSelf
             and r.numMembers == 1 and r.leaderName then
-            local p, key = L.GetSearchResultLeaderInfo(id), keyOf(r.leaderName)
+            local p, key = LFG.GetSearchResultLeaderInfo(id), keyOf(r.leaderName)
             local fits
             for _, a in ipairs(r.activityIDs or {}) do if G.picked[a] then fits = math.min(fits or 99, level[a]) end end
             if fits and readable(p, "lfgRoles", "level") and p.lfgRoles and not here[key] and not G.pending[key]
@@ -153,7 +154,7 @@ function G.Invite()
                 local p = { role = role, name = c.name, at = GetTime() }
                 G.pending[c.key], G.roleOf[c.key] = p, role
                 C_PartyInfo.InviteUnit(c.name)
-                ns.Print(("зову: %s (%s)"):format(short(c.name), LOW[role]))
+                ns.Print(L.INVITING:format(short(c.name), LOW[role]))
                 C_Timer.After(INVITE_WAIT, function() if G.pending[c.key] == p then G.Refused(c.key) end end)
             end
         end
@@ -165,7 +166,7 @@ function G.Refused(key, why)
     local p = G.pending[key]
     if not p then return end
     G.pending[key], G.skip[key] = nil, GetTime() + REFUSED
-    ns.Print(short(p.name) .. ": " .. (why or "не ответил"))
+    ns.Print(short(p.name) .. ": " .. (why or L.NO_ANSWER))
     G.Invite()
 end
 
@@ -177,8 +178,8 @@ local function pattern(fmt)
 end
 ns.On("CHAT_MSG_SYSTEM", function(msg)
     if not next(G.pending) or ns.Secret(msg) then return end
-    lines = lines or { { pattern(ERR_DECLINE_GROUP_S), "отказ" }, { pattern(ERR_ALREADY_IN_GROUP_S), "уже в группе" },
-        { pattern(ERR_BAD_PLAYER_NAME_S), "не в сети" }, { pattern(ERR_IGNORING_YOU_S), "не принимает приглашения" } }
+    lines = lines or { { pattern(ERR_DECLINE_GROUP_S), L.DECLINED }, { pattern(ERR_ALREADY_IN_GROUP_S), L.IN_GROUP_ALREADY },
+        { pattern(ERR_BAD_PLAYER_NAME_S), L.OFFLINE }, { pattern(ERR_IGNORING_YOU_S), L.IGNORES } }
     for _, l in ipairs(lines) do
         local name = l[1] and msg:match(l[1])
         name = name and (name:match("%[(.-)%]") or name)
@@ -192,7 +193,7 @@ end)
 
 ---- The presses ---------------------------------------------------------------------------------------
 local function say(text) G.note = text ns.Refresh() end
-local function listed() return L.HasActiveEntryInfo and L.HasActiveEntryInfo() or false end
+local function listed() return LFG.HasActiveEntryInfo and LFG.HasActiveEntryInfo() or false end
 
 local function list()
     local role = G.Role()
@@ -200,29 +201,29 @@ local function list()
         pcall(C_LFGListRoles.SetRoles, { tank = role == "TANK", healer = role == "HEALER", dps = role == "DAMAGER" })
     end
     G.listTries = (G.listTries or 0) + 1
-    L.CreateListing({ activityIDs = chosen(), generalPlaystyle = STYLE, newPlayerFriendly = false, voiceMode = 0 })
-    say("Объявление выставлено. Нажимай «Искать», пока группа не соберётся")
+    LFG.CreateListing({ activityIDs = chosen(), generalPlaystyle = STYLE, newPlayerFriendly = false, voiceMode = 0 })
+    say(L.LISTED)
 end
 -- One press does one thing: put the listing up, or search.
 function G.Press()
     ns.Share.note = nil
     if InCombatLockdown() then return end
-    if not L then return end
+    if not LFG then return end
     if not G.on then return G.Start() end
     if G.done then return G.Stop() end
-    if not mayInvite() then return say("Приглашать может только лидер группы") end
+    if not mayInvite() then return say(L.LEADER_ONLY) end
     if not listed() and (G.listTries or 0) < 2 then return list() end
     if G.searching and GetTime() - G.searching < 8 then return end
-    if GetTime() - (G.searched or 0) < SEARCH_WAIT then return say("Секунду, игра не даёт искать так часто") end
+    if GetTime() - (G.searched or 0) < SEARCH_WAIT then return say(L.TOO_SOON) end
     G.searching, G.searched, G.note = GetTime(), GetTime(), nil
-    L.Search(DUNGEONS, 0, 0, nil, false, nil, chosen())
+    LFG.Search(DUNGEONS, 0, 0, nil, false, nil, chosen())
     ns.Refresh()
     G.Chip()
 end
 function G.Start(v)
     if #chosen() == 0 and v and v.id then G.picked[v.id] = true end
-    if #chosen() == 0 then return say("Сначала выбери данж") end
-    if not mayInvite() then return say("Приглашать может только лидер группы") end
+    if #chosen() == 0 then return say(L.PICK_FIRST) end
+    if not mayInvite() then return say(L.LEADER_ONLY) end
     G.on, G.done, G.listTries, G.searching, G.searched, G.note = true, nil, 0, nil, nil, nil
     G.found, G.results, G.since = {}, 0, GetTime()
     if listed() then G.listTries = 2 end
@@ -234,7 +235,7 @@ end
 function G.Stop()
     G.on, G.done, G.searching, G.note = false, nil, nil, nil
     G.pending = {}
-    if listed() and L.RemoveListing and (not IsInGroup() or UnitIsGroupLeader("player")) then pcall(L.RemoveListing) end
+    if listed() and LFG.RemoveListing and (not IsInGroup() or UnitIsGroupLeader("player")) then pcall(LFG.RemoveListing) end
     ns.Refresh()
     G.Chip()
 end
@@ -248,17 +249,17 @@ function check()
     if not G.on then return end
     for _, m in ipairs(members()) do G.pending[m.key] = nil end
     if IsInGroup() and not mayInvite() then
-        ns.Print("ты в чужой группе, поиск остановлен")
+        ns.Print(L.NOT_MINE)
         G.on, G.done, G.pending = false, nil, {}
     else
         local _, room = G.Open()
         if room <= 0 and not G.done then
             G.done = true
-            ns.Print("|cff60d060группа собрана!|r")
+            ns.Print("|cff60d060" .. L.FULL_NOW .. "|r")
             if PlaySound and SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK, "Master") end
         elseif room > 0 and G.done then
             G.done, G.listTries = nil, 0
-            ns.Print("кто-то ушёл, ищу замену: нажми «Искать»")
+            ns.Print(L.LEFT_US)
         end
         if not G.done then G.Invite() end
     end
@@ -277,7 +278,7 @@ end)
 ns.On("LFG_LIST_SEARCH_FAILED", function()
     if G.on and G.searching then
         G.searching = nil
-        say("Поиск не ответил, нажми ещё раз")
+        say(L.SEARCH_SILENT)
     end
 end)
 for _, e in ipairs({ "LFG_LIST_ACTIVE_ENTRY_UPDATE", "LFG_LIST_ENTRY_EXPIRED_TIMEOUT" }) do
@@ -304,32 +305,32 @@ function G.Chip()
     chip:SetShown(G.on and not InCombatLockdown() and not (ns.window and ns.window:IsShown()))
     if G.on then
         local _, room = G.Open()
-        chip.label:SetText(G.done and "Группа собрана, закрыть" or ("Группа %d/5: искать ещё"):format(5 - room))
+        chip.label:SetText(G.done and L.FULL_CLOSE or L.GROUP_N:format(5 - room))
     end
 end
 ns.On("PLAYER_REGEN_DISABLED", function() if chip then chip:Hide() end end)
 
 ---- The tab ----------------------------------------------------------------------------------------------
-G.title = "Данж"
-G.empty = "Для твоего уровня данжей в поиске групп нет."
+G.title = L.DUNGEON
+G.empty = L.DUNGEON_EMPTY
 function G.List()
     local out = {}
     if not G.on then
         for _, d in ipairs(G.Dungeons()) do
             out[#out + 1] = { name = "d" .. d.id, id = d.id, title = d.name, icon = "Interface\\Icons\\INV_Misc_Key_03",
-                text = d.lo > 0 and ("%d-%d ур."):format(d.lo, d.hi > 0 and d.hi or 60) or "",
-                right = G.picked[d.id] and "|cff60d060выбран|r" or "", detail = "A выбирает данжи (можно несколько), Y начинает поиск. Твоя роль: " .. LOW[G.Role()] .. "." }
+                text = d.lo > 0 and L.LEVELS:format(d.lo, d.hi > 0 and d.hi or 60) or "",
+                right = G.picked[d.id] and "|cff60d060" .. L.PICKED .. "|r" or "", detail = L.DUNGEON_D:format(LOW[G.Role()]) }
         end
         return out
     end
     local free = G.Open()
-    out[1] = { name = "me", title = GetUnitName("player", true) or UnitName("player"), text = "ты", right = NAME[G.Role()], icon = ICON[G.Role()] }
+    out[1] = { name = "me", title = GetUnitName("player", true) or UnitName("player"), text = L.YOU, right = NAME[G.Role()], icon = ICON[G.Role()] }
     for _, m in ipairs(members()) do
         local role = UnitGroupRolesAssigned and UnitGroupRolesAssigned(m.unit)
         if ns.Secret(role) or not NEED[role] then role = G.roleOf[m.key] or "DAMAGER" end
-        out[#out + 1] = { name = m.key, title = short(m.name), text = "в группе", right = NAME[role], icon = ICON[role] }
+        out[#out + 1] = { name = m.key, title = short(m.name), text = L.IN_GROUP, right = NAME[role], icon = ICON[role] }
     end
-    for key, p in pairs(G.pending) do out[#out + 1] = { name = "p" .. key, title = short(p.name), text = "приглашён, жду ответа", right = NAME[p.role], icon = ICON[p.role], wait = p.at } end
+    for key, p in pairs(G.pending) do out[#out + 1] = { name = "p" .. key, title = short(p.name), text = L.INVITED, right = NAME[p.role], icon = ICON[p.role], wait = p.at } end
     table.sort(out, function(a, b)
         if (a.wait or 0) ~= (b.wait or 0) then return (a.wait or 0) < (b.wait or 0) end
         if (a.name == "me") ~= (b.name == "me") then return a.name == "me" end
@@ -340,7 +341,7 @@ function G.List()
         for i = 1, free[r] do
             if room > 0 then
                 room = room - 1
-                out[#out + 1] = { name = "o" .. r .. i, title = "Свободно", text = "ищу", right = NAME[r], icon = ICON[r], dim = true }
+                out[#out + 1] = { name = "o" .. r .. i, title = L.FREE, text = L.LOOKING, right = NAME[r], icon = ICON[r], dim = true }
             end
         end
     end
@@ -351,16 +352,16 @@ function G.Status()
     if G.note then return G.note end
     if not G.on then
         local n = #chosen()
-        return "Роль: " .. LOW[G.Role()] .. (n > 0 and ", выбрано данжей: " .. n or "")
+        return L.ROLE .. LOW[G.Role()] .. (n > 0 and L.PICKED_N:format(n) or "")
     end
-    if G.done then return "Группа собрана" end
-    if G.searching then return "Ищу…" end
-    if G.searched then return ("Подходящих нашлось: %d. Нажимай «Искать», пока группа не соберётся"):format(G.results) end
+    if G.done then return L.FULL end
+    if G.searching then return L.SEARCHING end
+    if G.searched then return L.FOUND_N:format(G.results) end
     return ""
 end
 function G.Hints(v)
-    if G.on then return { a = G.done and "Готово" or "Искать", x = IsInGroup() and "Раздать задания" or nil, y = not G.done and "Остановить" or nil } end
-    return { a = v and (G.picked[v.id] and "Убрать" or "Выбрать") or nil, x = CAN[ns.Class()] and "Моя роль" or nil, y = v and "Начать поиск" or nil }
+    if G.on then return { a = G.done and L.READY or L.SEARCH, x = IsInGroup() and L.GIVE_QUESTS or nil, y = not G.done and L.STOP or nil } end
+    return { a = v and (G.picked[v.id] and L.REMOVE or L.PICK) or nil, x = CAN[ns.Class()] and L.MY_ROLE or nil, y = v and L.START_SEARCH or nil }
 end
 function G.A(v)
     if G.on then return G.Press() end
@@ -369,7 +370,7 @@ end
 -- The quests of the chosen dungeons, also while the group still stands outside.
 local function shareChosen()
     local ids = chosen()
-    local a = ids[1] and L.GetActivityInfoTable(ids[1])
+    local a = ids[1] and LFG.GetActivityInfoTable(ids[1])
     if IsInInstance() or not a then return ns.Share.Start() end
     local place = ns.Share.PlaceOf(a.mapID, a.fullName)
     if not place.dungeon then return ns.Share.Start() end

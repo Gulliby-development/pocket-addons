@@ -272,6 +272,7 @@ W.items[900] = { name = "Меч", class = 2, sub = 7 } W.weapon = 900
 give(2863, "Точило", "INV_Stone_SharpeningStone_02", 8) give(2457, "Малая ловкость", "INV_Potion_91", 3) give(118, "Лечение", "INV_Potion_49", 12) give(1251, "Бинт", "INV_Misc_Bandage_15", 20)
 PocketNeatsDB = nil
 local on = {} local ph = { On = function(e, fn) on[e] = fn end, Does = function() return true end }
+for _, f in ipairs({ "Locales", "en", "de", "es", "fr", "pl", "pt", "ru", "zh" }) do assert(loadfile(PHROOT .. "/PocketHelper/Locales/" .. f .. ".lua"))("PocketHelper", ph) end
 PocketHelperDB = {} loadfile(PHROOT .. "/PocketHelper/Places.lua")("PocketHelper", ph)
 local PN = W.Load(PNROOT .. "/PocketNeats/")
 on.PLAYER_LOGIN()

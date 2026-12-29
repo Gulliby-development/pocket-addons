@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- A column beside the trade window: a press puts a worn thing into "will not be traded", so the
 -- other player can enchant it without the character window.
 
@@ -70,7 +71,7 @@ local function throughBags(slot, mine)
     local id = wornId(slot)
     if not id or InCombatLockdown() then return end
     local bag, s = emptyPlace()
-    if not bag then return ns.Print("игра не берёт надетую вещь в трейд, а в сумках нет места, чтобы её снять") end
+    if not bag then return ns.Print(L.TR_NO_ROOM) end
     off[slot] = id
     clear()
     PickupInventoryItem(slot)
@@ -81,14 +82,14 @@ local function throughBags(slot, mine)
         if fromBag(slot) then return end
         if left > 0 then return C_Timer.After(.3, function() wait(left - 1) end) end
         if wornId(slot) then off[slot] = nil end
-        ns.Print("не вышло положить вещь в трейд")
+        ns.Print(L.TR_FAILED)
     end
     C_Timer.After(.3, function() wait(8) end)
 end
 
 function T.Put(slot)
     if not ns.atTrade then return end
-    if CursorHasItem() then return ns.Print("сначала положи вещь, которую держит курсор") end
+    if CursorHasItem() then return ns.Print(L.TR_CURSOR) end
     turn = turn + 1
     local mine = turn
     if T.Picked() == slot then -- a second press takes it out
@@ -113,14 +114,14 @@ function T.Put(slot)
 end
 -- The key: the weapon first, then the next worn thing at each press.
 function PocketHelper_Enchant()
-    if not ns.atTrade then return ns.Print("сначала открой трейд") end
+    if not ns.atTrade then return ns.Print(L.TR_OPEN) end
     local list = T.List()
     if #list == 0 then return end
     local at, now = 0, T.Picked()
     for i, v in ipairs(list) do if v.slot == now then at = i end end
     T.Put(list[at % #list + 1].slot)
 end
-BINDING_NAME_POCKETHELPER_ENCHANT = "Трейд: надетую вещь под зачарование"
+BINDING_NAME_POCKETHELPER_ENCHANT = L.KEY_ENCHANT
 
 ---- The column --------------------------------------------------------------------------------------
 local function icon(i)
@@ -152,7 +153,7 @@ local function build()
     ns.Places.Look(column)
     local head = column:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     head:SetPoint("TOP", 0, -5)
-    head:SetText("Под\nчары")
+    head:SetText(L.TR_HEAD)
 end
 function T.Draw()
     local list = ns.atTrade and ns.Does("trade") and T.List() or {}
@@ -196,7 +197,7 @@ local function back(left)
     if not waits then return ns.CheckGear() end
     if left > 0 then return ns.Later("tradeback", 1.5, function() back(left - 1) end) end
     off = {}
-    ns.Print("не вышло надеть вещь обратно, она в сумке")
+    ns.Print(L.TR_NOT_BACK)
 end
 
 local function draw() if ns.atTrade then T.Draw() end end

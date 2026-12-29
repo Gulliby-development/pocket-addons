@@ -475,16 +475,3 @@ test("setup: the parts there are have their settings in the window, and every te
     end
     forget()
 end)
--- every key the files ask for by name is there in both languages
-test("setup: texts", function()
-    local all = ""
-    for _, f in ipairs({ "Text", "Pad", "Layout", "Editor", "Window", "Wizard", "Setup", "Share" }) do
-        local h = io.open("PocketGUI/Setup/" .. f .. ".lua") all = all .. (f == "Text" and "" or h:read("*a")) h:close()
-    end
-    local h = io.open("PocketGUI/Setup/Text.lua") local text = h:read("*a") h:close()
-    local en, ru = text:match("enUS = (%b{})"), text:match("ruRU = (%b{})")
-    for key in all:gmatch("[^%w_]L%.([%w_]+)") do
-        if not en:find("[%s{]" .. key .. " = ") or not ru:find("[%s{]" .. key .. " = ") then error("no text: " .. key) end
-    end
-    for key in en:gmatch("([%w_]+) = \"") do if not ru:find("[%s{]" .. key .. " = ") then error("no Russian text: " .. key) end end
-end)

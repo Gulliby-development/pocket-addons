@@ -3,6 +3,7 @@
 -- so pressing one and the same place puts everything on in turn.
 -- The icons are secure buttons: placed, shown and aimed only out of a fight; in a fight only pictures and texts change.
 local ns = select(2, ...)
+local L = select(2, ...).Words
 local PN = ns.PN
 local S = { CELL = 36, ICON = 32, HIGH = 36, MAX = 12, GAP = 8, FOOT = 4, SOON = 300 }
 PN.S = S
@@ -176,9 +177,9 @@ function S.Place()
 end
 
 function S.Left(sec)
-    if sec >= 3600 then return math.floor(sec / 3600 + .5) .. "ч" end
-    if sec >= 60 then return math.floor(sec / 60) .. "м" end
-    return math.floor(sec) .. "с"
+    if sec >= 3600 then return L.H:format(math.floor(sec / 3600 + .5)) end
+    if sec >= 60 then return L.M:format(math.floor(sec / 60)) end
+    return L.S:format(math.floor(sec))
 end
 
 local function pressed(b)

@@ -1,6 +1,7 @@
 -- The plate over the farm plate: the next place of the loop, where it is and how far. Only while the guide leads and
 -- shows (Gather/Host.lua); a tap opens the page "Сбор".
 local PN = select(2, ...).PN
+local L = select(2, ...).Words
 local ns, H = PN.Gather, PN.Gather.Host
 local W = {}
 PN.GatherPlate = W
@@ -62,7 +63,7 @@ local function build()
     end)
     f:Hide()
 end
-local SAMPLE = { icon = "Interface\\Icons\\INV_Jewelry_Talisman_03", name = "Магороза", line = "место 4 из 10", yards = 120, turn = .6,
+local SAMPLE = { icon = "Interface\\Icons\\INV_Jewelry_Talisman_03", name = L.SAMPLE_NODE, line = L.PLACE_N:format(4, 10), yards = 120, turn = .6,
     done = 3, all = 10 }
 function W.Paint()
     local f = W.f
@@ -71,7 +72,7 @@ function W.Paint()
     f.icon:SetTexture(v.icon)
     f.name:SetText(v.name)
     f.line:SetText(v.line)
-    f.far:SetText(v.yards and math.floor(v.yards + .5) .. " м" or "")
+    f.far:SetText(v.yards and L.METRES:format(math.floor(v.yards + .5)) or "")
     f.arrow:SetShown(v.turn ~= nil)
     if v.turn then
         f.arrow:SetRotation(v.turn)

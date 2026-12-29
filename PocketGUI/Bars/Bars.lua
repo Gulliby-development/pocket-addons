@@ -4,12 +4,7 @@ local HG = ns.HG
 local B = {}
 ns.Bars = B
 
-B.L = HG.Texts{
-    enUS = { TITLE = "Bars", CAST = "Cast bar", XP = "Experience bar", STANCES = "Stances and auras", LEVEL = "%d, %d%%", RATE = "%s XP/h",
-        REP = "%s: %d%%", BROKEN = "Interrupted" },
-    ruRU = { TITLE = "Полосы", CAST = "Полоса заклинания", XP = "Полоса опыта", STANCES = "Стойки и ауры", LEVEL = "%d, %d%%", RATE = "%s XP/ч",
-        REP = "%s: %d%%", BROKEN = "Прервано" },
-}
+B.L = HG.Texts("bars")
 
 ---------------------------------------------------------------------------
 -- The game's bars go under a hidden frame of ours. They keep running there and none of their fields or

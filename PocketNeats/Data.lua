@@ -1,6 +1,7 @@
 -- What the game's own damage meter (C_DamageMeter) knows. In a fight its amounts are hidden from
 -- addons: they may only be handed on to a bar or a text, in the order the game gives them.
 local ADDON, ns = ...
+local L = ns.Words
 local PN = ns.PN
 local D = {}
 PN.D = D
@@ -8,12 +9,12 @@ local API = C_DamageMeter
 
 -- Our key -> the game's type, the tab's word, what one row's number means
 PN.TYPES = {
-    DamageDone = { id = 0, name = "Урон" },
-    HealingDone = { id = 2, name = "Лечение" },
-    DamageTaken = { id = 7, name = "Получено" },
-    Interrupts = { id = 5, name = "Прерывания", count = true },
-    Dispels = { id = 6, name = "Рассеивания", count = true },
-    Deaths = { id = 9, name = "Смерти", count = true },
+    DamageDone = { id = 0, name = L.T_DAMAGE },
+    HealingDone = { id = 2, name = L.T_HEALING },
+    DamageTaken = { id = 7, name = L.T_TAKEN },
+    Interrupts = { id = 5, name = L.T_INTERRUPTS, count = true },
+    Dispels = { id = 6, name = L.T_DISPELS, count = true },
+    Deaths = { id = 9, name = L.T_DEATHS, count = true },
 }
 D.OVERALL, D.CURRENT = 0, 1
 D.LEAD, D.TAIL = 2, .7 -- seconds before and after the fight whose hits still belong to it
@@ -39,7 +40,7 @@ function D.Fights(max)
         local s = list[i]
         local id = type(s) == "table" and PN.Num(s.sessionID)
         if id then
-            out[#out + 1] = { id = id, name = PN.Str(s.name) or "Бой", sec = D.clock[id] or PN.Num(s.durationSeconds) }
+            out[#out + 1] = { id = id, name = PN.Str(s.name) or L.FIGHT, sec = D.clock[id] or PN.Num(s.durationSeconds) }
             if max and #out >= max then break end
         end
     end
@@ -94,10 +95,10 @@ function D.Rank(rows, sec)
 end
 
 function D.SpellInfo(id)
-    if not id or id <= 0 then return "Удар оружием", 135641 end
+    if not id or id <= 0 then return L.WEAPON_HIT, 135641 end
     local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)
     local icon = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id)
-    return PN.Str(name) or "Способность " .. id, icon or 134400
+    return PN.Str(name) or L.ABILITY .. id, icon or 134400
 end
 -- Biggest first, with each one's share
 local function shares(rows)
@@ -188,7 +189,7 @@ function D.Hit(name, n, icon)
     n = PN.Num(n)
     if not n or n <= 0 then return end
     local now, f = GetTime(), D.fight
-    local h = { at = now, name = PN.Str(name) or "Удар", n = n, icon = icon }
+    local h = { at = now, name = PN.Str(name) or L.HIT, n = n, icon = icon }
     if f then return add(f, h) end
     f = D.tail
     if f and now - f.stop <= D.TAIL then   -- the killing blow may come after the end
@@ -268,14 +269,14 @@ local function done(f, where, data, spells, name)
     data.sec = sec
     local amount = data.mine and data.mine.amount or 0
     local last = { fight = f, where = where, sec = sec, amount = amount, rate = amount / sec, group = f.group, elite = f.elite,
-        data = data, spells = spells, name = f.name or name or "Бой", mobs = f.mobs, at = GetTime() }
+        data = data, spells = spells, name = f.name or name or L.FIGHT, mobs = f.mobs, at = GetTime() }
     if was and was.fight == f then last.at, last.shown = was.at, was.shown end
     D.last, f.published = last, true
     if D.Changed then D.Changed("done") end
 end
 function D.Publish(f)
     local _, class = UnitClass("player")
-    done(f, nil, D.Rank({ { name = PN.Str(UnitName("player")) or "Я", class = PN.Str(class), amount = f.own, me = true,
+    done(f, nil, D.Rank({ { name = PN.Str(UnitName("player")) or L.ME, class = PN.Str(class), amount = f.own, me = true,
         guid = PN.Str(UnitGUID("player")) } }), ownSpells(f))
 end
 

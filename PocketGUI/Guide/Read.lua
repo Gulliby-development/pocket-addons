@@ -8,26 +8,7 @@ local G = {}
 ns.Guide = G
 HG.Guide = G
 
-G.L = HG.Texts{
-    enUS = { TITLE = "Polestar guide", STEP = "Step %d / %d", LOOK = "looking ahead", THEN = "Then: %s", THEN_N = "Then: %s and %d more", MORE = "%d more goals",
-        PICK = "Pick a guide", PICK_D = "Polestar has no guide open", PAUSED = "The guide is paused", GO_ON = "Go on", ENDED = "This guide is done", ASKS = "Polestar has a question", ASK_GROUP = "This is for a group. Do it?", ASK_DUNGEON = "Dungeon: %s. Go?", YES = "Do it", NO = "Leave it",
-        FOLD = "Back to the small guide", SKIP = "Skip", SURE = "Sure?", UNDO = "Undo", GUIDES = "Guides", FULL = "Polestar", DONE = "%d done",
-        O_goals = "Goals at once", O_note = "The guide's tip", O_note_D = "Two lines; a tap on them shows all of it", O_next = "What comes next",
-        O_quests = "Our quest list", Q_HIDE = "away", Q_UNDER = "under it, if it fits", O_quests_D = "While the guide leads",
-        O_fight = "Smaller in a fight", O_fight_D = "Only the goal you are at", O_arrow = "Polestar's arrow in our place", O_arrow_D = "At the top, clear of our frames",
-        O_macro = "Target macro in place of the button", O_macro_D = "PolestarTarget, general macros: put it on any button",
-        O_look = "The arrow in our look", O_look_D = "Polestar finds the way, we draw it",
-        O_buttons = "Polestar's buttons in our place", O_buttons_D = "Quest item, target, hearthstone", NONE = "Polestar is not loaded: nothing to show", ARROW = "Polestar: arrow", BUTTONS = "Polestar: buttons" },
-    ruRU = { TITLE = "Гайд Polestar", STEP = "Шаг %d / %d", LOOK = "смотрим вперёд", THEN = "Потом: %s", THEN_N = "Потом: %s и ещё %d", MORE = "Ещё целей: %d",
-        PICK = "Выбрать гайд", PICK_D = "В Polestar гайд не открыт", PAUSED = "Гайд на паузе", GO_ON = "Продолжить", ENDED = "Этот гайд пройден", ASKS = "Polestar спрашивает", ASK_GROUP = "Это на группу. Делаем?", ASK_DUNGEON = "Подземелье: %s. Идём?", YES = "Делаю", NO = "Мимо",
-        FOLD = "Свернуть в маленький гайд", SKIP = "Пропустить", SURE = "Точно?", UNDO = "Вернуть", GUIDES = "Гайды", FULL = "Polestar", DONE = "Готово: %d",
-        O_goals = "Целей сразу", O_note = "Подсказка гайда", O_note_D = "Две строки, касание показывает всю", O_next = "Что будет дальше",
-        O_quests = "Наш список заданий", Q_HIDE = "убрать", Q_UNDER = "под ним, если влезет", O_quests_D = "Пока ведёт гайд",
-        O_fight = "Меньше в бою", O_fight_D = "Только цель, которую делаешь", O_arrow = "Стрелка Polestar на нашем месте", O_arrow_D = "Сверху, где не мешает нашим рамкам",
-        O_macro = "Макрос цели вместо кнопки", O_macro_D = "PolestarTarget в общих макросах, ставится на любую кнопку",
-        O_look = "Стрелка в нашем виде", O_look_D = "Путь ищет Polestar, рисуем мы",
-        O_buttons = "Кнопки Polestar на нашем месте", O_buttons_D = "Предмет задания, цель, камень", NONE = "Polestar не загружен, показывать нечего", ARROW = "Polestar: стрелка", BUTTONS = "Polestar: кнопки" },
-}
+G.L = HG.Texts("guide")
 
 -- Polestar's own table, or nil
 function G.P()

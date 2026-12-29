@@ -4,7 +4,7 @@ local HG = ns.HG
 
 -- The names of macros under the pad's buttons are cut to a few letters at this size, so they are see-through. Only the
 -- game's texts are asked to fade, out of a fight; nothing is written into a button.
-local L = HG.Texts{ enUS = { NAMES = "No macro names on the pad" }, ruRU = { NAMES = "Без имён макросов на геймпаде" } }
+local L = HG.Texts("padbar")
 local faded, on = {}, false
 local function walk(f, depth)
     local name = f.Name

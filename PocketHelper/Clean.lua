@@ -1,10 +1,11 @@
 local _, ns = ...
+local L = ns.L
 -- The tab "Чистка": Gulli-QuestCleaner for a pad. First what to clean, then the whole list with ticks;
 -- nothing goes before OK there. The rules are CleanCore.lua.
 
-local S, C, L = {}, ns.CleanCore, ns.CleanTexts
+local S, C = {}, ns.CleanCore
 ns.Clean = S
-S.title, S.empty = "Чистка", ""
+S.title, S.empty = L.CLEAN, ""
 
 local I = "Interface\\Icons\\"
 local GRAY, GOLD, GREEN, RED = "|cff9a9a9a", "|cffe0b050", "|cff60d060", "|cffff6050"
@@ -45,7 +46,7 @@ local function going(p)
     for _, x in ipairs(p.items) do if C.ItemGoes(x) then i = i + 1 end end
     return q, i
 end
-local function futureText(p) return #p.future > 0 and ("Оставлено для заданий, которые ещё можно взять: %d."):format(#p.future) or "" end
+local function futureText(p) return #p.future > 0 and L.KEPT_FUTURE:format(#p.future) or "" end
 
 function S.Start(only)
     if InCombatLockdown() then return ns.Print(L.IN_COMBAT) end
@@ -54,11 +55,11 @@ function S.Start(only)
     local p = make(only)
     total.quests, total.items = 0, 0
     if #p.quests + #p.items == 0 then
-        plan, note = nil, "Чистить нечего. " .. futureText(p)
+        plan, note = nil, L.NOTHING .. futureText(p)
     else
         plan, shownAt = p, GetTime()
         local n = C.ToDelete(p.items)
-        note = n > 1 and ("Предметы удаляются по одному: X жать %d раз."):format(n) or futureText(p)
+        note = n > 1 and L.ONE_BY_ONE:format(n) or futureText(p)
         ns.ChooseRow(nil)
     end
     ns.Refresh()
@@ -89,97 +90,97 @@ function S.Go()
         local q, i = C.Leftover(plan.quests, plan.items)
         total.quests, total.items = total.quests + #q0 - #q, total.items + #i0 - #i
         if #q + #i == 0 then
-            local done = ("Готово: брошено заданий %d, убрано стопок %d."):format(total.quests, total.items)
+            local done = L.DONE_N:format(total.quests, total.items)
             ns.Print(done)
             return leave(done)
         end
         plan.quests, plan.items = q, i
         local n = C.ToDelete(i)
-        note = #q == 0 and n > 0 and ("Удалено. Осталось предметов: %d, жми X ещё."):format(n) or ("Осталось %d. Нажми X ещё раз."):format(#q + #i)
+        note = #q == 0 and n > 0 and L.LEFT_ITEMS:format(n) or L.LEFT_N:format(#q + #i)
         ns.Refresh()
     end)
 end
 
 ---- The settings --------------------------------------------------------------------------------------
 local SWITCH = {
-    { "zoneOnly", "Только моя зона", "INV_Misc_Map_01", "Бросает только задания зоны, где ты сейчас стоишь." },
-    { "quests", "Бросать задания", "INV_Misc_Book_08", "Задания уровня, что выбран выше, и ниже." },
-    { "items", "Убирать ненужные предметы заданий", "INV_Misc_Bag_10_Green", "Предметы заданий, которые больше ни одному заданию не нужны. У торговца продаёт, у банка чистит и банк." },
-    { "offerFailed", "Проваленные задания", "Ability_Creature_Cursed_02", "Бросает их на любом уровне: сдать такое уже нельзя." },
-    { "keepComplete", "Оставлять выполненные", "INV_Misc_Book_09", "Готовое к сдаче задание не трогает." },
-    { "keepClass", "Оставлять классовые", "INV_Misc_Note_01", "Задания твоего класса не трогает." },
-    { "keepDungeon", "Оставлять подземелья и рейды", "INV_Misc_Key_03", "Задания подземелий и рейдов не трогает." },
-    { "keepElite", "Оставлять элитные", "INV_Misc_Head_Dragon_01", "Элитные задания не трогает." },
-    { "keepGroup", "Оставлять групповые", "INV_Misc_GroupLooking", "Задания для группы не трогает." },
-    { "tooltip", "Объяснять в подсказке", "INV_Scroll_03", "В подсказке предмета задания пишет, для какого задания он нужен или что не нужен никому." },
+    { "zoneOnly", L.C_zone, "INV_Misc_Map_01", L.C_zone_D },
+    { "quests", L.C_quests, "INV_Misc_Book_08", L.C_quests_D },
+    { "items", L.C_items, "INV_Misc_Bag_10_Green", L.C_items_D },
+    { "offerFailed", L.C_failed, "Ability_Creature_Cursed_02", L.C_failed_D },
+    { "keepComplete", L.C_done, "INV_Misc_Book_09", L.C_done_D },
+    { "keepClass", L.C_class, "INV_Misc_Note_01", L.C_class_D },
+    { "keepDungeon", L.C_dungeon, "INV_Misc_Key_03", L.C_dungeon_D },
+    { "keepElite", L.C_elite, "INV_Misc_Head_Dragon_01", L.C_elite_D },
+    { "keepGroup", L.C_group, "INV_Misc_GroupLooking", L.C_group_D },
+    { "tooltip", L.C_tip, "INV_Scroll_03", L.C_tip_D },
 }
 local PRESET = {
-    { "серые", function() return C.GrayLevel() end },
-    { "зелёные", function() return C.GreenLevel() end },
-    { "все до моего уровня", function() return UnitLevel("player") or 1 end },
+    { L.GREY, function() return C.GrayLevel() end },
+    { L.GREEN, function() return C.GreenLevel() end },
+    { L.MYLEVEL, function() return UnitLevel("player") or 1 end },
 }
 local function settings()
     local out, d = {}, ns.db.clean
-    out[1] = { name = "level", icon = I .. "Spell_Holy_BorrowedTime", title = "Уровень заданий", text = "и ниже", right = GOLD .. S.Level() .. "|r",
-        detail = "Задания этого уровня и ниже идут на чистку. Влево и вправо на крестовине меняет уровень." }
+    out[1] = { name = "level", icon = I .. "Spell_Holy_BorrowedTime", title = L.LEVEL, text = L.AND_BELOW, right = GOLD .. S.Level() .. "|r",
+        detail = L.LEVEL_D }
     local which
     for _, p in ipairs(PRESET) do if math.max(1, p[2]()) == S.Level() then which = p[1] break end end
-    out[2] = { name = "preset", icon = I .. "INV_Misc_QuestionMark", title = "Подобрать уровень", right = which or "свой",
-        detail = ("Серые: до %d. Зелёные: до %d. A переключает."):format(C.GrayLevel(), C.GreenLevel()) }
+    out[2] = { name = "preset", icon = I .. "INV_Misc_QuestionMark", title = L.PRESET, right = which or L.OWN,
+        detail = L.PRESET_D:format(C.GrayLevel(), C.GreenLevel()) }
     for _, s in ipairs(SWITCH) do
         local yes = on(s[1])
         local tip = s[4]
-        if s[1] == "tooltip" and gulli() then tip = "Это уже делает Gulli Quest Cleaner, поэтому здесь молчу." end
+        if s[1] == "tooltip" and gulli() then tip = L.GULLI end
         out[#out + 1] = { name = s[1], switch = s[1], icon = I .. s[3], title = s[2], text = s[1] == "zoneOnly" and yes and zone() or "",
-            right = yes and GREEN .. "да|r" or "нет", detail = tip, dim = not yes }
+            right = yes and GREEN .. L.YES .. "|r" or L.NO, detail = tip, dim = not yes }
     end
     local last = ns.cdb.clean.last
-    out[#out + 1] = { name = "last", icon = I .. "INV_Misc_PocketWatch_01", title = "Последняя чистка",
-        right = last and ("%d и %d"):format(#last.quests, #last.items) or "-",
-        detail = last and ("Заданий %d, предметов %d. A пишет в чат, что ушло и где взять задания снова."):format(#last.quests, #last.items)
-            or "Этот персонаж ещё ничего не чистил." }
+    out[#out + 1] = { name = "last", icon = I .. "INV_Misc_PocketWatch_01", title = L.LAST,
+        right = last and L.N_AND_N:format(#last.quests, #last.items) or "-",
+        detail = last and L.LAST_D:format(#last.quests, #last.items)
+            or L.LAST_NONE }
     local a, b = size(d.keepQuests), size(d.keep)
-    out[#out + 1] = { name = "kept", icon = I .. "INV_Misc_Key_14", title = "Отложенные навсегда", right = ("%d и %d"):format(a, b),
-        detail = ("Заданий %d, предметов %d: с них ты снял выбор, поэтому больше их не предлагаю. A забывает этот список."):format(a, b) }
+    out[#out + 1] = { name = "kept", icon = I .. "INV_Misc_Key_14", title = L.KEPT, right = L.N_AND_N:format(a, b),
+        detail = L.KEPT_D:format(a, b) }
     return out
 end
 function S.PrintLast()
     local last = ns.cdb.clean.last
-    if not last then return ns.Print("этот персонаж ещё ничего не чистил") end
-    ns.Print(("последняя чистка: заданий %d, предметов %d"):format(#last.quests, #last.items))
+    if not last then return ns.Print(L.LAST_NONE_LOW) end
+    ns.Print(L.LAST_SAY:format(#last.quests, #last.items))
     for i, t in ipairs(last.quests) do
         local where = last.where and last.where[i]
-        print("  " .. t .. (where and GRAY .. " взять снова: " .. where .. "|r" or ""))
+        print("  " .. t .. (where and GRAY .. " " .. L.TAKE_AGAIN:format(where) .. "|r" or ""))
     end
     for _, t in ipairs(last.items) do print("  " .. t) end
 end
 function S.Forget()
     ns.db.clean.keep, ns.db.clean.keepQuests = {}, {}
-    count, note = nil, "Список отложенного очищен."
+    count, note = nil, L.KEPT_CLEARED
     ns.Refresh()
 end
 
 ---- The list -------------------------------------------------------------------------------------------
-local function mark(yes) return yes and RED .. "убрать|r" or GREEN .. "оставить|r" end
+local function mark(yes) return yes and RED .. L.M_REMOVE .. "|r" or GREEN .. L.M_KEEP .. "|r" end
 local function itemRow(it)
     local held = it.checked and not C.ItemGoes(it)
     return { name = ("i:%d:%d"):format(it.bag, it.slot), item = it, icon = it.icon, title = it.name, count = it.count > 1 and it.count or nil,
-        text = (it.bank and "в банке" or "предмет"), right = mark(C.ItemGoes(it)), dim = not C.ItemGoes(it),
-        detail = held and "Останется: его задание остаётся." or ("Предмет: " .. (L[it.why] or "") .. ".") }
+        text = (it.bank and L.IN_BANK or L.ITEM), right = mark(C.ItemGoes(it)), dim = not C.ItemGoes(it),
+        detail = held and L.STAYS or L.ITEM_WHY:format(L[it.why] or "") }
 end
 local function planned()
     local out, put = {}, {}
     for _, z in ipairs(C.Zones(plan.quests)) do
         local n = 0
         for _, q in ipairs(z.quests) do if q.checked then n = n + 1 end end
-        out[#out + 1] = { name = "z:" .. z.name, zone = z, title = GOLD .. (z.name ~= "" and z.name or "?") .. "|r", right = ("%d из %d"):format(n, #z.quests),
-            detail = "A отмечает или снимает все задания зоны." }
+        out[#out + 1] = { name = "z:" .. z.name, zone = z, title = GOLD .. (z.name ~= "" and z.name or "?") .. "|r", right = L.OF:format(n, #z.quests),
+            detail = L.ZONE_D }
         for _, q in ipairs(z.quests) do
             local tag = q.warn and L[q.warn]
             out[#out + 1] = { name = "q:" .. q.questID, quest = q, icon = I .. "INV_Misc_Book_08", title = ("[%d] %s"):format(q.level, q.title),
                 text = tag or "", right = mark(q.checked), dim = not q.checked,
-                detail = (q.warn == "TAG_ITEM" and "Начато предметом: взять снова будет трудно. " or q.warn == "TAG_CHAIN" and "Часть цепочки. " or q.warn and "Провалено, сдать нельзя. " or "")
-                    .. (C.WhereToTake(q.questID) and "Взять снова: " .. C.WhereToTake(q.questID) .. "." or "") }
+                detail = (q.warn == "TAG_ITEM" and L.FROM_ITEM or q.warn == "TAG_CHAIN" and L.CHAIN or q.warn and L.FAILED or "")
+                    .. (C.WhereToTake(q.questID) and L.TAKE_AGAIN_AT:format(C.WhereToTake(q.questID)) or "") }
             for _, it in ipairs(plan.items) do
                 if not put[it] and it.links and it.links[1] == q then put[it] = true out[#out + 1] = itemRow(it) end
             end
@@ -190,7 +191,7 @@ local function planned()
         if not put[it] then
             if not head then
                 head = true
-                out[#out + 1] = { name = "z:#", orphans = true, title = GOLD .. "Без задания|r", detail = "Предметы, которые не нужны ни одному заданию в журнале." }
+                out[#out + 1] = { name = "z:#", orphans = true, title = GOLD .. L.ORPHANS .. "|r", detail = L.ORPHANS_D }
             end
             out[#out + 1] = itemRow(it)
         end
@@ -240,28 +241,28 @@ function S.Shown() plan, note, count, busy, runs = nil, "", nil, false, runs + 1
 
 function S.Hints(v)
     if plan then
-        if busy then return { b = "Назад" } end
-        local a = v and (v.zone and "Вся зона" or v.orphans and "Все" or (v.quest or v.item).checked and "Оставить" or "Убрать")
-        return { a = a, x = "OK, убрать", b = "Назад" }
+        if busy then return { b = L.BACK } end
+        local a = v and (v.zone and L.ZONE_ALL or v.orphans and L.ALL or (v.quest or v.item).checked and L.KEEP or L.REMOVE)
+        return { a = a, x = L.OK_REMOVE, b = L.BACK }
     end
-    if not v then return { x = "Показать, что уйдёт" } end
-    local a = v.switch and (on(v.switch) and "Выключить" or "Включить") or v.name == "level" and "+1" or v.name == "preset" and "Сменить"
-        or v.name == "last" and "В чат" or "Забыть"
-    return { a = a, x = "Показать, что уйдёт", y = v.name == "level" and "-1" or nil }
+    if not v then return { x = L.SHOW_GOES } end
+    local a = v.switch and (on(v.switch) and L.SWITCH_OFF or L.SWITCH_ON) or v.name == "level" and "+1" or v.name == "preset" and L.SWAP
+        or v.name == "last" and L.TO_CHAT or L.FORGET
+    return { a = a, x = L.SHOW_GOES, y = v.name == "level" and "-1" or nil }
 end
 function S.Status()
     if plan then
-        if busy then return "Убираю..." end
+        if busy then return L.REMOVING end
         local q, i = going(plan)
-        if note ~= "" then return ("Заданий %d, предметов %d. %s"):format(q, i, note) end
+        if note ~= "" then return L.TOTAL:format(q, i, note) end
         local free, bags = ns.FreeSlots(), 0
         for _, it in ipairs(plan.items) do if C.ItemGoes(it) and not it.bank then bags = bags + 1 end end
         local log = #C.Quests()
-        return ("Журнал: %d » %d из %d. Свободно в сумках: %d » %d."):format(log, log - q, C.MaxQuests(), free, free + bags)
+        return L.LOG:format(log, log - q, C.MaxQuests(), free, free + bags)
     end
     if note ~= "" then return note end
     if not count then count = { going(make()) } end
-    return ("Уйдёт: заданий %d, предметов %d. Сначала покажу список."):format(count[1], count[2])
+    return L.GOES:format(count[1], count[2])
 end
 
 ---- What changes under us ----------------------------------------------------------------------------------
@@ -282,7 +283,7 @@ function S.TipLine(id)
     if not v then return nil end
     local good = v[1] ~= "TT_OFFER"
     local text = v[2] and L[v[1]]:format(v[2]) or L[v[1]]
-    if v[1] == "WHY_AUCTION" then text = "Чистка: заданию не нужен, " .. text end
+    if v[1] == "WHY_AUCTION" then text = L.TT_AUCTION end
     return text, good and .38 or 1, good and .82 or .75, good and .38 or .3
 end
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
@@ -294,4 +295,4 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and
 end
 
 function PocketHelper_Clean() if ns.window and ns.window:IsShown() then ns.Close() else ns.OpenOn("Clean") end end
-BINDING_NAME_POCKETHELPER_CLEAN = "Чистка заданий и предметов"
+BINDING_NAME_POCKETHELPER_CLEAN = L.KEY_CLEAN

@@ -6,12 +6,7 @@ local S = HG.S
 local M = {}
 ns.Map = M
 
-M.L = HG.Texts{
-    enUS = { TITLE = "Map and quests", QUESTS = "Quests", READY = "Ready to hand in", FAILED = "Failed", MORE = "%d more", TRACK = "Tap: lead to this quest",
-        ADDONS = "Addon buttons", ADDONS_TIP = "Tap: all of them in a menu" },
-    ruRU = { TITLE = "Карта и задания", QUESTS = "Задания", READY = "Можно сдать", FAILED = "Провалено", MORE = "Ещё %d", TRACK = "Касание: вести к этому заданию",
-        ADDONS = "Кнопки аддонов", ADDONS_TIP = "Касание: все они в меню" },
-}
+M.L = HG.Texts("map")
 
 local ROUND = "ui-hud-minimap-frame-generic-mask" -- the game's own mask, MinimapClusterMixin:UpdateMinimapConfig
 local faded = setmetatable({}, { __mode = "k" }) -- region -> { alpha, mouse }

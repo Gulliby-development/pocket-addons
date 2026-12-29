@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Says ready phrases without typing: to the last who whispered, the target, the group and so on.
 -- Whispers, group and guild go out at the press. The game refuses say, yell and the trade channel
 -- from an addon (and everything while it locks the chat): those run the game's own chat command from
@@ -8,8 +9,8 @@ local _, ns = ...
 local S = { section = 1 }
 ns.Say = S
 local CHANNELS = { "REPLY", "TARGET", "GROUP", "GUILD", "SAY", "YELL", "TRADE" }
-local NAME = { REPLY = "Last whisper", TARGET = "Target", GROUP = "Party", GUILD = "Guild", SAY = "Say", YELL = "Yell", TRADE = "Trade" }
-local ABOUT = { REPLY = "ответ тому, кто писал последним", TARGET = "личное сообщение цели", GROUP = "твоей группе", GUILD = "гильдии", SAY = "вслух, слышат рядом", YELL = "крик, слышно далеко", TRADE = "общий канал" }
+local NAME = { REPLY = L.N_REPLY, TARGET = L.N_TARGET, GROUP = L.N_GROUP, GUILD = L.N_GUILD, SAY = L.N_SAY, YELL = L.N_YELL, TRADE = L.N_TRADE }
+local ABOUT = { REPLY = L.T_REPLY, TARGET = L.T_TARGET, GROUP = L.T_GROUP, GUILD = L.T_GUILD, SAY = L.T_SAY, YELL = L.T_YELL, TRADE = L.T_TRADE }
 local PICTURE = { REPLY = "INV_Letter_15", TARGET = "Ability_Hunter_SniperShot", GROUP = "INV_Misc_GroupLooking", GUILD = "INV_Misc_TabardPVP_01", SAY = "INV_Misc_Note_01", YELL = "Ability_Warrior_BattleShout", TRADE = "INV_Misc_Coin_02" }
 local SLASH = { SAY = "/s ", YELL = "/y ", TRADE = "/2 " }
 local last -- the name of who whispered last
@@ -40,7 +41,7 @@ end
 local function sections()
     local out = {}
     for _, p in ipairs(ns.Phrases) do out[#out + 1] = p end
-    out[#out + 1] = { key = "own", name = "Свои", to = "GROUP", own = true }
+    out[#out + 1] = { key = "own", name = L.PS_own, to = "GROUP", own = true }
     return out
 end
 local function section()
@@ -58,7 +59,7 @@ function S.Channel()
 end
 function S.Text(p)
     if type(p) == "string" then return p end
-    return (p[3]:gsub("{zone}", function() return GetRealZoneText() or "?" end))
+    return (p[2]:gsub("{zone}", function() return GetRealZoneText() or "?" end))
 end
 
 ---- Sending -----------------------------------------------------------------------------------------------
@@ -75,15 +76,15 @@ local function command(to)
 end
 function S.Send(p, to)
     local kind, name = S.Route(to)
-    if not kind then return note("Сюда сейчас написать нельзя") end
-    if command(to) then return note("Нажми кнопку «Отправить» ещё раз") end
+    if not kind then return note(L.CANT_WRITE) end
+    if command(to) then return note(L.PRESS_AGAIN) end
     ns.db.sayTo[section().key] = to
     local text = S.Text(p)
     -- A nervous thumb: the same words twice at once are one message.
     if sentWhat == text .. to and GetTime() - sentAt < 3 then return end
     sentWhat, sentAt = text .. to, GetTime()
     C_ChatInfo.SendChatMessage(text, kind, nil, name)
-    note("Отправлено: " .. NAME[to] .. (name and " (" .. name .. ")" or ""))
+    note(L.SENT_TO .. NAME[to] .. (name and " (" .. name .. ")" or ""))
 end
 
 ns.On("CHAT_MSG_WHISPER", function(_, who)
@@ -98,23 +99,23 @@ ns.On("CHAT_MSG_WHISPER", function(text, who, _, _, _, flag)
     if answered[who] and GetTime() - answered[who] < 1800 then return end
     answered[who] = GetTime()
     C_Timer.After(2, function()
-        if not locked() then C_ChatInfo.SendChatMessage(ns.Phrases[1][1][3], "WHISPER", nil, who) end
+        if not locked() then C_ChatInfo.SendChatMessage(ns.Phrases[1][1][2], "WHISPER", nil, who) end
     end)
 end)
 
 ---- Own phrases: written in our own box, taken off in the list of places; /ph + text, /ph - number do it too -------------------------------------------------------------------
 function S.Add(text)
     text = strtrim(text)
-    if text == "" then return ns.Print("фраза пустая") end
-    if #text > 240 then return ns.Print("слишком длинно для одного сообщения") end
+    if text == "" then return ns.Print(L.PHRASE_EMPTY) end
+    if #text > 240 then return ns.Print(L.PHRASE_LONG) end
     table.insert(ns.db.phrases, text)
-    ns.Print("фраза добавлена в раздел «Свои», номер " .. #ns.db.phrases)
+    ns.Print(L.PHRASE_ADDED .. #ns.db.phrases)
     ns.Refresh()
 end
 function S.Remove(n)
     n = tonumber(n)
-    if not n or not ns.db.phrases[n] then return ns.Print("такой фразы нет") end
-    ns.Print("фраза убрана: " .. table.remove(ns.db.phrases, n))
+    if not n or not ns.db.phrases[n] then return ns.Print(L.PHRASE_NONE) end
+    ns.Print(L.PHRASE_GONE .. table.remove(ns.db.phrases, n))
     ns.Refresh()
 end
 
@@ -132,7 +133,7 @@ function S.Write()
         back:SetColorTexture(.06, .05, .04, 1)
         local label = writer:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         label:SetPoint("TOPLEFT", 14, -10)
-        label:SetText("Текст фразы, до 240 знаков (русских вдвое меньше)")
+        label:SetText(L.PHRASE_BOX)
         local e = CreateFrame("EditBox", nil, writer)
         writer.edit = e
         e:SetAutoFocus(false)
@@ -159,7 +160,7 @@ function S.Write()
         face:SetColorTexture(.2, .17, .13, 1)
         local word = ok:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
         word:SetPoint("CENTER")
-        word:SetText("Готово")
+        word:SetText(L.READY)
         ok:SetScript("OnClick", done)
         writer:SetScript("OnHide", function(self) e:ClearFocus() self:Hide() end)
         writer.Done = done
@@ -176,7 +177,7 @@ function S.Writing(what)
 end
 
 ---- The tab ---------------------------------------------------------------------------------------------------
-S.title, S.empty = "Сказать", ""
+S.title, S.empty = L.SAY_TITLE, ""
 local ICONS = { answer = "INV_Letter_15", group = "INV_Misc_GroupLooking", portal = "Spell_Arcane_PortalUnderCity", ask = "INV_Misc_GroupNeedMore", own = "INV_Misc_Note_01" }
 local I = "Interface\\Icons\\"
 local function there(to)
@@ -190,29 +191,29 @@ local function places()
     local function add(to)
         if not S.Route(to) then return end
         out[#out + 1] = { name = "to" .. to, to = to, icon = I .. PICTURE[to], title = there(to), text = ABOUT[to], say = text,
-            detail = "|cff9a9a9aСкажу:|r " .. text .. (command(to) and "\n|cffffd100Отправит кнопка A или палец по кнопке внизу.|r" or "") }
+            detail = "|cff9a9a9a" .. L.WILL_SAY .. "|r " .. text .. (command(to) and "\n|cffffd100" .. L.A_SENDS .. "|r" or "") }
     end
     if first then add(first) end
     for _, c in ipairs(CHANNELS) do if c ~= first then add(c) end end
     if type(asking.phrase) == "string" then
-        out[#out + 1] = { name = "drop", drop = true, icon = I .. "INV_Misc_Bag_10_Black", title = "Убрать эту фразу", text = "", detail = text }
+        out[#out + 1] = { name = "drop", drop = true, icon = I .. "INV_Misc_Bag_10_Black", title = L.DROP_PHRASE, text = "", detail = text }
     end
     return out
 end
 function S.List()
     if asking then return places() end
     local s, count = section()
-    local out = { { name = "section", icon = I .. ICONS[s.key], title = "|cffedbd5cРаздел: " .. s.name .. "|r", right = S.section .. " из " .. count,
-        text = "следующий: A", detail = "Крестовина влево и вправо тоже листает разделы. Свои фразы живут в последнем разделе." } }
+    local out = { { name = "section", icon = I .. ICONS[s.key], title = "|cffedbd5c" .. L.SECTION:format(s.name) .. "|r", right = L.OF:format(S.section, count),
+        text = L.NEXT_A, detail = L.SECTION_D } }
     if s.own then
-        out[2] = { name = "write", write = true, icon = I .. ICONS.own, title = "Написать свою фразу", text = "", detail = "Откроется строка для текста. Убрать фразу можно там, где выбираешь, куда её сказать." }
+        out[2] = { name = "write", write = true, icon = I .. ICONS.own, title = L.WRITE_OWN, text = "", detail = L.WRITE_OWN_D }
     end
     local side = UnitFactionGroup and UnitFactionGroup("player")
     for i, p in ipairs(s.own and ns.db.phrases or s) do
         local own = type(p) == "string"
         if own or not p.side or p.side == side then
             local text = S.Text(p)
-            out[#out + 1] = { name = s.key .. i, phrase = p, title = own and p or p[1], text = own and "номер " .. i or "", say = text, detail = "|cff9a9a9aСкажу:|r " .. text }
+            out[#out + 1] = { name = s.key .. i, phrase = p, title = own and p or L["F_" .. p[1]], text = own and L.NUMBER:format(i) or "", say = text, detail = "|cff9a9a9a" .. L.WILL_SAY .. "|r " .. text }
         end
     end
     return out
@@ -228,16 +229,16 @@ function S.Tapped(v)
     local was = asking
     asking = nil
     ns.ChooseRow(was.name)
-    note("Отправлено")
+    note(L.SENT)
 end
 function S.Status()
-    if asking then return "Куда сказать?" end
+    if asking then return L.WHERE_TO end
     return S.note or ""
 end
 function S.Hints(v)
-    if asking then return { a = v and v.drop and "Убрать" or "Отправить", b = "Назад" } end
+    if asking then return { a = v and v.drop and L.REMOVE or L.SEND, b = L.BACK } end
     local quick = v and v.phrase and S.Channel()
-    return { a = v and (v.phrase and "Куда сказать" or v.write and "Написать" or "Другой раздел") or nil, x = quick and "Сразу: " .. NAME[quick] or nil }
+    return { a = v and (v.phrase and L.WHERE_TO_DO or v.write and L.WRITE or L.OTHER_SECTION) or nil, x = quick and L.AT_ONCE .. NAME[quick] or nil }
 end
 function S.Side(by)
     if asking then return end

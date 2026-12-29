@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Sells at a vendor what is no upgrade, no quest item and nothing for the auction.
 
 local open = false
@@ -27,7 +28,7 @@ end
 
 local function finish(sold, money)
     ns.selling = nil
-    if sold > 0 then ns.Print(("продано предметов: %d, выручка %s"):format(sold, ns.Money(money))) end
+    if sold > 0 then ns.Print(L.SOLD:format(sold, ns.Money(money))) end
     ns.CheckGear()
 end
 

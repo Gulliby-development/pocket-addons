@@ -1,9 +1,10 @@
 -- The farm plate: a small line beside the XP bar with what the farm brings an hour. The counting itself
 -- is in Farm/ (our own Gulli Farm Tracker); a tap opens the list of what was looted and where.
 local ns = select(2, ...)
+local L = select(2, ...).Words
 local PN = ns.PN
 local F = PN.Farm
-local P = { WIDE = 150, HIGH = 36, WHY = { manual = "пауза", afk = "отошли", resting = "отдых" } }
+local P = { WIDE = 150, HIGH = 36, WHY = { manual = L.P_MANUAL, afk = L.P_AFK, resting = L.P_RESTING } }
 PN.P = P
 local LOOT, DROP = 4, 8         -- how long a loot and a valuable one stay on the second line
 local GAP, FOOT = 8, 4
@@ -86,10 +87,10 @@ function P.View()
     local why = P.WHY[st.paused or ""]
     local v = { paused = why ~= nil, time = F.Clock(st.active), share = st.safe + st.est > 0 and math.max(0, math.min(1, st.safe / (st.safe + st.est))) }
     if not F.HasIncome() then
-        v.rate, v.unit, v.line = "Фарм", why or "", "добычи ещё нет"
+        v.rate, v.unit, v.line = L.FARM, why or "", L.NO_LOOT
     else
-        v.rate, v.unit = PN.Coins(st.gph) .. (why and "" or "/ч"), why or ""
-        v.line = "всего " .. PN.Coins(st.total)
+        v.rate, v.unit = (why and "%s" or L.PER_H):format(PN.Coins(st.gph)), why or ""
+        v.line = L.TOTAL:format(PN.Coins(st.total))
     end
     if P.fresh and GetTime() < P.fresh.till then
         local n = P.fresh

@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- The page under Options > AddOns.
 
 function ns.BuildOptions()
@@ -10,19 +11,19 @@ function ns.BuildOptions()
         if changed and s.SetValueChangedCallback then s:SetValueChangedCallback(changed) end
     end
     local function gear() ns.CheckGear() end
-    check("equip", "Надевать улучшения", "Сам надевает вещи из сумок, которые лучше надетых: персональные и те, что не привязываются.", gear)
-    check("boe", "Надевать и непривязанные вещи",
-        "Надевает и то, что станет персональным при надевании (зелёное и синее). Продать такую вещь потом нельзя. Эпические вещи сам не надевает.", gear)
-    check("sell", "Продавать торговцу", "У торговца сам продаёт хлам и вещи, которые не лучше надетых и плохо идут на аукционе.")
-    local spec = Settings.RegisterAddOnSetting(category, "PocketHelper_spec", "spec", ns.cdb, "string", "Специализация", "AUTO")
+    check("equip", L.A_EQUIP, L.O_EQUIP_D, gear)
+    check("boe", L.O_BOE,
+        L.O_BOE_D, gear)
+    check("sell", L.A_SELL, L.O_SELL_D)
+    local spec = Settings.RegisterAddOnSetting(category, "PocketHelper_spec", "spec", ns.cdb, "string", L.SPEC, "AUTO")
     Settings.CreateDropdown(category, spec, function()
         local c = Settings.CreateControlTextContainer()
-        c:Add("AUTO", "Авто")
+        c:Add("AUTO", L.AUTO)
         local class = ns.Classes[ns.Class()]
         for _, key in ipairs(class and class.tabs or {}) do c:Add(key, ns.Specs[key].name) end
         if class and class.extra then c:Add(class.extra, ns.Specs[class.extra].name) end
         return c:GetData()
-    end, "Для кого считать, что лучше. Авто смотрит на твои таланты.")
+    end, L.SPEC_D)
     if spec.SetValueChangedCallback then spec:SetValueChangedCallback(gear) end
     Settings.RegisterAddOnCategory(category)
 end

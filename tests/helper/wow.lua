@@ -512,10 +512,12 @@ GetCursorInfo = function() if W.cursor then local i = (W.bags[W.cursor[1]] or {}
 do local old = ClearCursor ClearCursor = function() W.cursor = nil if old then old() end end end
 do local old = C_Container.GetContainerNumSlots C_Container.GetContainerNumSlots = function(b) if b == 6 then return W.bags[6] and 16 or 0 end return old(b) end end
 
+GetLocale = function() return os.getenv("LOCALE") or "ruRU" end
+
 function W.Load()
     local ns, root = {}, (ROOT or ".") .. "/PocketHelper/"
     for line in io.lines(root .. "PocketHelper.toc") do
-        if line:match("%.lua%s*$") then assert(loadfile(root .. line:match("^%S+")))("PocketHelper", ns) end
+        if line:match("%.lua%s*$") then assert((loadfile(root .. (line:match("^%S+"):gsub("\\", "/")))))("PocketHelper", ns) end
     end
     W.ns = ns
     W.Fire("ADDON_LOADED", "PocketHelper")

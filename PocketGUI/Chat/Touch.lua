@@ -4,12 +4,7 @@
 local _, ns = ...
 local HG, S = ns.HG, ns.HG.S
 local Chat = HG.Chat
-local L = HG.Texts{
-    enUS = { PART = "Chat and touch buttons", TOUCH = "Touch buttons", CHAT = "Chat", SWAP = "Layer", HOST_ON = "Host", HOST_OFF = "Host",
-        RELOAD = "Reload", SETUP = "Setup", AGAIN = "Tap again", WHISPER = "New whisper", FROM = "%s whispers" },
-    ruRU = { PART = "Чат и кнопки для пальца", TOUCH = "Кнопки для пальца", CHAT = "Чат", SWAP = "Слой", HOST_ON = "Хост", HOST_OFF = "Хост",
-        RELOAD = "Reload", SETUP = "Экран", AGAIN = "Ещё раз", WHISPER = "Личное сообщение", FROM = "%s шепчет" },
-}
+local L = HG.Texts("chat")
 local W, H, GAP, NOTE, TALL = 52, 52, 3, 8, 52 -- TALL: the note's height
 local ORDER = { "chat", "swap", "host", "reload", "setup" }
 local PER = 1

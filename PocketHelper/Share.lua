@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Shares the quests of this place with the group: of the dungeon the player is in, else of the zone.
 
 local GAP, RETRY, ROUNDS = 2, 8, 3 -- seconds between two quests, before asking a busy one again
@@ -83,22 +84,22 @@ local function step(r)
         return C_Timer.After(RETRY, function() step(r) end)
     end
     run = nil
-    ns.Print("задания розданы" .. (#r.busy > 0 and (", не успели принять: " .. #r.busy) or ""))
+    ns.Print(L.SHARED .. (#r.busy > 0 and (L.SHARED_BUSY:format(#r.busy)) or ""))
     ns.Refresh()
 end
 function S.Start(place)
     if run then return end
-    if not IsInGroup() then S.note = "Ты не в группе: делиться не с кем" return ns.Refresh() end
+    if not IsInGroup() then S.note = L.SHARE_ALONE return ns.Refresh() end
     place = place or S.Place()
     local list = S.Quests(place)
-    if #list == 0 then S.note = "Нечем делиться: " .. place.name return ns.Refresh() end
+    if #list == 0 then S.note = L.SHARE_NOTHING .. place.name return ns.Refresh() end
     S.note = nil
     run = { list = list, all = #list, done = 0, round = 1, busy = {} }
-    ns.Print(("делюсь заданиями (%s): %d"):format(place.name, #list))
+    ns.Print(L.SHARING:format(place.name, #list))
     step(run)
 end
 function S.Status()
-    if run then return ("Делюсь заданиями: %d из %d"):format(run.done, run.all) end
+    if run then return L.SHARING_N:format(run.done, run.all) end
     return S.note
 end
 -- For the key under Options > Keybindings.
@@ -106,7 +107,7 @@ function PocketHelper_Share()
     S.Start()
     if S.note then ns.Print(S.note) S.note = nil end
 end
-BINDING_NAME_POCKETHELPER_SHARE = "Поделиться заданиями этого места"
+BINDING_NAME_POCKETHELPER_SHARE = L.KEY_SHARE
 
 local busyLine
 ns.On("CHAT_MSG_SYSTEM", function(msg)

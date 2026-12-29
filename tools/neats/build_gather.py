@@ -55,14 +55,13 @@ for name in ("Nodes", "Data", "Routes", "Yields", "Gold", "GroundKit", "GroundTr
              "GroundMarker"):
     write(name + ".lua", read(name + ".lua"))
 
-# Texts: English and Russian
+# The texts, English under the game's own language; only these two take memory
 loc = read("Locales.lua")
-texts = "local _, ns = ...\n"
-for lang in ("en", "ru"):
-    texts += cut(loc, f"T.{lang} = {{", "}", 1).replace(f"T.{lang} =", f"local {lang} =", 1) + "\n\n"
-texts += ('ns.L = setmetatable(GetLocale() == "ruRU" and ru or {}, '
-          "{ __index = function(_, k) return en[k] or k end })\n")
-write("Texts.lua", texts)
+table = lambda lang: "{\n" + cut(loc, f"T.{lang} = {{", "}", 1).split("\n", 1)[1].rstrip()
+texts = ("local own = select(2, ...)\nlocal ns = own.PN.Gather\nlocal T = { en = " + table("en") + " }\n"
+         + "".join(f'if own.Speaks("{lang}") then T.{lang} = {table(lang)} end\n' for lang in ("de", "es", "fr", "pl", "pt", "ru", "zh"))
+         + "ns.L = setmetatable({}, { __index = function(_, k) return T[own.lang][k] or T.en[k] or k end })\n")
+(out / "Texts.lua").write_text(MADE + texts, encoding="utf-8", newline="\n")
 
 # The rules, without the hub, the slash command and the events (Host.lua has ours)
 core = read("Core.lua")

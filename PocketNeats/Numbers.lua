@@ -1,5 +1,6 @@
 -- The damage numbers: icon of the ability, then the amount. A column right of the hero, or over the mob.
 local ADDON, ns = ...
+local L = ns.Words
 local PN, BT = ns.PN, ns.BT
 local N = { lines = {}, pool = {} }
 PN.N = N
@@ -234,7 +235,7 @@ function BT:Emit(area, text, color, opts)
     end
     if area == "OutMisses" then
         d.text, d.small, d.key = N.Plain(text), true, nil
-        if d.text == "" then d.text = "мимо" end
+        if d.text == "" then d.text = L.MISS end
         return N.Add(d)
     end
     local what = swing and "swing" or note and note.what or "cast"
@@ -255,7 +256,7 @@ function N.Sample()
     local list = {
         { icon = 135291, amount = 27, small = true }, { icon = 135974, amount = 11, small = true },
         { icon = 132347, amount = 84 }, { icon = 132347, amount = 156, crit = true },
-        { icon = 135291, text = "мимо", small = true }, { icon = 135959, amount = 63 },
+        { icon = 135291, text = L.MISS, small = true }, { icon = 135959, amount = 63 },
     }
     for i, d in ipairs(list) do
         C_Timer.After((i - 1) * .35, function() N.Add(d) end)

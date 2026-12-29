@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Consumables worth buying while levelling: what this character may use now, what each gives the
 -- spec, what it costs here, and the purchase (a press asks the price, the next one pays).
 
@@ -7,15 +8,15 @@ local B = { hours = 2, way = {} }
 ns.Buffs = B
 
 local STAT = { STRENGTH = "str", AGILITY = "agi", INTELLECT = "int", SPIRIT = "spi", STAMINA = "sta", ATTACK_POWER = "ap", MP5 = "mp5", ARMOR = "armor" }
-local WORD = { STRENGTH = "сила", AGILITY = "ловкость", INTELLECT = "интеллект", SPIRIT = "дух", STAMINA = "выносливость", ATTACK_POWER = "сила атаки",
-    MP5 = "мана за 5 сек.", HP5 = "здоровье за 5 сек.", ARMOR = "броня", HEALTH = "здоровье", SPELL_DAMAGE = "сила заклинаний", HEALING = "исцеление",
-    WEAPON_DAMAGE = "урон оружия", CRIT = "крит", HIT = "меткость", FIRE_DAMAGE = "урон от огня", FROST_DAMAGE = "урон от льда",
-    SHADOW_DAMAGE = "урон от тьмы", HOLY_DAMAGE = "урон от света", NATURE_DAMAGE = "урон от природы" }
+local WORD = { STRENGTH = L.ST_str, AGILITY = L.ST_agi, INTELLECT = L.ST_int, SPIRIT = L.ST_spi, STAMINA = L.ST_sta, ATTACK_POWER = L.ST_ap,
+    MP5 = L.ST_mp5, HP5 = L.ST_hp5, ARMOR = L.ST_armor, HEALTH = L.ST_health, SPELL_DAMAGE = L.ST_sp, HEALING = L.ST_heal,
+    WEAPON_DAMAGE = L.ST_weapon, CRIT = L.ST_crit, HIT = L.ST_hit, FIRE_DAMAGE = L.ST_fire, FROST_DAMAGE = L.ST_frost,
+    SHADOW_DAMAGE = L.ST_shadow, HOLY_DAMAGE = L.ST_holy, NATURE_DAMAGE = L.ST_nature }
 local SCHOOL = { HOLY_DAMAGE = 2, FIRE_DAMAGE = 3, NATURE_DAMAGE = 4, FROST_DAMAGE = 5, SHADOW_DAMAGE = 6 }
 local MANA = { PRIEST = 1, PALADIN = 1, HUNTER = 1, SHAMAN = 1, WARLOCK = 1, DRUID = 1, MAGE = 1 }
 local EDGED, BLUNT = { [0] = 1, [1] = 1, [6] = 1, [7] = 1, [8] = 1, [13] = 1, [15] = 1 }, { [4] = 1, [5] = 1, [10] = 1, [13] = 1 }
 local KINDS = { "health", "mana", "elixir", "food", "weapon", "bandage" }
-local TITLE = { elixir = "Эликсир или свиток", food = "Еда", weapon = "На оружие", health = "Лечебное зелье", mana = "Зелье маны", bandage = "Бинты" }
+local TITLE = { elixir = L.BK_elixir, food = L.BK_food, weapon = L.BK_weapon, health = L.BK_health, mana = L.BK_mana, bandage = L.BK_bandage }
 local GROUPS = 4 -- of elixirs, the strongest for the spec
 local LOOK = { elixir = 4, food = 5, weapon = 3, health = 5, mana = 3, bandage = 2 } -- prices asked, of one group
 local WORTH = .05 -- of the money: cheap enough to recommend
@@ -193,21 +194,21 @@ function B.Press(o)
     B.note = nil
     local now = B.now
     if now and now.o == o and now.phase == "ready" then
-        if ns.Throttled() then return say("Аукцион занят, нажми ещё раз") end
-        if now.total > GetMoney() then drop() return say("Не хватает денег") end
+        if ns.Throttled() then return say(L.AH_BUSY) end
+        if now.total > GetMoney() then drop() return say(L.NO_MONEY) end
         now.phase, ns.sending = "buying", now
         if now.commodity then C_AuctionHouse.ConfirmCommoditiesPurchase(o.id, now.n)
         else C_AuctionHouse.PlaceBid(now.lot.id, now.lot.price) end
-        waitFor(now, 10, "Аукцион не ответил. Проверь почту, прежде чем покупать снова")
+        waitFor(now, 10, L.AH_SILENT_MAIL)
         return ns.Refresh()
     end
     if now and now.phase ~= "ready" or ns.sending or B.scan then return end
     if now then drop() end
     local n = B.Next(o)
     local sum, got = B.Total(o.lots, n)
-    if got == 0 then return say("Этого больше нет в продаже") end
-    if sum > GetMoney() then return say("Не хватает " .. ns.Money(sum - GetMoney())) end
-    if ns.Throttled() then return say("Аукцион занят, нажми ещё раз") end
+    if got == 0 then return say(L.AH_GONE) end
+    if sum > GetMoney() then return say(L.SHORT_OF:format(ns.Money(sum - GetMoney()))) end
+    if ns.Throttled() then return say(L.AH_BUSY) end
     local lot
     for _, l in ipairs(o.lots) do if not l.own then lot = l break end end
     now = { o = o, n = got, commodity = not lot.id, lot = lot }
@@ -215,7 +216,7 @@ function B.Press(o)
     if now.commodity then
         now.phase, ns.sending = "quote", now
         C_AuctionHouse.StartCommoditiesPurchase(o.id, got)
-        waitFor(now, 8, "Аукцион не ответил, нажми ещё раз")
+        waitFor(now, 8, L.AH_SILENT)
     else
         -- Sold as a single lot: one a purchase.
         now.phase, now.n, now.total = "ready", 1, lot.price
@@ -231,7 +232,7 @@ ns.On("COMMODITY_PRICE_UPDATED", function(_, total)
     ns.Refresh()
 end)
 ns.On("COMMODITY_PRICE_UNAVAILABLE", function()
-    if B.now and B.now.phase == "quote" then drop() say("Столько уже нет, обнови цены") end
+    if B.now and B.now.phase == "quote" then drop() say(L.QUOTE_LESS) end
 end)
 local function done()
     local now = B.now
@@ -249,10 +250,10 @@ local function done()
         o.lots[at].count, left = o.lots[at].count - take, left - take
         if o.lots[at].count <= 0 then table.remove(o.lots, at) end
     end
-    say("Куплено: " .. o.info.name .. " x" .. now.n .. ". Забери из почты")
+    say(L.BOUGHT_N:format(o.info.name, now.n))
 end
 local function failed()
-    if B.now and B.now.phase == "buying" then drop() say("Аукцион отказал: лот ушёл или цена другая") end
+    if B.now and B.now.phase == "buying" then drop() say(L.AH_REFUSED) end
 end
 ns.On("COMMODITY_PURCHASE_SUCCEEDED", done)
 ns.On("COMMODITY_PURCHASE_FAILED", failed)
@@ -264,7 +265,7 @@ ns.On("MAIL_SHOW", function() B.way = {} end)
 ---- The tab ----------------------------------------------------------------------------------------------
 local function gives(o)
     local out, r = {}, o.d[3].RESTORE
-    if r then return (o.kind == "mana" and "+%d маны" or "+%d здоровья"):format(r) end
+    if r then return (o.kind == "mana" and L.GIVES_MANA or L.GIVES_HEALTH):format(r) end
     local keys = {}
     for k in pairs(o.d[3]) do keys[#keys + 1] = k end
     table.sort(keys)
@@ -274,9 +275,9 @@ local function gives(o)
     end
     return table.concat(out, ", ")
 end
-local function span(sec) return sec >= 3600 and floor(sec / 3600) .. " ч" or floor(sec / 60) .. " мин" end
-B.title = "Расходники"
-B.empty = "Нажми «Узнать цены»: покажу, какие зелья, эликсиры и еда\nподходят твоему классу и уровню."
+local function span(sec) return sec >= 3600 and L.HOURS:format(floor(sec / 3600)) or L.MINUTES:format(floor(sec / 60)) end
+B.title = L.BUFFS
+B.empty = L.BUFFS_EMPTY
 function B.List()
     local out, gold = {}, GetMoney()
     for _, g in ipairs(B.groups or {}) do
@@ -284,8 +285,8 @@ function B.List()
         -- Potions are looked for by name: say it when there are none.
         if not picks[1] and not B.scan and (g.kind == "health" or g.kind == "mana") then
             local best = g[1].info
-            out[#out + 1] = { name = "none" .. g.kind, icon = best and best.icon, title = TITLE[g.kind], right = "нет в продаже", dim = true,
-                detail = "Для твоего уровня на аукционе сейчас ничего нет." }
+            out[#out + 1] = { name = "none" .. g.kind, icon = best and best.icon, title = TITLE[g.kind], right = L.NOT_SOLD, dim = true,
+                detail = L.NOT_SOLD_D }
         end
         for n, o in ipairs(picks) do
             local have, need, more = B.Have(o), B.Next(o)
@@ -294,17 +295,17 @@ function B.List()
             local v = { name = "b" .. o.id, row = o, icon = o.info.icon, quality = o.info.quality, title = o.info.name, count = min(need, got) }
             v.text = gives(o)
             local cheap = not more and sum <= gold * WORTH
-            if cheap then v.text = "|cff40d060дёшево|r  " .. v.text end
-            if more then v.text = ("|cff40d060есть на %g ч|r  "):format(floor(have / perHour(o) * 2) / 2) .. v.text end
-            if now and now.phase == "quote" then v.right = "узнаю цену…"
-            elseif now and now.phase == "buying" then v.right = "покупаю…"
-            else v.right, v.dim = (more and "ещё час: " or "") .. ns.Money(now and now.total or sum), more and not now or sum > gold end
+            if cheap then v.text = "|cff40d060" .. L.CHEAP .. "|r  " .. v.text end
+            if more then v.text = "|cff40d060" .. L.LASTS_H:format(floor(have / perHour(o) * 2) / 2) .. "|r  " .. v.text end
+            if now and now.phase == "quote" then v.right = L.ASKING
+            elseif now and now.phase == "buying" then v.right = L.BUYING
+            else v.right, v.dim = (more and L.ONE_MORE_H or "%s"):format(ns.Money(now and now.total or sum)), more and not now or sum > gold end
             v.detail = ("|cff9a9a9a%s.|r %s%s%s\n%s%s"):format(TITLE[o.kind],
-                gives(o), o.d.dur and ", действует " .. span(o.d.dur) or "",
-                n == 2 and ". Дешевле, чем " .. picks[1].info.name .. (o.kind == "elixir" and ", вместе не складываются" or "") or "",
-                have > 0 and ("Уже есть: %d. "):format(have) or "",
-                cheap and "|cff40d060Советую взять: дёшево для твоего кошелька.|r" or got < need and "На аукционе только " .. got .. "." or
-                    "По " .. ns.Money(sum / max(1, got)) .. " за штуку." .. (more and " Нажми, чтобы докупить ещё на час." or ""))
+                gives(o), o.d.dur and L.FOR_TIME:format(span(o.d.dur)) or "",
+                n == 2 and L.CHEAPER_THAN:format(picks[1].info.name) .. (o.kind == "elixir" and L.NO_STACK or "") or "",
+                have > 0 and L.HAVE_N:format(have) or "",
+                cheap and "|cff40d060" .. L.ADVICE .. "|r" or got < need and L.ONLY_N:format(got) or
+                    L.EACH:format(ns.Money(sum / max(1, got))) .. (more and L.TOP_UP or ""))
             out[#out + 1] = v
         end
     end
@@ -313,15 +314,15 @@ end
 function B.Progress() if B.scan then return 1 - B.scan.left / max(1, B.scan.all) end end
 function B.Status()
     if B.note and B.note ~= "" then return B.note end
-    if B.scan then return "Узнаю цены…" end
+    if B.scan then return L.ASKING_ALL end
     local spec = ns.Spec()
-    return ("Золото: %s, запас на %d ч%s"):format(ns.Money(GetMoney()), B.hours, spec and ", для: " .. spec.name or "")
+    return L.GOLD_FOR:format(ns.Money(GetMoney()), B.hours, spec and L.FOR_SPEC:format(spec.name) or "")
 end
 function B.Hints(v)
-    local o, h = v and v.row, { x = "Запас: " .. B.hours .. " ч", y = B.groups and "Обновить цены" or "Узнать цены" }
+    local o, h = v and v.row, { x = L.STOCK:format(B.hours), y = B.groups and L.REFRESH or L.ASK }
     if o then
         local now = B.now and B.now.o == o and B.now.phase == "ready" and B.now
-        h.a = now and "Купить за " .. ns.Money(now.total) or select(2, B.Next(o)) and "Ещё на час" or "Купить"
+        h.a = now and L.BUY_FOR:format(ns.Money(now.total)) or select(2, B.Next(o)) and L.HOUR_MORE or L.BUY
     end
     return h
 end

@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Quests that lie in the bags, supplies, room in the bags, duels, the corpse, sharing.
 
 ---- Quests that an item starts ------------------------------------------------------------------------
@@ -35,7 +36,7 @@ ns.On("QUEST_DETAIL", function()
     AcceptQuest()
 end)
 ns.On("QUEST_ACCEPTED", function(id)
-    if tries[id] then ns.Print("задание из сумки взято: " .. (C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id) or "")) end
+    if tries[id] then ns.Print(L.BAG_QUEST .. (C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id) or "")) end
 end)
 local function startSoon() ns.Later("starter", 2, ns.StartQuests) end
 ns.On("BAG_UPDATE_DELAYED", startSoon)
@@ -133,7 +134,7 @@ function ns.Restock()
             if packs > 0 then names[#names + 1] = (info.name or C_Item.GetItemInfo(id) or "?") end
         end
     end
-    if #names > 0 then ns.Print("куплено про запас: " .. table.concat(names, ", ") .. ", " .. ns.Money(spent)) end
+    if #names > 0 then ns.Print(L.RESTOCKED .. table.concat(names, ", ") .. ", " .. ns.Money(spent)) end
 end
 ns.On("MERCHANT_SHOW", function() ns.Later("restock", 1.5, ns.Restock) end)
 
@@ -153,11 +154,11 @@ end
 function PocketHelper_Drop()
     if InCombatLockdown() or CursorHasItem and CursorHasItem() or ns.AtMerchant() then return end
     local it, cost = cheapest()
-    if not it then return ns.Print("в сумках нет серых вещей") end
+    if not it then return ns.Print(L.NO_GREY) end
     C_Container.PickupContainerItem(it.bag, it.slot)
     DeleteCursorItem()
     if CursorHasItem and CursorHasItem() then ClearCursor() end
-    ns.Print("выброшено: " .. it.link .. (it.count > 1 and " x" .. it.count or "") .. ", " .. ns.Money(cost))
+    ns.Print(L.THREW .. it.link .. (it.count > 1 and " x" .. it.count or "") .. ", " .. ns.Money(cost))
 end
 function ns.RoomChip()
     local it, cost
@@ -177,19 +178,19 @@ function ns.RoomChip()
     end
     if not chip then return end
     chip:SetShown(it and true or false)
-    if it then chip.label:SetText("Сумки полны. Выбросить: " .. it.info.name .. " (" .. ns.Money(cost) .. ")") end
+    if it then chip.label:SetText(L.THROW_OUT:format(it.info.name, ns.Money(cost))) end
 end
 local function roomSoon() ns.Later("room", .5, ns.RoomChip) end
 for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do ns.On(e, roomSoon) end
 ns.On("PLAYER_REGEN_DISABLED", function() if chip then chip:Hide() end end)
-BINDING_NAME_POCKETHELPER_DROP = "Выбросить самое дешёвое серое"
+BINDING_NAME_POCKETHELPER_DROP = L.KEY_DROP
 
 ---- Duels, the corpse -------------------------------------------------------------------------------------
 ns.On("DUEL_REQUESTED", function(who)
     if not ns.Does("duel") then return end
     CancelDuel()
     ns.HidePopup("DUEL_REQUESTED")
-    ns.Print("дуэль отклонена: " .. (ns.Secret(who) and "?" or tostring(who)))
+    ns.Print(L.DUEL_NO .. (ns.Secret(who) and "?" or tostring(who)))
 end)
 local function rise()
     if not ns.Does("corpse") or not UnitIsGhost("player") then return end

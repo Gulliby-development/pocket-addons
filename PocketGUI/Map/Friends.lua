@@ -4,12 +4,7 @@
 local _, ns = ...
 local HG, M = ns.HG, ns.Map
 local S = HG.S
-local L = HG.Texts{
-    enUS = { FRIENDS = "Friends online", NONE = "Nobody is online right now.", INVITE = "Invite to the group", WRITE = "Send a message",
-        BACK = "Back", LEVEL = "level %d", SENT = "Sent", LOCKED = "The game allows no messages right now.", TIP = "Tap: who is online", HOW = "Write and press Enter" },
-    ruRU = { FRIENDS = "Друзья онлайн", NONE = "Сейчас никого нет в сети.", INVITE = "Пригласить в группу", WRITE = "Написать",
-        BACK = "Назад", LEVEL = "%d ур.", SENT = "Отправлено", LOCKED = "Сейчас игра не даёт писать.", TIP = "Касание: кто в сети", HOW = "Напишите и нажмите Enter" },
-}
+local L = HG.Texts("friends")
 local F = { closed = nil }
 M.Friends = F
 local badge, box, chosen, soon

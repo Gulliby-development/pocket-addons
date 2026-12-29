@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Looks through the auction house for gear better than what is worn, with its prices.
 
 local max = math.max
@@ -133,7 +134,7 @@ end
 local nextPass, check
 function U.Scan()
     if not ns.atAuction or ns.sending then return end
-    if U.scan then return stop("Поиск остановлен") end
+    if U.scan then return stop(L.U_STOPPED) end
     if not ns.Spec() or #U.Passes() == 0 then return end
     ns.AskNow()
     ns.DropSearches()
@@ -147,8 +148,8 @@ end
 function U.Progress()
     local s = U.scan
     if not s then return nil end
-    if s.checks then return .6 + .4 * s.checked / max(1, s.checks), "Проверяю цены" end
-    return .6 * s.at / #s.passes, "Ищу на аукционе"
+    if s.checks then return .6 + .4 * s.checked / max(1, s.checks), L.U_CHECKING end
+    return .6 * s.at / #s.passes, L.U_LOOKING
 end
 
 local function take()
@@ -280,7 +281,7 @@ function U.Weigh(s)
         end
         ns.scanning = nil
         s.checks = #list
-        if #list == 0 then return stop("Улучшений не нашлось") end
+        if #list == 0 then return stop(L.U_NONE) end
         for _, c in ipairs(list) do check(s, c) end
     end
     run()
@@ -299,7 +300,7 @@ check = function(s, c)
         s.checked = s.checked + 1
         U.Judge()
         if s.checked >= s.checks then
-            return stop(#(U.shown or {}) == 0 and "Улучшений не нашлось" or nil)
+            return stop(#(U.shown or {}) == 0 and L.U_NONE or nil)
         end
         ns.Refresh()
     end)
@@ -325,9 +326,9 @@ local function say(text) U.note = text ns.Refresh() end
 function U.Press(o)
     if not o or not ns.atAuction or ns.sending or o.bought or o.checking then return end
     U.note = nil
-    if o.price > GetMoney() then return say("Не хватает " .. ns.Money(o.price - GetMoney())) end
+    if o.price > GetMoney() then return say(L.SHORT_OF:format(ns.Money(o.price - GetMoney()))) end
     if o.ready and GetTime() - o.ready < 45 then
-        if ns.Throttled() then return say("Аукцион занят, нажми ещё раз") end
+        if ns.Throttled() then return say(L.AH_BUSY) end
         o.ready = nil
         ns.sending, U.buying = o, o
         C_AuctionHouse.PlaceBid(o.id, o.price)
@@ -335,7 +336,7 @@ function U.Press(o)
             if U.buying == o then
                 U.buying = nil
                 if ns.sending == o then ns.sending = nil end
-                say("Аукцион не ответил. Проверь почту, прежде чем покупать снова")
+                say(L.AH_SILENT_MAIL)
             end
         end)
         return ns.Refresh()
@@ -344,7 +345,7 @@ function U.Press(o)
     ns.AskNow()
     ns.Search(o.key, function(lots)
         o.checking = nil
-        if not lots then return say("Аукцион не ответил, нажми ещё раз") end
+        if not lots then return say(L.AH_SILENT) end
         local same
         for _, lot in ipairs(lots) do
             if lot.id == o.id and not lot.own then same = lot break end
@@ -356,7 +357,7 @@ function U.Press(o)
         if not same then
             o.gone = true
             U.Judge()
-            return say("Этот лот уже купили")
+            return say(L.U_TAKEN)
         end
         o.id, o.price, o.ready = same.id, same.price, GetTime()
         ns.Refresh()
@@ -374,29 +375,29 @@ ns.On("AUCTION_HOUSE_PURCHASE_COMPLETED", function(id)
     U.have[o.slot] = o.info
     if o.info.loc == "INVTYPE_2HWEAPON" then U.have[17] = false end
     U.Judge()
-    say("Куплено: " .. o.info.name .. ". Забери из почты, наденется само")
+    say(L.U_BOUGHT:format(o.info.name))
 end)
 ns.On("AUCTION_HOUSE_SHOW_ERROR", function()
     local o = U.buying
     if not o then return end
     U.buying = nil
     if ns.sending == o then ns.sending = nil end
-    say("Аукцион отказал: лот ушёл или цена другая")
+    say(L.AH_REFUSED)
 end)
 ns.On("PLAYER_MONEY", function() if ns.atAuction and U.shown then U.Judge() ns.Refresh() end end)
 
 ---- What the window shows -------------------------------------------------------------------
-U.title = "Улучшения"
+U.title = L.U_TITLE
 U.fit = 7 -- the rest of the room is the comparison
 function U.List()
     local out, gold = {}, GetMoney()
     for _, o in ipairs(U.shown or {}) do
         local v = { name = "u" .. o.id, row = o, icon = o.info.icon, quality = o.info.quality, title = o.info.name, link = o.link }
         v.text = ns.KindName(o.info, o.slot)
-        if o.bought then v.right, v.dim = "куплено", true
+        if o.bought then v.right, v.dim = L.BOUGHT_LOW, true
         else
             v.text = ("|cff40d060+%s%%|r  %s"):format(("%.1f"):format(o.part):gsub("%.0$", ""), v.text)
-            v.right = o.checking and "проверяю…" or U.buying == o and "покупаю…" or ns.Money(o.price)
+            v.right = o.checking and L.U_CHECK_LOW or U.buying == o and L.BUYING or ns.Money(o.price)
             v.hot = o.ready and true or nil
             v.dim = o.price > gold
             v.compare = { old = {}, new = { o.info }, oldSlot = o.slot, newSlot = o.slot }
@@ -413,14 +414,14 @@ function U.Status()
     local _, text = U.Progress()
     if text then return text .. "…" end
     local spec = ns.Spec()
-    return "Золото: " .. ns.Money(GetMoney()) .. (spec and ", веса: " .. spec.name or "")
+    return L.GOLD_IS:format(ns.Money(GetMoney())) .. (spec and L.WEIGHTS:format(spec.name) or "")
 end
-U.empty = "Нажми «Отсканировать»: покажу, какие вещи\nна аукционе лучше твоих и сколько стоят."
+U.empty = L.U_EMPTY
 function U.Hints(v)
     local o, h = v and v.row, {}
-    h.y = U.scan and "Остановить" or "Отсканировать"
-    if o and not o.bought then h.a = o.ready and "Купить за " .. ns.Money(o.price) or "Купить" end
-    if #(U.shown or {}) > 1 then h.x = U.byPrice and "Сначала лучшие" or "Сначала дешёвые" end
+    h.y = U.scan and L.STOP or L.SCAN
+    if o and not o.bought then h.a = o.ready and L.BUY_FOR:format(ns.Money(o.price)) or L.BUY end
+    if #(U.shown or {}) > 1 then h.x = U.byPrice and L.BEST_FIRST or L.CHEAP_FIRST end
     return h
 end
 U.A, U.Y = function(v) U.Press(v and v.row) end, function() U.Scan() end

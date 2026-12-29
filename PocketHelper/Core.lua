@@ -1,4 +1,5 @@
 local addonName, ns = ...
+local L = ns.L
 -- Shared rules: what an item gives this character, and what should happen to it.
 
 local floor, max, min = math.floor, math.max, math.min
@@ -11,9 +12,9 @@ function ns.Money(c)
     c = max(0, floor((tonumber(c) or 0) + .5))
     local g, s, k = floor(c / 10000), floor(c / 100) % 100, c % 100
     local out = {}
-    if g > 0 then out[#out + 1] = "|cffffd700" .. g .. "з|r" end
-    if s > 0 then out[#out + 1] = "|cffc7c7cf" .. s .. "с|r" end
-    if (k > 0 and g == 0) or #out == 0 then out[#out + 1] = "|cffeda55f" .. k .. "м|r" end
+    if g > 0 then out[#out + 1] = "|cffffd700" .. g .. L.GOLD .. "|r" end
+    if s > 0 then out[#out + 1] = "|cffc7c7cf" .. s .. L.SILVER .. "|r" end
+    if (k > 0 and g == 0) or #out == 0 then out[#out + 1] = "|cffeda55f" .. k .. L.COPPER .. "|r" end
     return table.concat(out, " ")
 end
 
@@ -95,8 +96,8 @@ ns.Slots = {
     INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 }, INVTYPE_RANGEDRIGHT = { 18 },
     INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 },
 }
-ns.SlotName = { "Голова", "Шея", "Плечи", false, "Грудь", "Пояс", "Ноги", "Ступни", "Запястья", "Кисти",
-    "Кольцо", "Кольцо", "Аксессуар", "Аксессуар", "Спина", "Правая рука", "Левая рука", "Дальний бой" }
+ns.SlotName = { L.SL_HEAD, L.SL_NECK, L.SL_SHOULDER, false, L.SL_CHEST, L.SL_WAIST, L.SL_LEGS, L.SL_FEET, L.SL_WRIST, L.SL_HANDS,
+    L.SL_FINGER, L.SL_FINGER, L.SL_TRINKET, L.SL_TRINKET, L.SL_BACK, L.SL_MAIN, L.SL_OFF, L.SL_RANGED }
 
 -- The words of a stat's key, tried in this order.
 local WORDS = {
@@ -149,15 +150,15 @@ function ns.Info(link)
     return it
 end
 
-local STATNAMES = { { "armor", "броня" }, { "str", "сила" }, { "agi", "ловкость" }, { "sta", "выносливость" }, { "int", "интеллект" },
-    { "spi", "дух" }, { "ap", "сила атаки" }, { "rap", "сила атаки дальнего боя" }, { "fap", "сила атаки в облике" },
-    { "sp", "сила заклинаний" }, { "sd", "урон от заклинаний" }, { "heal", "исцеление" }, { "school2", "урон от света" },
-    { "school3", "урон от огня" }, { "school4", "урон от природы" }, { "school5", "урон от льда" }, { "school6", "урон от тьмы" },
-    { "school7", "урон от тайной магии" }, { "hit", "меткость" }, { "crit", "крит" }, { "haste", "скорость" }, { "exp", "мастерство" },
-    { "arp", "пробивание брони" }, { "mp5", "мана за 5 сек." }, { "def", "защита" }, { "dodge", "уклонение" }, { "parry", "парирование" }, { "block", "блок" } }
+local STATNAMES = { { "armor", L.ST_armor }, { "str", L.ST_str }, { "agi", L.ST_agi }, { "sta", L.ST_sta }, { "int", L.ST_int },
+    { "spi", L.ST_spi }, { "ap", L.ST_ap }, { "rap", L.ST_rap }, { "fap", L.ST_fap },
+    { "sp", L.ST_sp }, { "sd", L.ST_sd }, { "heal", L.ST_heal }, { "school2", L.ST_holy },
+    { "school3", L.ST_fire }, { "school4", L.ST_nature }, { "school5", L.ST_frost }, { "school6", L.ST_shadow },
+    { "school7", L.ST_arcane }, { "hit", L.ST_hit }, { "crit", L.ST_crit }, { "haste", L.ST_haste }, { "exp", L.ST_exp },
+    { "arp", L.ST_arp }, { "mp5", L.ST_mp5 }, { "def", L.ST_def }, { "dodge", L.ST_dodge }, { "parry", L.ST_parry }, { "block", L.ST_block } }
 function ns.StatText(it)
     local out = {}
-    if it.stats.dps then out[1] = ("%.1f урона в сек."):format(it.stats.dps) end
+    if it.stats.dps then out[1] = L.DPS_N:format(it.stats.dps) end
     for _, s in ipairs(STATNAMES) do
         local n = it.stats[s[1]]
         if n then out[#out + 1] = floor(n + .5) .. " " .. s[2] end
@@ -166,16 +167,16 @@ function ns.StatText(it)
 end
 
 -- What a piece is, in words: a slot alone does not tell a two-hander from a one-hander.
-local TWO = { [1] = "Двуручный топор", [5] = "Двуручный молот", [6] = "Древковое", [8] = "Двуручный меч", [10] = "Посох" }
-local ONE = { [0] = "Одноручный топор", [4] = "Одноручный молот", [7] = "Одноручный меч", [13] = "Кистевое", [15] = "Кинжал",
-    [2] = "Лук", [3] = "Ружьё", [16] = "Метательное", [18] = "Арбалет", [19] = "Жезл" }
+local TWO = { [1] = L.W_AXE2, [5] = L.W_MACE2, [6] = L.W_POLEARM, [8] = L.W_SWORD2, [10] = L.W_STAFF }
+local ONE = { [0] = L.W_AXE, [4] = L.W_MACE, [7] = L.W_SWORD, [13] = L.W_FIST, [15] = L.W_DAGGER,
+    [2] = L.W_BOW, [3] = L.W_GUN, [16] = L.W_THROWN, [18] = L.W_CROSSBOW, [19] = L.W_WAND }
 function ns.KindName(it, slot)
-    if it.loc == "INVTYPE_SHIELD" then return "Щит" end
-    if it.loc == "INVTYPE_HOLDABLE" then return "Предмет в левую руку" end
-    if it.loc == "INVTYPE_RELIC" then return "Реликвия" end
+    if it.loc == "INVTYPE_SHIELD" then return L.W_SHIELD end
+    if it.loc == "INVTYPE_HOLDABLE" then return L.W_HELD end
+    if it.loc == "INVTYPE_RELIC" then return L.W_RELIC end
     if it.class ~= 2 then return ns.SlotName[slot] or "" end
-    if it.loc == "INVTYPE_2HWEAPON" then return TWO[it.sub] or "Двуручное" end
-    return (ONE[it.sub] or "Одноручное") .. (slot == 17 and ", левая рука" or "")
+    if it.loc == "INVTYPE_2HWEAPON" then return TWO[it.sub] or L.W_TWO end
+    return (ONE[it.sub] or L.W_ONE) .. (slot == 17 and L.OFF_TAIL or "")
 end
 
 -- Two sets of pieces side by side: { left, right, diff } for each stat either has.
@@ -193,7 +194,7 @@ function ns.Compare(old, new)
         out[#out + 1] = { left = form:format(a) .. " " .. name, right = form:format(b) .. " " .. name, diff = b - a,
             sign = (b > a and "+" or "") .. form:format(b - a), none = a == 0, lost = b == 0 }
     end
-    line("dps", "урона в сек.", "%.1f")
+    line("dps", L.DPS, "%.1f")
     for _, s in ipairs(STATNAMES) do line(s[1], s[2], "%d") end
     return out
 end

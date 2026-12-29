@@ -3,10 +3,7 @@
 -- or its saves. We only set the point of its button, out of a fight, and give its own place back when the part stops.
 local _, ns = ...
 local HG = ns.HG
-local L = HG.Texts{
-    enUS = { TITLE = "Rotation helper (Tempo)", NONE = "Tempo is not loaded" },
-    ruRU = { TITLE = "Подсказка ротации (Tempo)", NONE = "Tempo не загружен" },
-}
+local L = HG.Texts("tempo")
 local KEY, SIZE = "tempo", 52
 local X, Y = 512, 700 -- the middle of the button on the board; right in the middle, under the pad's two crosses
 local on, hooked, moving = false, false, false

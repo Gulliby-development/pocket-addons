@@ -8,10 +8,7 @@ local U = { boxes = {}, units = {} }
 ns.Units = U
 local KEY = "units"
 
-U.L = HG.Texts{
-    enUS = { TITLE = "Unit frames", TOT = "Target of target", AURAS = "Target effects", DEAD = "Dead", GHOST = "Ghost", OFFLINE = "Offline" },
-    ruRU = { TITLE = "Рамки персонажей", TOT = "Цель цели", AURAS = "Эффекты цели", DEAD = "Труп", GHOST = "Дух", OFFLINE = "Офлайн" },
-}
+U.L = HG.Texts("units")
 
 ---------------------------------------------------------------------------
 -- What we change on the game's frames, kept in tables of ours, and how it goes back

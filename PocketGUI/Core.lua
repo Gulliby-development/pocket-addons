@@ -1,6 +1,6 @@
 -- Pocket GUI: the common ground of every part. Only the scaffold's owner changes this file.
 local ADDON, ns = ...
-local HG = { parts = {}, order = {}, VERSION = "0.6.0" }
+local HG = { parts = {}, order = {}, VERSION = "0.7.0" }
 ns.HG = HG
 
 ---------------------------------------------------------------------------
@@ -35,11 +35,14 @@ function HG.Safe(fn, ...)
     return xpcall(function() return fn(unpack(a, 1, n)) end, report)
 end
 
--- Texts of one part: HG.Texts{ enUS = { KEY = "..." }, ruRU = { ... } }. A missing text falls back to English.
+-- Texts of one part: HG.Texts("bars") reads Locales/<language>.lua. A missing text falls back to English.
+-- A table { enUS = {...}, ruRU = {...} } works too, for a part that is still being made.
 function HG.Texts(t)
-    local mine, base = t[GetLocale()] or t.enUS, t.enUS
+    local mine, base
+    if type(t) == "table" then mine, base = t[GetLocale()] or t.enUS, t.enUS else mine, base = (ns.T[ns.lang] or {})[t] or {}, ns.T.en[t] end
     return setmetatable({}, { __index = function(_, k) return mine[k] or base[k] or k end })
 end
+local L = HG.Texts("core")
 
 ---------------------------------------------------------------------------
 -- Events: HG.On("EVENT", fn, part). With a part, fn is called only while that part runs.
@@ -200,7 +203,7 @@ heard.ADDON_LOADED, heard.PLAYER_LOGIN, heard.PLAYER_REGEN_ENABLED = {}, {}, {}
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" and ... == ADDON then start() end
     if HG.twin and event == "PLAYER_LOGIN" then
-        HG.Say(GetLocale() == "ruRU" and "Выключите старый аддон Handheld GUI: теперь это Pocket GUI." or "Switch the old addon Handheld GUI off: it is Pocket GUI now.")
+        HG.Say(L.TWIN)
     end
     if not HG.db then return end
     if event == "PLAYER_LOGIN" then
@@ -221,11 +224,10 @@ end)
 function PocketGUI_Toggle() if HG.ToggleWindow then HG.ToggleWindow() else HG.Say(HG.VERSION) end end
 function PocketGUI_ToggleChat() if HG.ToggleChat then HG.Safe(HG.ToggleChat) end end
 -- names of the keys of Bindings.xml in the game's key settings
-local RU = GetLocale and GetLocale() == "ruRU"
 -- (they keep the old addon's names: the game stores the player's keys by them)
 BINDING_HEADER_HANDHELDGUI = "Pocket GUI"
-BINDING_NAME_HANDHELDGUI_TOGGLE = RU and "Открыть настройку" or "Open the settings"
-BINDING_NAME_HANDHELDGUI_CHAT = RU and "Свернуть или показать чат" or "Fold or show the chat"
+BINDING_NAME_HANDHELDGUI_TOGGLE = L.KEY_OPEN
+BINDING_NAME_HANDHELDGUI_CHAT = L.KEY_CHAT
 
 -- With the game's gamepad interface an addon's slash command gets the pad's own calls blocked when the chat box closes
 -- (Blizzard's forum, threads 2367777 and 2370253; Polestar does the same). So there is none then, unless our touch

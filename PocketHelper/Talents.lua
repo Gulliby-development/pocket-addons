@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Spends talent points in the order of a published levelling guide. Only ever buys: nothing is
 -- taken back. It starts once the player chose a build and switched it on for this character.
 
@@ -74,11 +75,11 @@ function ns.NextTalent()
 end
 function ns.TalentLine()
     local key = ns.BuildKey()
-    if not key then return "", "Для этого класса билда нет." end
+    if not key then return "", L.NO_BUILD end
     local s, points = ns.NextTalent()
     local name = s and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(s.spell)
-    return ns.Specs[key].name, ("Билд: %s. %sСвободных очков: %d. Сам тратит очки по порядку гайда для прокачки, X меняет билд.")
-        :format(ns.Specs[key].name, name and ("Следующий талант: " .. name .. ". ") or "", points or 0)
+    return ns.Specs[key].name, L.BUILD:format(ns.Specs[key].name) .. (name and " " .. L.NEXT_TALENT:format(name) or "") .. " " ..
+        L.POINTS:format(points or 0) .. " " .. L.BUILD_D
 end
 function ns.NextBuild()
     local list, now = classSpecs(), ns.BuildKey()
@@ -86,7 +87,7 @@ function ns.NextBuild()
     -- Looking through the builds must not spend anything.
     if ns.cdb.auto.talents ~= "off" and ns.Auto.Mode("talents") ~= "off" then
         ns.cdb.auto.talents = "off"
-        ns.Print("билд сменён, таланты выключены: включи их, когда выберешь")
+        ns.Print(L.BUILD_CHANGED)
     end
     ns.Refresh()
 end
@@ -128,7 +129,7 @@ function ns.SpendTalents()
     if bought == 0 then
         if stuck and told ~= points then
             told = points
-            ns.Print("не могу вложить очки талантов по билду: твои таланты от него отличаются")
+            ns.Print(L.BUILD_DIFFERS)
         end
         return
     end
@@ -143,7 +144,7 @@ function ns.SpendTalents()
 end
 ns.On("TRAIT_CONFIG_UPDATED", function(id)
     if committing and id == committing.id then
-        ns.Print("изучены таланты: " .. table.concat(committing.names, ", "))
+        ns.Print(L.TALENTS_DONE .. table.concat(committing.names, ", "))
         committing, tries = nil, 0
         ns.Later("talents", 2, ns.SpendTalents)
     end
@@ -165,6 +166,6 @@ ns.On("PLAYER_LEVEL_UP", function()
     ns.Later("points", 6, function()
         if ns.Auto.Mode("talents") ~= "off" or ns.cdb.auto.talents == "off" then return end
         local s, points = ns.NextTalent()
-        if s and points > 0 then ns.Print("есть очки талантов. Могу тратить их сам: окно Pocket Helper, вкладка «Авто», «Таланты по билду»") end
+        if s and points > 0 then ns.Print(L.TALENTS_HAVE) end
     end)
 end)

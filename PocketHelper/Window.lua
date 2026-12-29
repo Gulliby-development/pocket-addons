@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- The one window: tabs, a list, the buttons of the pad along the bottom. It listens to the
 -- pad itself and only while it shows, so the game's own gamepad windows are never touched.
 
@@ -176,7 +177,7 @@ local function build()
 
     -- Two boxes side by side: what is worn, and what would take its place.
     win.sides = {}
-    for i, head in ipairs({ "Сейчас надето", "Новое" }) do
+    for i, head in ipairs({ L.NOW_WORN, L.NEW }) do
         local b = CreateFrame("Frame", nil, win)
         b:SetSize((W - 40) / 2, 138)
         b:SetPoint("TOPLEFT", 16 + (i - 1) * ((W - 40) / 2 + 8), -(68 + 7 * ROW))
@@ -262,8 +263,8 @@ local function drawSides(c)
     local left, right = win.sides[1], win.sides[2]
     local was, new = kinds(c.old, c.oldSlot), kinds(c.new, c.newSlot)
     left.head:SetText(GRAY .. left.title .. (was ~= "" and ":|r " .. was or "|r"))
-    right.head:SetText(GRAY .. right.title .. ":|r " .. new .. (c.new[2] and " из сумки" or ""))
-    left.name:SetText(#c.old > 0 and names(c.old) or GRAY .. "пусто|r")
+    right.head:SetText(GRAY .. right.title .. ":|r " .. new .. (c.new[2] and L.FROM_BAG or ""))
+    left.name:SetText(#c.old > 0 and names(c.old) or GRAY .. L.EMPTY .. "|r")
     right.name:SetText(names(c.new))
     local rows = ns.Compare(c.old, c.new)
     -- More stats than lines: the smallest changes give way.
@@ -307,7 +308,7 @@ function ns.Draw()
     end
     win.lb:SetText(key("lb"))
     win.rb:SetText(key("rb"))
-    win.place:SetText(#rows > fit and ("%d из %d"):format(index, #rows) or "")
+    win.place:SetText(#rows > fit and L.OF:format(index, #rows) or "")
     for i, r in ipairs(win.rows) do
         local v = i <= fit and rows[top + i]
         r:SetShown(v and true or false)
@@ -339,7 +340,7 @@ function ns.Draw()
     if share then win.fill:SetWidth(math.max(1, (W - 32) * math.min(1, share))) end
 
     local h = t.Hints(v)
-    h.b = h.b or "Закрыть"
+    h.b = h.b or L.CLOSE
     local shown = {}
     for _, k in ipairs({ "a", "x", "y", "b" }) do
         win.hints[k]:SetShown(h[k] and true or false)
@@ -424,15 +425,15 @@ function ns.OpenOn(what)
     ns.Draw()
 end
 function PocketHelper_Say() if win and win:IsShown() then ns.Close() else ns.OpenOn("Say") end end
-BINDING_NAME_POCKETHELPER_SAY = "Открыть готовые фразы"
+BINDING_NAME_POCKETHELPER_SAY = L.KEY_SAY
 function PocketHelper_Toggle()
     if win and win:IsShown() then return ns.Close() end
-    if InCombatLockdown() then return ns.Print("в бою окно не открывается") end
+    if InCombatLockdown() then return ns.Print(L.NOT_IN_FIGHT) end
     ns.Open()
 end
 BINDING_HEADER_POCKETHELPER = "Pocket Helper"
-BINDING_NAME_POCKETHELPER_OPEN = "Открыть окно"
-BINDING_NAME_POCKETHELPER_SEARCH = "Искать людей в группу"
+BINDING_NAME_POCKETHELPER_OPEN = L.KEY_OPEN
+BINDING_NAME_POCKETHELPER_SEARCH = L.KEY_SEARCH
 function PocketHelper_Compartment() PocketHelper_Toggle() end
 function ns.Close() if win then win:Hide() end end
 

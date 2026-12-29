@@ -25,7 +25,7 @@ head = '''-- The rules of Gulli-QuestCleaner %s (github.com/Gulliby-development/
 local _, PH = ...
 local ns = {}
 PH.CleanCore = ns
-local L = PH.CleanTexts
+local L = PH.L
 
 ''' % re.search(r"## Version: (\S+)", (src / "Gulli-QuestCleaner.toc").read_text()).group(1)
 shim = '''local function data() return PH.QuestData end

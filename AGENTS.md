@@ -25,7 +25,16 @@ Addons for WoW Forever (Vanilla content on the Retail engine, `## Interface: 160
 - A saved variable may be broken or old: each value is checked at load.
 - A part steps back when an addon of its clash list does the same job.
 - Files only define things at load. Data, windows and pages are built when first needed.
-- Text is at least 11 high, a touch target at least 28. Every new text is in English and Russian.
+- Text is at least 11 high, a touch target at least 28.
+
+## Languages
+
+- Each addon speaks English (the base and the fallback), German, Spanish, French, Polish, Portuguese, Russian and Chinese, and follows the language of the game. There is no language picker.
+- No text in the code: it is a key in `<addon>/Locales/<language>.lua`, in all eight files in the same pull request, with the same placeholders. Pocket GUI groups the keys by part (`HG.Texts("bars")`; the table form `HG.Texts{ enUS, ruRU }` is only for a part still being made), Pocket Helper reads `ns.L`, Pocket Neats `ns.Words` (`ns.L` belongs to its engine; the engine's visible lines are `ENGINE`, laid in by `Engine/Words.lua`, a file of ours). `tests/locales.lua` checks all of it.
+- A sentence is one text with placeholders, never pieces joined in the code. A count is `label: %d`, so no language needs plural forms.
+- Our fonts have no Chinese signs: a font helper takes the game's font when `ns.lang` is `zh`. No signs the fonts lack (`…`, `·`, `→`, `×`) outside Chinese.
+- Words on a small button must fit whole in every language: `LOCALE=deDE` (or another) before the `shoot.lua` tools draws the windows in that language.
+- `Farm/Texts.lua` and `Gather/Texts.lua` come from Gulli Toolkit's own translations through the generators.
 
 ## Data
 

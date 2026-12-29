@@ -2,6 +2,7 @@
 -- I dealt and how much a second. Five rows in a group, a card after an elite.
 -- It only reads whether the chat is folded and never touches the chat's or the game's own frames.
 local ADDON, ns = ...
+local L = ns.Words
 local PN = ns.PN
 local D = PN.D
 local M = {}
@@ -70,10 +71,10 @@ local function abbreviated(v)
 end
 -- A hidden number is written as it is, without its fractions: only the game may round it
 local function writeRate(text, v)
-    if PN.Secret(v) then text:SetFormattedText("%.0f/с", v) else text:SetText(PN.Rate(v) .. "/с") end
+    if PN.Secret(v) then text:SetFormattedText(L.RATE_RAW, v) else text:SetText(L.RATE:format(PN.Rate(v))) end
 end
 local function nameOf(f)
-    if not f or not f.name then return "Бой" end
+    if not f or not f.name then return L.FIGHT end
     return f.name .. ((f.mobs or 0) > 1 and " x" .. f.mobs or "")
 end
 
@@ -213,7 +214,7 @@ function M.Build()
     group.title:SetPoint("TOPLEFT", 5, -3)
     group.title:SetPoint("RIGHT", group.time, "LEFT", -4, 0)
     group.sums = {}      -- what this fight brought: mine, then the whole group's
-    for i, word in ipairs({ "Вы", "Группа" }) do
+    for i, word in ipairs({ L.YOU, L.GROUP }) do
         local l = { name = PN.HudText(group, 12, "LEFT", PN.MUTED), amount = PN.HudText(group, 14, "RIGHT", nil, true),
             rate = PN.HudText(group, 14, "RIGHT", nil, true) }
         local y = -21 - (i - 1) * 18
@@ -257,12 +258,12 @@ function M.Build()
     card.place = PN.HudText(card, 12, "LEFT", { .5, .85, .4 }, true)
 end
 
-local function total(n) return PN.Short(n) .. " урона" end
-local function rate(n) return PN.Rate(n) .. "/с" end
+local function total(n) return L.DAMAGE:format(PN.Short(n)) end
+local function rate(n) return L.RATE:format(PN.Rate(n)) end
 function M.PaintStrip(f)
     local s, last = M.strip, D.last
     if M.moving and not f and not last then
-        s.name:SetText("Имя цели") s.clock:SetText("0:20") s.total:SetText(total(1240)) s.rate:SetText(rate(62))
+        s.name:SetText(L.TARGET_NAME) s.clock:SetText("0:20") s.total:SetText(total(1240)) s.rate:SetText(rate(62))
     elseif f then
         local sec = D.Sec(f)
         s.name:SetText(nameOf(f))
@@ -277,11 +278,11 @@ function M.PaintStrip(f)
             s.rate:SetText("")
             if D.Counted(f) then s.total:SetText(total(0))
             elseif amount ~= nil and not (both and f.own > 0) then
-                s.total:SetFormattedText("%s урона", abbreviated(amount))
+                s.total:SetFormattedText(L.DAMAGE, abbreviated(amount))
                 if perSec ~= nil then writeRate(s.rate, perSec) end
-                if both then s.name:SetText("С прошлым боем") end
-            elseif f.own > 0 then s.total:SetText(PN.Short(f.own) .. "+ урона")
-            else s.total:SetText(D.Ready() and "считаю..." or "Счётчик недоступен") end
+                if both then s.name:SetText(L.WITH_BEFORE) end
+            elseif f.own > 0 then s.total:SetText(L.DAMAGE_MORE:format(PN.Short(f.own)))
+            else s.total:SetText(D.Ready() and L.COUNTING or L.NO_COUNT) end
         end
     elseif last then
         s.name:SetText(nameOf(last))
@@ -372,7 +373,7 @@ function M.PaintCard()
     local n, h = #last.data.rows, 44 + shown * 20
     c.place:ClearAllPoints()
     c.place:SetPoint("TOPLEFT", 5, -h + 1)
-    c.place:SetText(n > 1 and ("%d-й из %d по урону"):format(last.data.mine.place, n) or "")
+    c.place:SetText(n > 1 and L.PLACE_BY_DAMAGE:format(last.data.mine.place, n) or "")
     c:SetHeight(h + (n > 1 and 18 or 0))
     return c:GetHeight()
 end
@@ -444,7 +445,7 @@ function M.ToggleBig()
         b.time:SetPoint("TOPRIGHT", -14, -15)
         b.empty = PN.Text(b, 16, "LEFT", PN.MUTED)
         b.empty:SetPoint("TOPLEFT", 14, -60)
-        b.empty:SetText("Пока пусто")
+        b.empty:SetText(L.EMPTY)
         b.rows = {}
         for i = 1, 8 do
             local r = newRow(b, 42, 20)
