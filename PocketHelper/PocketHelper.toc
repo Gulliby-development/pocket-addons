@@ -1,0 +1,43 @@
+## Interface: 16001
+## Title: Pocket Helper
+## Notes: Upgrades, vendor, auction, groups, talents and quests by themselves, for a gamepad.
+## Notes-ruRU: Надевает улучшения, продаёт хлам, выставляет на аукцион, ищет улучшения, собирает группу в данж и делает рутину прокачки сам.
+## Version: 2.12.0
+## X-License: GPL-3.0
+## IconTexture: Interface\Icons\INV_Misc_Bag_10_Green
+## OptionalDeps: PocketGUI, PocketPrices, Polestar, EllesmereUI, EllesmereUIQoL, EllesmereUIQuestTracker, EllesmereUIFriends, RXPGuides, Gulli-QuestCleaner
+## AddonCompartmentFunc: PocketHelper_Compartment
+## SavedVariables: PocketHelperDB
+## SavedVariablesPerCharacter: PocketHelperCharDB
+
+Data.lua
+Weights.lua
+Builds.lua
+Escorts.lua
+Core.lua
+Places.lua
+Auction.lua
+Slots.lua
+Equip.lua
+Trade.lua
+Vendor.lua
+Post.lua
+Upgrades.lua
+BuffData.lua
+Buffs.lua
+Auto.lua
+Quests.lua
+Helpers.lua
+Dungeons.lua
+Share.lua
+More.lua
+Talents.lua
+Group.lua
+Phrases.lua
+Say.lua
+CleanTexts.lua
+CleanData.lua
+CleanCore.lua
+Clean.lua
+Window.lua
+Options.lua

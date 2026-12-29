@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Pocket Neats: ground, Azeroth
+## Title-ruRU: Pocket Neats: земля, Восточные королевства
+## Notes: How high the land is, for the way drawn on the ground. Loaded only while a route is on.
+## Author: Gulliby
+## Version: 1.0.0
+## IconTexture: Interface\Icons\Ability_DualWield
+## Dependencies: PocketNeats
+## LoadOnDemand: 1
+## X-License: GPL-3.0-or-later
+
+Azeroth_1.lua
+Azeroth_2.lua
+Azeroth_3.lua
+Azeroth_4.lua

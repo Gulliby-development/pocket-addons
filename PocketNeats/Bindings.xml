@@ -1,0 +1,6 @@
+<Bindings>
+	<Binding name="POCKETNEATS_TOGGLE" category="BINDING_HEADER_POCKETNEATS">PocketNeats_Toggle()</Binding>
+	<Binding name="POCKETNEATS_FARM" category="BINDING_HEADER_POCKETNEATS">PocketNeats_Farm()</Binding>
+	<Binding name="POCKETNEATS_GATHER" category="BINDING_HEADER_POCKETNEATS">PocketNeats_Gather()</Binding>
+	<Binding name="CLICK PocketNeatsNext:LeftButton" category="BINDING_HEADER_POCKETNEATS"/>
+</Bindings>

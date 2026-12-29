@@ -1,0 +1,60 @@
+# Working on Pocket Add-ons
+
+These rules are for every coding agent and every human contributor. This repository is the master source of the three addons: change them here, not in a copy elsewhere.
+
+## Project
+
+Addons for WoW Forever (Vanilla content on the Retail engine, `## Interface: 16001`) on a handheld with a gamepad. Plain Lua 5.1, no libraries.
+
+| Folder | Release tag | Slash command | Saved variables |
+|---|---|---|---|
+| `PocketGUI` | `GUI-v<version>` | `/pg` (`/hg` stays) | `PocketGUIDB` |
+| `PocketHelper` | `Helper-v<version>` | `/ph` | `PocketHelperDB`, `PocketHelperCharDB` |
+| `PocketNeats` | `Neats-v<version>` | `/pn` | `PocketNeatsDB`, `PocketNeatsCharDB` |
+
+- Our addons are named `Pocket<Name>`: the folder, the TOC, the title ("Pocket Name") and the saved variables. A new one also gets `tests/<name>/`, its tag prefix here and in `release.yml`.
+- Each addon works alone. They talk only through public globals (`PocketGUI.XPBar()`, `.ChatFolded()`, `.Place()`), each call checked. `HandheldGUI` is the old name of Pocket GUI: `HandheldGUIDB` is read once to carry the settings over, and Pocket GUI steps back while the old folder is loaded.
+- Pocket GUI is made of parts (`HG.Part{...}`), one folder each with its own `load.xml`. `Core.lua`, `Style.lua` and `Places.lua` are the common ground; a part does not change them in passing.
+
+## The game's limits
+
+- With the game's gamepad interface, a slash command or an addon that closes a game window can taint the pad and kill its buttons until a `/reload`. So: no `/ph` there, windows open from a button, and we never close or drive the game's own windows.
+- Secure frames, their parents and anchors change only out of combat; what must wait runs after the fight (`HG.AfterCombat`).
+- Health, power, names, auras and chat can be secret values in a fight: check before any arithmetic, comparison, string work or table key.
+- A game setting (CVar) changes only through `HG.CVar`, which gives the player's own value back.
+- A saved variable may be broken or old: each value is checked at load.
+- A part steps back when an addon of its clash list does the same job.
+- Files only define things at load. Data, windows and pages are built when first needed.
+- Text is at least 11 high, a touch target at least 28. Every new text is in English and Russian.
+
+## Data
+
+- **Prices**: no price list is committed here. The addons read the optional addon `PocketPrices` (`PocketPrices.Raw`, `PocketPrices.VendorBetter`; see `PocketHelper/Data.lua` and `PocketNeats/Farm/Prices.lua`) and work without it from live auctions. Tests use the invented ones of `tests/prices.lua`.
+- **Ground**: `ground/` has only the TOCs of the height data packages. The data itself (about 107 MB) is never committed.
+- Generated files say so at the top; change the generator in `tools/<name>/` and run it again: `PocketNeats/Farm`, `Gather`, `Engine`, `SuppliesData.lua`; `PocketHelper/BuffData.lua`, `Builds.lua`, `CleanCore.lua`, `CleanData.lua`, `Dungeons.lua`.
+- Code or data from another project goes in only when its licence fits GPL-3.0, with a line in that addon's `LICENSES.txt`. Nothing is taken from an "All Rights Reserved" addon: only its public behaviour is used.
+
+## Privacy
+
+This repository is public. No real names, e-mail addresses, character names, screenshots of a real game or paths of a real computer, in files, commits and pull requests. Commits are made as `Gulliby`.
+
+## Workflow
+
+- Work on a branch, open a pull request to `main`, merge with green CI. Never push to `main` directly.
+- A bug fix brings a test that fails without it.
+- Raise `## Version` of each addon you changed in the same pull request.
+- Update `README.md` when what players see changes.
+- Say in the pull request what was not tried in the game. The fake clients of `tests/` cannot show that.
+- Code, comments, commits and pull requests are in English.
+
+## Checks
+
+```sh
+sh tools/ci/check.sh          # syntax, TOCs and every test
+```
+
+## Releases
+
+`.github/workflows/release.yml` releases one addon at a time from `main`: Actions, Release, "Run workflow", with `addon` GUI, Helper or Neats. It runs the checks, packs `Pocket<Name>-<version>-forever.zip` and `release.json`, and makes the release `<Name>-v<version>`. Without `publish` it stays a draft that only the owner sees. It refuses a version that is already released.
+
+Nothing goes to CurseForge until the owner says so.

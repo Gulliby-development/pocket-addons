@@ -1,0 +1,59 @@
+## Interface: 16001
+## Title: Pocket Neats
+## Title-ruRU: Pocket Neats
+## Notes: Combat meter, damage numbers with ability icons, a farm counter, a gathering guide and a strip of consumables, made for a gamepad.
+## Notes-ruRU: Счётчик боя, цифры урона с иконками способностей, счётчик фарма, маршруты сбора и полоска расходников, под геймпад.
+## Version: 1.8.0
+## X-License: GPL-3.0
+## IconTexture: Interface\Icons\Ability_DualWield
+## OptionalDeps: PocketGUI, PocketPrices, PocketHelper, EllesmereUI, EllesmereUIDamageMeters, Gulli-Gathering, BattleTextForever
+## AddonCompartmentFunc: PocketNeats_Toggle
+## SavedVariables: PocketNeatsDB
+## SavedVariablesPerCharacter: PocketNeatsCharDB
+
+Engine\Before.lua
+Engine\Locales.lua
+Engine\ruRU.lua
+Engine\Parse.lua
+Engine\Core.lua
+Engine\Display.lua
+Engine\Incoming.lua
+Engine\Spells.lua
+Engine\Alerts.lua
+Engine\Attribution.lua
+Engine\Notices.lua
+Core.lua
+Farm\Game.lua
+Farm\Rules.lua
+Farm\Prices.lua
+Farm\Texts.lua
+Farm\Core.lua
+Farm\Places.lua
+Host.lua
+Numbers.lua
+Data.lua
+Meter.lua
+FarmPlate.lua
+Gather\Skin.lua
+Gather\Texts.lua
+Gather\Nodes.lua
+Gather\Data.lua
+Gather\Routes.lua
+Gather\Yields.lua
+Gather\Core.lua
+Gather\Gold.lua
+Gather\Loop.lua
+Gather\GroundKit.lua
+Gather\Ground.lua
+Gather\GroundTrack.lua
+Gather\GroundPath.lua
+Gather\GroundRoute.lua
+Gather\GroundMarker.lua
+Gather\GroundDots.lua
+Gather\Circle.lua
+Gather\Pins.lua
+Gather\Host.lua
+GatherPlate.lua
+SuppliesData.lua
+Supplies.lua
+Window.lua

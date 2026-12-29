@@ -1,0 +1,4 @@
+<Bindings>
+	<Binding name="HANDHELDGUI_TOGGLE" category="BINDING_HEADER_HANDHELDGUI">PocketGUI_Toggle()</Binding>
+	<Binding name="HANDHELDGUI_CHAT" category="BINDING_HEADER_HANDHELDGUI">PocketGUI_ToggleChat()</Binding>
+</Bindings>

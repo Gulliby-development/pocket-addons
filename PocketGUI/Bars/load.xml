@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="Bars.lua"/>
+	<Script file="Cast.lua"/>
+	<Script file="XP.lua"/>
+	<Script file="Stances.lua"/>
+</Ui>

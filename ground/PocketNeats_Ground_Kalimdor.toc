@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Pocket Neats: ground, Kalimdor
+## Title-ruRU: Pocket Neats: земля, Калимдор
+## Notes: How high the land is, for the way drawn on the ground. Loaded only while a route is on.
+## Author: Gulliby
+## Version: 1.0.0
+## IconTexture: Interface\Icons\Ability_DualWield
+## Dependencies: PocketNeats
+## LoadOnDemand: 1
+## X-License: GPL-3.0-or-later
+
+Kalimdor_1.lua
+Kalimdor_2.lua
+Kalimdor_3.lua
+Kalimdor_4.lua
+Kalimdor_5.lua

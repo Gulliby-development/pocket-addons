@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="Read.lua"/>
+	<Script file="Arrow.lua"/>
+	<Script file="Guide.lua"/>
+</Ui>

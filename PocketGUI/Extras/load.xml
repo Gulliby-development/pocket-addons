@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="Extras.lua"/>
+	<Script file="Quiet.lua"/>
+	<Script file="SkillPop.lua"/>
+	<Script file="Craft.lua"/>
+	<Script file="PetFood.lua"/>
+	<Script file="Touches.lua"/>
+	<Script file="Tempo.lua"/>
+	<Script file="Tip.lua"/>
+</Ui>

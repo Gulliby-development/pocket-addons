@@ -1,0 +1,70 @@
+name: Release
+
+# One addon at a time, on its own tag: GUI-v<version>, Helper-v<version>, Neats-v<version>. The
+# version is "## Version" of its TOC. Without "publish" the release stays a draft.
+on:
+  workflow_dispatch:
+    inputs:
+      addon:
+        description: "What to release"
+        type: choice
+        options: [GUI, Helper, Neats]
+        required: true
+      publish:
+        description: "Publish it at once (else a draft only the owner sees)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.addon }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # create the release and its tag
+    env:
+      ADDON: ${{ inputs.addon }}
+      PUBLISH: ${{ inputs.publish }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lua 5.1
+        run: sudo apt-get install -y lua5.1 > /dev/null
+
+      - name: Syntax, TOCs and tests
+        run: sh tools/ci/check.sh
+
+      - name: Folder and version
+        run: |
+          [ "$GITHUB_REF_NAME" = main ] || { echo "::error::Run the release on main, not $GITHUB_REF_NAME."; exit 1; }
+          folder=Pocket$ADDON
+          v=$(sed -n 's/^## Version: *//p' "$folder/$folder.toc" | tr -d '\r')
+          tag="$ADDON-v$v"
+          if git ls-remote --exit-code "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "refs/tags/$tag" > /dev/null; then
+            echo "::error::$tag is already released. Raise ## Version of $folder first."; exit 1
+          fi
+          { echo "FOLDER=$folder"; echo "VERSION=$v"; echo "TAG=$tag"; } >> "$GITHUB_ENV"
+
+      - name: Package
+        run: |
+          zip -qr "$FOLDER-$VERSION-forever.zip" "$FOLDER"
+          printf '{"releases":[{"name":"%s","version":"%s","filename":"%s-%s-forever.zip","nolib":false,"metadata":[{"flavor":"forever","interface":16001}]}]}\n' "$FOLDER" "$VERSION" "$FOLDER" "$VERSION" > release.json
+
+      - name: Release
+        run: |
+          # a draft of the same version, from an earlier run, gives way to this one
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft \
+            --jq ".[] | select(.isDraft and .tagName == \"$TAG\") | .tagName" | while read -r t; do
+              gh release delete "$t" --repo "$GITHUB_REPOSITORY" --yes; done
+          draft=--draft; [ "$PUBLISH" = true ] && draft=
+          gh release create "$TAG" "$FOLDER-$VERSION-forever.zip" release.json --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$FOLDER $VERSION" --generate-notes $draft
