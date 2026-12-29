@@ -4,7 +4,7 @@ Three World of Warcraft addons for WoW Forever on a handheld console with a game
 
 | Addon | What it does | Open it |
 |---|---|---|
-| **Pocket GUI** | The screen itself: unit frames, bars, chat, map, quests, nameplates. You can move every part. | `/pg` |
+| **Pocket GUI** | The screen itself: unit frames, bars, chat with counts of unread messages, map with a menu of addon buttons and online friends, quests, nameplates. You can move every part. | `/pg` |
 | **Pocket Helper** | The routine: puts on upgrades, sells junk, posts at the auction house, finds a dungeon group, takes quests. | `/ph` or the minimap button |
 | **Pocket Neats** | A combat meter, damage numbers with icons, a farm counter, gathering routes, a strip of consumables. | `/pn` or a tap on the counter |
 

@@ -3,7 +3,7 @@
 ## Title-ruRU: Pocket GUI
 ## Notes: Sets the whole screen up for a handheld and a gamepad: frames, bars, chat, map, nameplates.
 ## Notes-ruRU: Настраивает весь экран под портативную консоль и геймпад: рамки, полосы, чат, карту, полоски над врагами.
-## Version: 0.5.0
+## Version: 0.6.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## OptionalDeps: EllesmereUI, Polestar

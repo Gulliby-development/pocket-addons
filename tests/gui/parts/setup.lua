@@ -19,7 +19,7 @@ local function editMode(own, active)
     Enum.EditModeUnitFrameSystemIndices = { Player = 1, Target = 2, Focus = 3, Party = 4, Pet = 8 }
     Enum.EditModeUnitFrameSetting = { FrameSize = 16, BuffsOnTop = 3, UseLargerFrame = 4, UseRaidStylePartyFrames = 5, ShowPartyFrameBackground = 6 }
     Enum.EditModeAuraFrameSystemIndices = { BuffFrame = 1, DebuffFrame = 2 }
-    Enum.EditModeAuraFrameSetting = { IconWrap = 1, IconDirection = 2, IconLimitDebuffFrame = 4, IconSize = 5 }
+    Enum.EditModeAuraFrameSetting = { IconWrap = 1, IconDirection = 2, IconLimitBuffFrame = 3, IconLimitDebuffFrame = 4, IconSize = 5 }
     Enum.EditModeActionBarSystemIndices = { StanceBar = 11, PetActionBar = 12 }
     Enum.EditModeActionBarSetting = { IconSize = 3 }
     Enum.EditModeCastBarSetting = { BarSize = 0, LockToPlayerFrame = 1, ShowCastTime = 2 }
@@ -102,7 +102,10 @@ test("setup: our layout is made from the gamepad preset and the former one comes
     local c = system(l, 8) if c and setting(c, 0) then same(setting(c, 0) * 100 + setting(c, 1), 380, "the width of the chat") end
     same(setting(p, 0), 1) same(setting(system(l, 2), 2), 3) -- the map at 80%
     local d = system(l, 6, 2)
-    same(d.anchorInfo.point, "BOTTOM") same(setting(d, 1), 1) same(setting(d, 2), 1) same(setting(d, 4), 5, "debuffs grow from the health's corner")
+    same(d.anchorInfo.point, "BOTTOM") same(setting(d, 2), 0, "from the middle to the left") same(setting(d, 1), 1) same(setting(d, 4), 5)
+    local b = system(l, 6, 1)
+    same(b.anchorInfo.point, "TOPRIGHT") same(b.anchorInfo.offsetX, -174) same(setting(b, 3), 7, "seven a row, the next row under it") same(setting(b, 1), 0) same(setting(b, 2), 0)
+    local g = system(l, 3, 4) same(g.anchorInfo.point .. g.anchorInfo.offsetX, "LEFT39", "the party stands off the edge")
     same(system(l, 13).anchorInfo.relativeTo, "Other") -- the micro menu stays as the game has it
     for _, s in ipairs(l.systems) do if s.system == 30 then same(setting(s, 0), 1) same(setting(s, 2), 1, "only the pad's active set") l.pad = true end end
     same(l.pad, true)

@@ -57,7 +57,7 @@ GameTooltip = GameTooltip or CreateFrame("Frame")
 local function load(db)
     quests = { { id = 1, title = "Кабаны", goals = { { text = "Кабан убит: 3/8" }, { text = "Поговорить", finished = true } } }, { id = 2, title = "Письмо", done = true } }
     led, itemOf = 0, { [1] = 555 }
-    for _, n in ipairs({ "PocketGUIQuests", "PocketGUIMinimap", "PocketGUIMinimapMore", "PocketGUIQuestItem1", "PocketGUIQuestItem2" }) do _G[n] = nil end
+    for _, n in ipairs({ "PocketGUIQuests", "PocketGUIMinimap", "PocketGUIMinimapMore", "PocketGUIMinimapFriends", "PocketGUIMapMenu", "PocketGUIQuestItem1", "PocketGUIQuestItem2" }) do _G[n] = nil end
     return W.Load(db and { parts = { map = db } }, game)
 end
 local function change() W.Fire("QUEST_LOG_UPDATE") W.Run(.3) end
@@ -80,18 +80,66 @@ test("map: another addon's shape function is never lost", function()
     local other = function() return "ROUND" end
     GetMinimapShape = other HG.SetPart("map", false) same(GetMinimapShape, other) GetMinimapShape = nil
 end)
-test("map: addon buttons fold, open for a while, come back", function()
+local function rows() local out = {} for _, f in ipairs(PocketGUIMapMenu.rows or {}) do if f:IsShown() then out[#out + 1] = f end end return out end
+test("map: addon buttons live in a menu beside the map", function()
     local HG = load()
     same(icons[1].alpha, 0) same(icons[1].mouse, false) same(icons[2].alpha, 0)
     for i = 3, 5 do same(icons[i].alpha, 1, "left alone " .. i) end
-    local more = PocketGUIMinimapMore
+    local more, did = PocketGUIMinimapMore, {}
+    for i = 1, 2 do
+        icons[i].GetNormalTexture = function() end icons[i].GetRegions = function() end
+        icons[i].scripts.OnClick = function(_, b) did[#did + 1] = i .. b end
+        icons[i].Click = function(s, b) s.scripts.OnClick(s, b) end
+    end
+    icons[1].icon = { GetTexture = function() return 12345 end }
     same(more:IsShown(), true) same(more:GetWidth() >= 28, true)
-    more:GetScript("OnClick")(more) same(icons[1].alpha, 1) same(icons[1].mouse, true)
-    W.Run(5) more:GetScript("OnClick")(more) more:GetScript("OnClick")(more) W.Run(6) same(icons[1].alpha, 1, "the first timer is void")
-    W.Run(5) same(icons[1].alpha, 0)
+    more:GetScript("OnClick")(more)
+    same(PocketGUIMapMenu:IsShown(), true) same(icons[1].alpha, 0, "none comes back around the map")
+    local r = rows()
+    same(#r, 2) same(r[1].title:GetText(), "MyAddon") same(r[2].title:GetText(), "Questie") same(r[2].icon.texture, 12345) same(r[2].h >= 28, true)
+    r[2].scripts.OnClick(r[2], "LeftButton") same(did[1], "1LeftButton") same(PocketGUIMapMenu:IsShown(), false, "a pick closes it")
+    more:GetScript("OnClick")(more) more:GetScript("OnClick")(more) same(PocketGUIMapMenu:IsShown(), false)
+    more:GetScript("OnClick")(more) W.Fire("PLAYER_REGEN_DISABLED") same(PocketGUIMapMenu:IsShown(), false, "a fight closes it") W.Fire("PLAYER_REGEN_ENABLED")
     icons[4] = box("LateButton", 32, 32, true) W.Fire("PLAYER_ENTERING_WORLD") W.Run(3.2) same(icons[4].alpha, 0, "a late button")
-    HG.SetPart("map", false) W.Run(12) same(icons[1].alpha, 1) same(icons[1].mouse, true) same(icons[4].alpha, 1)
+    HG.SetPart("map", false) same(icons[1].alpha, 1) same(icons[1].mouse, true) same(icons[4].alpha, 1)
     W.addons.MBB = true load() same(icons[1].alpha, 1, "another collector has them") same(PocketGUIMinimapMore:IsShown(), false) W.addons.MBB = nil
+end)
+test("friends: who is online, an invitation, a message", function()
+    local did = {}
+    local bn = { { accountName = "Лира", bnetAccountID = 7, gameAccountInfo = { isOnline = true, clientProgram = "WoW", wowProjectID = 1, characterName = "Гром", characterLevel = 20, areaName = "Степи", classFilename = "MAGE", gameAccountID = 70, playerGuid = "P1" } },
+        { accountName = "Вне сети", bnetAccountID = 8, gameAccountInfo = { isOnline = false, clientProgram = "" } },
+        { accountName = "Абель", bnetAccountID = 9, gameAccountInfo = { isOnline = true, clientProgram = "D4", richPresence = "Diablo" } },
+        { accountName = "С телефона", bnetAccountID = 10, gameAccountInfo = { isOnline = true, clientProgram = "BSAp" } },
+        { accountName = W.Hide("x"), gameAccountInfo = { isOnline = W.Hide(true), clientProgram = W.Hide("WoW") } } }
+    WOW_PROJECT_ID, RAID_CLASS_COLORS = 1, RAID_CLASS_COLORS or { MAGE = { r = .2, g = .7, b = .9 } }
+    BNGetNumFriends = function() return #bn end
+    local title = ""
+    C_BattleNet = { GetFriendAccountInfo = function(i) return bn[i] end, InviteFriend = function(id) did[#did + 1] = "invite" .. id end,
+        SendWhisper = function(id, t) did[#did + 1] = id .. t end, GetDefaultTitleWhisperTarget = function() return title end }
+    C_FriendList = { GetNumFriends = function() return 2 end, ShowFriends = function() end, GetFriendInfoByIndex = function(i)
+        return ({ { name = "Гром", connected = true, guid = "P1", level = 20 }, { name = "Тарн", connected = true, guid = "P2", level = 5, area = "Дуротар" } })[i] end }
+    C_ChatInfo = C_ChatInfo or {} local before = C_ChatInfo.SendChatMessage
+    C_ChatInfo.SendChatMessage = function(t, k, _, to) did[#did + 1] = t .. k .. to end
+    C_PartyInfo = { InviteUnit = function(n) did[#did + 1] = "invite" .. n end }
+    PocketGUIMinimapFriends = nil
+    local HG = load()
+    local b = PocketGUIMinimapFriends
+    same(b.n:GetText(), "3", "one friend once, no phone, nobody hidden") same(b:GetHeight() >= 28, true)
+    local function tap(i) local r = rows()[i] r.scripts.OnClick(r, "LeftButton") end
+    b.scripts.OnClick(b)
+    same(rows()[1].title:GetText(), "Гром") same(rows()[1].sub:GetText(), "Лира, 20 ур., Степи") same(rows()[2].title:GetText(), "Тарн") same(rows()[3].title:GetText(), "Абель", "other games last")
+    tap(1) same(#rows(), 4) tap(2) same(did[1], "invite70") same(PocketGUIMapMenu:IsShown(), false)
+    local F = W.ns.Map.Friends
+    local l = F.List()
+    F.Send(l[1], " привет ") same(did[2], "7привет") title = "Гром Сын" F.Send(l[1], "а") same(did[3], "аWHISPERГром Сын") F.Send(l[2], "б") same(did[4], "бWHISPERТарн") same(F.Send(l[2], "  "), false)
+    F.Invite(l[2]) same(did[5], "inviteТарн")
+    C_ChatInfo.InChatMessagingLockdown = function() return true end same(F.Send(l[2], "в"), false) same(#did, 5) C_ChatInfo.InChatMessagingLockdown = nil
+    b.scripts.OnClick(b) tap(3) same(#rows(), 3, "no invitation into another game")
+    bn[3].gameAccountInfo.isOnline = false W.Fire("BN_FRIEND_INFO_CHANGED") W.Run(1.2) same(b.n:GetText(), "2") same(#rows(), 2, "gone meanwhile: the list again")
+    HG.DB("map").friends = false HG.Refresh("map") same(b:IsShown(), false) same(PocketGUIMapMenu:IsShown(), false)
+    BNGetNumFriends, C_BattleNet, C_FriendList, C_PartyInfo, WOW_PROJECT_ID = nil
+    C_ChatInfo.SendChatMessage = before
+    PocketGUIMinimapFriends = nil load() same(PocketGUIMinimapFriends.n:GetText(), "0", "a client without friends")
 end)
 test("auras: cropped with our font, then as they were", function()
     local HG = load()

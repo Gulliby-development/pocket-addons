@@ -178,12 +178,12 @@ rawset(Minimap, "GetZoom", function() return 0 end)
 MinimapCluster, MinimapBackdrop = CreateFrame("Frame"), CreateFrame("Frame", nil, Minimap)
 MinimapCluster.UpdateMinimapConfig = function() end
 for _, k in ipairs({ "ZoneTextButton", "Tracking", "DielFrame" }) do rawset(MinimapCluster, k, false) end rawset(MinimapBackdrop, "StaticOverlayTexture", false)
-for key, row in pairs({ buffs = { "BuffFrame", { "Spell_Holy_SealOfWisdom", "Spell_Holy_FistOfJustice", "INV_Potion_56" } }, debuffs = { "DebuffFrame", { "Spell_Nature_CorrosiveBreath" } } }) do
+for key, row in pairs({ buffs = { "BuffFrame", { "Spell_Holy_SealOfWisdom", "Spell_Holy_FistOfJustice", "INV_Potion_56", "INV_Potion_91", "Spell_Holy_SealOfMight", "Spell_Nature_Regeneration", "Spell_Holy_DevotionAura", "Spell_Nature_NullifyDisease", "Trade_Mining" } }, debuffs = { "DebuffFrame", { "Spell_Nature_CorrosiveBreath", "Spell_Shadow_ShadowWordPain" } } }) do
     local f = stand(key, row[1]) f.auraFrames = {}
     for i, icon in ipairs(row[2]) do
-        local a = CreateFrame("Button", nil, f) a:SetSize(30, 40) if key == "debuffs" then a:SetPoint("BOTTOMLEFT", (i - 1) * 35, 0) else a:SetPoint("TOPRIGHT", -(i - 1) * 35, 0) end
+        local a = CreateFrame("Button", nil, f) a:SetSize(30, 40) if key == "debuffs" then a:SetPoint("BOTTOMRIGHT", -(i - 1) * 35, 0) else a:SetPoint("TOPRIGHT", -15 - (i - 1) % 7 * 35, -math.floor((i - 1) / 7) * 45) end
         a.Icon = a:CreateTexture(nil, "BACKGROUND") a.Icon:SetTexture(I .. icon) a.Icon:SetSize(30, 30) a.Icon:SetPoint(key == "debuffs" and "BOTTOM" or "TOP")
-        a.Duration = a:CreateFontString() a.Duration:SetPoint("TOP", a.Icon, "BOTTOM", 0, -1) a.Duration:SetText(({ "24 м", "4 м", "51 м" })[i])
+        a.Duration = a:CreateFontString() a.Duration:SetPoint("TOP", a.Icon, "BOTTOM", 0, -1) a.Duration:SetText(({ "24 м", "4 м", "51 м" })[(i - 1) % 3 + 1])
         rawset(a.Duration, "GetFontObject", function() return "x" end) rawset(a.Duration, "GetDrawLayer", function() end)
         a.Count = a:CreateFontString() rawset(a.Count, "GetFontObject", function() return "x" end)
         f.auraFrames[i] = a
@@ -365,4 +365,18 @@ FocusFrameToT:Hide()
 W.Fire("GROUP_ROSTER_UPDATE") W.Fire("PLAYER_FOCUS_CHANGED") W.Run(.3)
 W.Fire("PLAYER_REGEN_DISABLED") W.Run(4) save("party") W.Fire("PLAYER_REGEN_ENABLED")
 FocusFrame:Hide() HG.ToggleChat() W.Run(1) save("chat")
+-- unread messages on the folded chat's button, the two menus beside the map
+if not HG.DB("chat").folded then HG.ToggleChat() end
+for _ = 1, 12 do W.Fire("CHAT_MSG_PARTY", "a", "b", 0, 0, 0, 0, 0, 0, 0, 0, 0, "P9") end
+for _ = 1, 2 do W.Fire("CHAT_MSG_WHISPER", "Есть места в Мёртвые копи?", "Тарн") end
+do
+    local list = {}
+    for _, x in ipairs({ { "Questie", "INV_Misc_Book_09" }, { "Polestar", "INV_Misc_Map_01" }, { "PocketHelper", "INV_Misc_Bag_08" }, { "PocketNeats", "INV_Misc_Coin_02" }, { "Auctionator", "INV_Misc_Coin_01" }, { "LayerAnarchy", "Spell_Holy_PrayerOfHealing" }, { "Details", "Ability_ThunderBolt" }, { "Tempo", "INV_Misc_PocketWatch_01" } }) do
+        list[#list + 1] = { title = x[1], icon = I .. x[2], run = function() end }
+    end
+    local me = {} ns.Map.Open(me, function() return { title = ns.Map.L.ADDONS, rows = list, icons = true, cols = 2, wide = 158, per = 14 } end) save("menu") ns.Map.Close()
+    ns.Map.Friends.List = function() return { { here = true, name = "Гром", class = "WARRIOR", sub = "Лира, 21 ур., Степи", account = 1, game = 1 }, { here = true, name = "Огнелана", class = "MAGE", sub = "34 ур., Тернистая долина", whisper = "x" }, { name = "Абель", sub = "Diablo IV" } } end
+    W.Fire("FRIENDLIST_UPDATE") W.Run(1.2) PocketGUIMinimapFriends._OnClick(PocketGUIMinimapFriends) save("friends")
+    local r = PocketGUIMapMenu.rows r[1]._OnClick(r[1], "LeftButton") r[3]._OnClick(r[3], "LeftButton") save("friend")
+end
 for _, e in ipairs(W.errors) do say("ОШИБКА", e:sub(1, 700)) end

@@ -1,4 +1,4 @@
--- Chat: the block of touch buttons, one under the other (chat, layer, host, reload, our window) and the note of a whisper while the chat is folded.
+-- Chat: the block of touch buttons, one under the other (chat, layer, host, reload, our window) the counts of unread messages on the first one, and the note of a whisper while the chat is folded.
 -- What the layer and reload buttons do comes from Handheld Takko, HandheldTakko_TouchBars/Layer.lua and Reload.lua,
 -- by Andy, GPL-3.0. Layers are switched by LayerAnarchy, by srhinos, through its own functions.
 local _, ns = ...
@@ -15,7 +15,8 @@ local ORDER = { "chat", "swap", "host", "reload", "setup" }
 local PER = 1
 local WIDE, HIGH = PER * W + (PER - 1) * GAP, math.ceil(#ORDER / PER) * (H + GAP) - GAP
 local column, buttons, note, ticker, armed = nil, {}, nil, nil, 0
-local unread = 0
+local unread = { tell = 0, group = 0 } -- while the chat is folded: whispers, and what the party or raid wrote
+local INK = { tell = { .85, .38, .75 }, group = { .2, .5, .95 } } -- the game's own colours of these chats, deeper
 
 ---------------------------------------------------------------------------
 -- LayerAnarchy, only while it is loaded. Its saved table is read, never written.
@@ -55,7 +56,7 @@ function Chat.Note(title, text)
         note:SetScript("OnClick", function() hideNote() Chat.Set(false) end)
     end
     note:ClearAllPoints()
-    note:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 245, -34) -- beside the damage counter, before the arrow
+    note:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 272, -34) -- beside the damage counter, before the arrow
     note.title:SetText(title)
     note.text:SetText(text or "")
     note.till = GetTime() + NOTE
@@ -64,7 +65,7 @@ function Chat.Note(title, text)
 end
 local function onWhisper(text, sender)
     if not Chat.IsFolded() then return end
-    unread = unread + 1
+    unread.tell = unread.tell + 1
     Chat.Paint()
     if not HG.DB("chat").note then return end
     -- in a fight the game may hide who wrote and what
@@ -73,6 +74,15 @@ local function onWhisper(text, sender)
 end
 HG.On("CHAT_MSG_WHISPER", onWhisper, "chat")
 HG.On("CHAT_MSG_BN_WHISPER", onWhisper, "chat")
+-- Your own line comes back too: it is no news. With a hidden writer it counts.
+local function onGroup(...)
+    if not Chat.IsFolded() then return end
+    local guid, me = HG.Str((select(12, ...))), UnitGUID and HG.Str(UnitGUID("player"))
+    if guid and guid == me then return end
+    unread.group = unread.group + 1
+    Chat.Paint()
+end
+for _, e in ipairs({ "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" }) do HG.On("CHAT_MSG_" .. e, onGroup, "chat") end
 
 ---------------------------------------------------------------------------
 -- The buttons
@@ -113,9 +123,16 @@ local function build()
         b:SetScript("OnClick", function() DO[key]() Chat.Paint() end)
         buttons[key] = b
     end
-    local n = S.Text(buttons.chat, 13, S.GOLD, true)
-    n:SetPoint("TOPRIGHT", -4, -2)
-    buttons.chat.count = n
+    -- blue at the left: the group, pink at the right: whispers. Round, with the number in it
+    for key, at in pairs({ group = "TOPLEFT", tell = "TOPRIGHT" }) do
+        local dot = buttons.chat:CreateTexture(nil, "ARTWORK", nil, 3)
+        dot:SetTexture(S.MEDIA .. "Round") dot:SetSize(22, 22)
+        dot:SetPoint("CENTER", buttons.chat, at, at == "TOPLEFT" and 9 or -9, -7)
+        dot:SetVertexColor(unpack(INK[key]))
+        local n = S.Text(buttons.chat, 12, { 1, 1, 1 }, true)
+        n:SetPoint("CENTER", dot, 0, 0)
+        buttons.chat[key] = { dot = dot, n = n }
+    end
     HG.Place{ key = "touch", title = L.TOUCH, part = "chat", frame = column, x = 12, y = 758 - HIGH, w = WIDE, h = HIGH, icon = ICON }
 end
 
@@ -131,10 +148,14 @@ end
 function Chat.Paint()
     if not column then return end
     local folded, db = Chat.Wants(), HG.DB("chat")
-    if not Chat.IsFolded() then unread = 0 hideNote() end
+    if not Chat.IsFolded() then unread.tell, unread.group = 0, 0 hideNote() end
     face(buttons.chat, L.CHAT, not folded and S.GOLD, not folded)
-    buttons.chat.count:SetText(unread > 0 and tostring(unread) or "")
-    if unread > 0 then buttons.chat.box.Edge(S.GOOD) end
+    for key, n in pairs(unread) do
+        local b = buttons.chat[key]
+        b.n:SetText(n > 99 and "99+" or n > 0 and tostring(n) or "")
+        b.dot:SetShown(n > 0)
+    end
+    if unread.tell + unread.group > 0 then buttons.chat.box.Edge(unread.tell > 0 and INK.tell or INK.group) end
     local wait = GetTime() < armed
     face(buttons.reload, wait and L.AGAIN or L.RELOAD, wait and S.WARN)
     face(buttons.setup, L.SETUP)
@@ -176,7 +197,7 @@ HG.Part{ key = "chat", title = L.PART, clash = { "EllesmereUI", "HandheldTakko_T
         Chat.LookOff()
         Chat.Stop()
         Chat.Plain()
-        unread, armed = 0, 0
+        unread.tell, unread.group, armed = 0, 0, 0
         hideNote()
         if column then column:Hide() end
     end,
