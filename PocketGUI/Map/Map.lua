@@ -8,15 +8,14 @@ ns.Map = M
 
 M.L = HG.Texts{
     enUS = { TITLE = "Map and quests", QUESTS = "Quests", READY = "Ready to hand in", FAILED = "Failed", MORE = "%d more", TRACK = "Tap: lead to this quest",
-        ADDONS = "Addon buttons", ADDONS_TIP = "Tap to show or hide" },
+        ADDONS = "Addon buttons", ADDONS_TIP = "Tap: all of them in a menu" },
     ruRU = { TITLE = "Карта и задания", QUESTS = "Задания", READY = "Можно сдать", FAILED = "Провалено", MORE = "Ещё %d", TRACK = "Касание: вести к этому заданию",
-        ADDONS = "Кнопки аддонов", ADDONS_TIP = "Касание показывает и прячет" },
+        ADDONS = "Кнопки аддонов", ADDONS_TIP = "Касание: все они в меню" },
 }
 
 local ROUND = "ui-hud-minimap-frame-generic-mask" -- the game's own mask, MinimapClusterMixin:UpdateMinimapConfig
-local OPEN_FOR = 10 -- seconds the addons' buttons stay open
 local faded = setmetatable({}, { __mode = "k" }) -- region -> { alpha, mouse }
-local on, over, hooked, clock, folded, shapeBefore, shapeOurs, shutAt
+local on, over, hooked, clock, folded, shapeBefore, shapeOurs
 
 -- Out of sight without Hide, so the game's own code never notices. `mouse` also stops the touches.
 local function fade(r, mouse)
@@ -67,23 +66,81 @@ function M.Buttons()
     end
     return list
 end
--- want: true folds them, false gives them back
+-- What a row of the menu shows for a button: its icon and a name a person knows
+local FRAMING = { [136430] = true, [136467] = true, [136477] = true, [136468] = true, [130924] = true } -- the round border, ground and light of such buttons
+local function looks(t)
+    if type(t) ~= "table" or not t.GetTexture then return end
+    local atlas = t.GetAtlas and HG.Str(t:GetAtlas())
+    local pic = t:GetTexture()
+    if HG.Secret(pic) or not (atlas or pic) or FRAMING[pic] then return end
+    if type(pic) == "string" and (pic:lower():find("trackingborder") or pic:lower():find("minimap%-background") or pic:lower():find("highlight")) then return end
+    local coord
+    if t.GetTexCoord then
+        local a, b, _, c, d = t:GetTexCoord() -- upper left x, y, lower left x, y, upper right x
+        if HG.Num(a) and HG.Num(b) and HG.Num(c) and HG.Num(d) and d > a and c > b then coord = { a, d, b, c } end
+    end
+    return pic, coord, atlas
+end
+local function picture(f)
+    for _, t in ipairs({ rawget(f, "icon") or false, rawget(f, "Icon") or false, f.GetNormalTexture and f:GetNormalTexture() or false }) do
+        if t then
+            local pic, coord, atlas = looks(t)
+            if pic or atlas then return pic, coord, atlas end
+        end
+    end
+    for _, t in ipairs({ f:GetRegions() }) do
+        local pic, coord, atlas = looks(t)
+        if pic or atlas then return pic, coord, atlas end
+    end
+end
+function M.NameOf(f)
+    local name = (HG.Str(f:GetName()) or "?"):gsub("^LibDBIcon10_", "")
+    local short = name:gsub("[Mm]ini[Mm]ap", ""):gsub("Button", ""):gsub("Icon", ""):gsub("[_%d]+$", ""):gsub("^_+", "")
+    if short == "" then short = name end
+    local get = C_AddOns and C_AddOns.GetAddOnMetadata
+    for _, addon in ipairs({ name, short }) do
+        local ok, title = pcall(get or error, addon, "Title")
+        title = ok and HG.Str(title)
+        if title and title ~= "" then
+            return strtrim((title:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", "")))
+        end
+    end
+    return short
+end
+-- The button itself stays where its addon put it, unseen; a row presses it
+local function press(f, button)
+    if f:IsObjectType("Button") and f:GetScript("OnClick") then return HG.Safe(f.Click, f, button) end
+    for _, what in ipairs({ "OnMouseDown", "OnMouseUp" }) do
+        local fn = f:GetScript(what)
+        if fn then HG.Safe(fn, f, button, true) end
+    end
+end
+local ADDONS = {}
+local function addonRows()
+    local rows = {}
+    for _, f in ipairs(M.Buttons()) do
+        if f:IsShown() then
+            local pic, coord, atlas = picture(f)
+            rows[#rows + 1] = { title = M.NameOf(f), icon = pic, coord = coord, atlas = atlas, run = function(button) M.Close(ADDONS) press(f, button) end }
+        end
+    end
+    table.sort(rows, function(a, b) return a.title:lower() < b.title:lower() end)
+    return { title = M.L.ADDONS, rows = rows, icons = true, cols = #rows > 6 and 2 or 1, wide = #rows > 6 and 158 or 200, per = #rows > 6 and 14 or 6 }
+end
+function M.ToggleAddons()
+    if M.IsOpen(ADDONS) then M.Close(ADDONS) else M.Open(ADDONS, addonRows) end
+end
+-- want: true folds them away into the menu, false gives them back
 function M.Fold(want)
     folded = want
-    local list = M.Buttons()
     local seen = 0
-    for _, f in ipairs(list) do
+    for _, f in ipairs(M.Buttons()) do
         if f:IsShown() then seen = seen + 1 end
         if want then fade(f, true) else back(f) end
     end
-    shutAt = not want and on and M.db and M.db.fold and GetTime() + OPEN_FOR or nil
+    if not want then M.Close(ADDONS) end
     if over then over.more:SetShown(on and M.db.fold and seen > 0 or false) end
-    if shutAt then
-        local mine = shutAt
-        C_Timer.After(OPEN_FOR, function() if shutAt == mine and on and M.db.fold then M.Fold(true) end end)
-    end
 end
-function M.Folded() return folded or false end
 
 ---------------------------------------------------------------------------
 -- Our edge, the zone and the time, over the map
@@ -109,7 +166,7 @@ local function build()
         local t = b:CreateTexture(nil, "ARTWORK")
         t:SetSize(14, 2) t:SetPoint("CENTER", 0, 5 - 5 * i) t:SetColorTexture(unpack(S.GOLD))
     end
-    b:SetScript("OnClick", function() M.Fold(not folded) end)
+    b:SetScript("OnClick", M.ToggleAddons)
     b:SetScript("OnEnter", function(s)
         if GameTooltip:IsForbidden() then return end
         GameTooltip:SetOwner(s, "ANCHOR_LEFT") GameTooltip:SetText(M.L.ADDONS) GameTooltip:AddLine(M.L.ADDONS_TIP, .69, .62, .52) GameTooltip:Show()
@@ -169,12 +226,15 @@ local function square(want)
         end
         look() shape(true)
         M.Fold(M.db.fold and true or false)
+        M.Friends.Button(over, M.db.friends)
         clock = clock or C_Timer.NewTicker(10, M.Words)
     elseif on then
         on = false
         if clock then clock:Cancel() clock = nil end
         Minimap:SetMaskTexture(ROUND)
         shape(false) M.Fold(false)
+        M.Friends.Button(over, false)
+        M.Close()
         for r in pairs(faded) do back(r) end
         over:Hide()
     end
@@ -190,7 +250,7 @@ end
 
 HG.Part{ key = "map", title = M.L.TITLE,
     -- quests: "list" our short list, "game" the game's own, "none" neither
-    defaults = { square = true, header = false, fold = true, auras = true, quests = "list" },
+    defaults = { square = true, header = false, fold = true, friends = true, auras = true, quests = "list" },
     clash = { "EllesmereUIMinimap", "EllesmereUIQuestTracker" },
     enable = function(db) M.db = db M.Refresh() end,
     disable = function()

@@ -102,9 +102,21 @@ test("chat: whispers, also hidden ones", function()
     W.Fire("PLAYER_REGEN_DISABLED")
     W.Fire("CHAT_MSG_WHISPER", W.Hide("x"), W.Hide("y")) same(seen, "Личное сообщение/nil")
     W.Fire("PLAYER_REGEN_ENABLED")
-    local b = tap("chat") same(b.count.text, "", "read")
+    local b = tap("chat") same(b.tell.n.text, "", "read") same(b.tell.dot.shown, false)
     seen = nil W.Fire("CHAT_MSG_WHISPER", "a", "b") same(seen, nil, "the open chat shows it itself")
-    tap("chat") HG.DB("chat").note = false W.Fire("CHAT_MSG_WHISPER", "a", "b") same(seen, nil) same(b.count.text, "1")
+    tap("chat") HG.DB("chat").note = false W.Fire("CHAT_MSG_WHISPER", "a", "b") same(seen, nil) same(b.tell.n.text, "1") same(b.tell.dot.shown, true)
+end)
+test("chat: the group's unread messages have a count of their own", function()
+    local HG = start({ parts = { chat = { folded = true } } })
+    local old = UnitGUID UnitGUID = function() return "Player-1" end
+    local function say(e, guid) W.Fire("CHAT_MSG_" .. e, "a", "b", 0, 0, 0, 0, 0, 0, 0, 0, 0, guid) end
+    say("PARTY", "Player-2") say("PARTY_LEADER", W.Hide("x")) say("PARTY", "Player-1") say("RAID", "Player-3")
+    W.Fire("CHAT_MSG_WHISPER", "a", "b")
+    local b = tap("reload") b = nil
+    local c for i, f in ipairs(W.frames) do if f == PocketGUITouch then c = W.frames[i + 1] end end
+    same(c.group.n.text, "3", "not your own") same(c.group.dot.shown, true) same(c.tell.n.text, "1")
+    tap("chat") same(c.group.n.text, "") same(c.group.dot.shown, false) say("PARTY", "Player-2") same(c.group.n.text, "", "the open chat shows it")
+    UnitGUID = old
 end)
 test("chat: a whisper's note goes by itself", function()
     local HG, Chat = start({ parts = { chat = { folded = true } } })

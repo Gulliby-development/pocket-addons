@@ -24,7 +24,7 @@ local KNOWN = {
     bars = function() return { { key = "cast" }, { key = "xp" }, { key = "stances" }, { key = "hide" }, { key = "rep" } } end,
     chat = function() return { { key = "note" }, { key = "buttons.chat" }, { key = "buttons.swap" }, { key = "buttons.host" }, { key = "buttons.reload" }, { key = "buttons.setup" } } end,
     map = function()
-        return { { key = "square" }, { key = "header" }, { key = "fold" }, { key = "auras" },
+        return { { key = "square" }, { key = "header" }, { key = "fold" }, { key = "friends" }, { key = "auras" },
             { key = "quests", values = { { "list", L.Q_LIST }, { "game", L.Q_GAME }, { "none", L.Q_NONE } } } }
     end,
     padhints = function() return { { key = "noAuraTip", set = "Hints" }, { key = "noLegend", set = "Hints" } } end,

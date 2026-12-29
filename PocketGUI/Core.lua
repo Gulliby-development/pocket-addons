@@ -1,6 +1,6 @@
 -- Pocket GUI: the common ground of every part. Only the scaffold's owner changes this file.
 local ADDON, ns = ...
-local HG = { parts = {}, order = {}, VERSION = "0.4.6" }
+local HG = { parts = {}, order = {}, VERSION = "0.6.0" }
 ns.HG = HG
 
 ---------------------------------------------------------------------------

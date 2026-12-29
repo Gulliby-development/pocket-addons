@@ -6,7 +6,7 @@ local HG, U, L = ns.HG, ns.Setup, ns.Setup.L
 local Y = {}
 U.Layout = Y
 Y.NAME = "Pocket GUI"
-Y.V = 10 -- raise it when what we write into the layout changes: the player is then asked to put it on again
+Y.V = 11 -- raise it when what we write into the layout changes: the player is then asked to put it on again
 
 -- key, system and index of the game's Edit Mode, its box on the 1024 by 768 board (the frame's real size at 100%,
 -- which is bigger than what one sees of it), size = { setting, lowest, step, highest } in percent, set = other settings.
@@ -25,12 +25,12 @@ Y.GAME = {
     { key = "focus", system = "UnitFrame", index = { UF, "Focus" }, x = 800, y = 375, w = 232, h = 100, at = "BOTTOM", size = UNIT,
         set = { { US, "UseLargerFrame", 1 }, { US, "BuffsOnTop", 1 } } },
     { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 60, y = 676, w = 120, h = 49, size = UNIT },
-    { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 24, y = 192, w = 128, h = 280, size = UNIT,
+    { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 39, y = 192, w = 128, h = 280, size = UNIT,
         -- the gamepad interface draws a party as raid style frames whatever this says: so as big as our boxes (the sliders count
         -- in steps of 2 from 72 and 36), under each other, no rim
         set = { { US, "UseRaidStylePartyFrames", 1 }, { US, "ShowPartyFrameBackground", 0 }, { US, "UseHorizontalGroups", 0 }, { US, "DisplayBorder", 0 },
             { US, "FrameWidth", 28 }, { US, "FrameHeight", 10 } } },
-    { key = "raid", system = "UnitFrame", index = { UF, "Raid" }, x = 24, y = 192, w = 420, h = 230,
+    { key = "raid", system = "UnitFrame", index = { UF, "Raid" }, x = 39, y = 192, w = 420, h = 230,
         set = { { US, "FrameWidth", 6 }, { US, "FrameHeight", 4 }, { US, "DisplayBorder", 0 } } },
     -- Compact: one set of buttons, the one the held trigger chooses. The game's preset shows all three pages at once.
     { key = "pad", system = "GamepadMainActionBar", x = 184, y = 486, w = 656, h = 202,
@@ -42,11 +42,13 @@ Y.GAME = {
     { key = "petbar", system = "ActionBar", index = { AB, "PetActionBar" }, x = 340, y = 440, w = 344, h = 30, size = BAR },
     { key = "map", system = "Minimap", x = 858, y = 12, w = 152, h = 152, size = { "EditModeMinimapSetting", "Size", 50, 10, 200 }, start = .8,
         shift = { 14, 12 }, set = { { "EditModeMinimapSetting", "HeaderUnderneath", 1 } } }, -- the map itself stands inside its frame: the header goes under it and the frame to the very corner
-    { key = "buffs", system = "AuraFrame", index = { AF, "BuffFrame" }, x = 678, y = 14, w = 172, h = 30, size = AURA },
+    -- seven a row, then the next one under it: a longer row would reach the guide's arrow in the middle
+    { key = "buffs", system = "AuraFrame", index = { AF, "BuffFrame" }, x = 590, y = 14, w = 260, h = 85, at = "TOPRIGHT", size = AURA,
+        set = { { AS, "IconDirection", 0 }, { AS, "IconWrap", 0 }, { AS, "IconLimitBuffFrame", 7 } } },
     -- The game's frame is as big as all sixteen debuffs whatever is on it, and the first one stands in the corner it grows
-    -- from: five a row (as wide as the stances under it), to the right, further rows upwards, so the first is always at the health.
+    -- from: five a row (as wide as the stances under it), from the middle of the screen to the left, further rows upwards.
     { key = "debuffs", system = "AuraFrame", index = { AF, "DebuffFrame" }, x = 151, y = 514, w = 175, h = 30, at = "BOTTOM", size = AURA,
-        set = { { AS, "IconDirection", 1 }, { AS, "IconWrap", 1 }, { AS, "IconLimitDebuffFrame", 5 } } },
+        set = { { AS, "IconDirection", 0 }, { AS, "IconWrap", 1 }, { AS, "IconLimitDebuffFrame", 5 } } },
     { key = "chat", system = "ChatFrame", x = 12, y = 34, w = 380, h = 120,
         set = { { CF, "WidthHundreds", 3 }, { CF, "WidthTensAndOnes", 80 }, { CF, "HeightHundreds", 1 }, { CF, "HeightTensAndOnes", 20 } } },
     { key = "tooltip", system = "HudTooltip", x = 790, y = 392, w = 222, h = 120 },
