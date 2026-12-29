@@ -48,7 +48,7 @@ ns.T.pt = {
     A_SELL = "Vender ao comerciante", A_SELL_D = "Vende sucata e itens piores que os seus. Se outro addon já vende os cinzas, vende só o resto.",
     A_REPAIR = "Reparar o equipamento", A_REPAIR_D = "Repara tudo no comerciante quando há dinheiro.",
     A_RESTOCK = "Comprar suprimentos", A_RESTOCK_D = "Repõe comida, água, flechas ou balas e reagentes da classe. Gasta no máximo um quinto do seu dinheiro por vez.",
-    A_SPACE = "Botão \"Bolsas cheias\"", A_SPACE_D = "Sem espaço, mostra um botão na tela: um toque joga fora o item cinza mais barato.",
+    A_SPACE = "Botão \"Bolsas cheias\"", A_SPACE_D = "Sem espaço, um pequeno ícone mostra o item cinza mais barato. A dica diz qual é e o preço; dois toques jogam fora.",
     A_TRADE = "Coluna de encantamento na troca", A_TRADE_D = "Mostra seu equipamento à direita da troca: um toque põe o item em \"não será trocado\", outro o pega de volta.",
     A_MAIL = "Esvaziar o correio", A_MAIL_D = "Pega todo o dinheiro e os itens. Não mexe em cartas com pagamento na entrega.",
     A_LOOT = "Saque rápido", A_LOOT_D = "Pega todo o saque de uma vez.",
@@ -122,7 +122,13 @@ ns.T.pt = {
     BAG_ON = "bolsa colocada: ", SUMMON_FROM = "aceito a evocação: %s, de %s", JOINING = "entro no grupo de: ",
     -- More
     BAG_QUEST = "missão da bolsa aceita: ", RESTOCKED = "comprado de reserva: ", NO_GREY = "não há itens cinzas nas bolsas", THREW = "jogado fora: ",
-    THROW_OUT = "Bolsas cheias. Jogar fora: %s (%s)", KEY_DROP = "Jogar fora o item cinza mais barato", DUEL_NO = "duelo recusado: ",
+    SLOTS_FREE = "Espaços livres: %d de %d",
+    CHEAPEST = "Lixo mais barato: %s (%s)",
+    DROP_TWICE = "Toque duas vezes para jogar fora.",
+    DROP_AGAIN = "Toque de novo para jogar fora.",
+    NOTHING_GREY = "Nenhum item cinza para jogar fora.",
+    O_POLE = "Ocultar o botão de bolsas do Polestar",
+    O_POLE_D = "O Polestar mostra um botão próprio com as bolsas cheias. Enquanto o nosso estiver ligado, ele fica oculto.", KEY_DROP = "Jogar fora o item cinza mais barato", DUEL_NO = "duelo recusado: ",
     -- Options
     O_EQUIP_D = "Equipa das bolsas o que é melhor que o seu equipamento: vinculado e o que nunca se vincula.", O_BOE = "Equipar também itens não vinculados",
     O_BOE_D = "Equipa também o que se vincula ao equipar (verdes e azuis). Depois não dá para vender o item a jogadores. Épicos ele nunca equipa sozinho.",

@@ -48,7 +48,7 @@ ns.T.en = {
     A_SELL = "Sell to the vendor", A_SELL_D = "Sells junk and pieces worse than your gear. If another addon sells the grey ones already, takes only the rest.",
     A_REPAIR = "Repair gear", A_REPAIR_D = "Repairs everything at a vendor when the money is there.",
     A_RESTOCK = "Buy supplies", A_RESTOCK_D = "Refills food, water, arrows or bullets and class reagents at a vendor. Spends at most a fifth of your money at once.",
-    A_SPACE = "\"Bags full\" button", A_SPACE_D = "With no room left it shows a button on the screen: one press throws out the cheapest grey item.",
+    A_SPACE = "\"Bags full\" button", A_SPACE_D = "With no room left a small icon shows the cheapest grey item. The tooltip says what it is and its price; two presses throw it out.",
     A_TRADE = "Enchant column in a trade", A_TRADE_D = "Shows your worn gear right of the trade: a press puts a piece into \"will not be traded\", another takes it back.",
     A_MAIL = "Empty the mailbox", A_MAIL_D = "Takes all money and items at the mailbox. Leaves cash on delivery alone.",
     A_LOOT = "Fast loot", A_LOOT_D = "Takes all the loot at once.",
@@ -122,7 +122,13 @@ ns.T.en = {
     BAG_ON = "bag put on: ", SUMMON_FROM = "accepting a summon: %s, from %s", JOINING = "joining the group of: ",
     -- More
     BAG_QUEST = "quest from the bags taken: ", RESTOCKED = "bought as supplies: ", NO_GREY = "no grey items in the bags", THREW = "thrown out: ",
-    THROW_OUT = "Bags full. Throw out: %s (%s)", KEY_DROP = "Throw out the cheapest grey item", DUEL_NO = "duel declined: ",
+    SLOTS_FREE = "Free slots: %d of %d",
+    CHEAPEST = "Cheapest junk: %s (%s)",
+    DROP_TWICE = "Press twice to throw it out.",
+    DROP_AGAIN = "Press again to throw it out.",
+    NOTHING_GREY = "No grey items to throw out.",
+    O_POLE = "Hide Polestar's bag button",
+    O_POLE_D = "Polestar shows a button of its own for full bags. While ours is on, that one stays hidden.", KEY_DROP = "Throw out the cheapest grey item", DUEL_NO = "duel declined: ",
     -- Options
     O_EQUIP_D = "Puts on pieces from your bags that are better than your gear: soulbound ones and ones that never bind.", O_BOE = "Wear unbound pieces too",
     O_BOE_D = "Also puts on what binds when worn (green and blue). Such a piece cannot be sold to players after that. Never puts on epics by itself.",

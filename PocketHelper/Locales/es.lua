@@ -48,7 +48,7 @@ ns.T.es = {
     A_SELL = "Vender al vendedor", A_SELL_D = "Vende basura y piezas peores que las tuyas. Si otro addon ya vende lo gris, solo vende el resto.",
     A_REPAIR = "Reparar el equipo", A_REPAIR_D = "Repara todo con el vendedor si alcanza el dinero.",
     A_RESTOCK = "Comprar provisiones", A_RESTOCK_D = "Repone comida, agua, flechas o balas y componentes de clase. Gasta como mucho una quinta parte de tu dinero cada vez.",
-    A_SPACE = "Botón \"Bolsas llenas\"", A_SPACE_D = "Sin sitio, muestra un botón en la pantalla: una pulsación tira el objeto gris más barato.",
+    A_SPACE = "Botón \"Bolsas llenas\"", A_SPACE_D = "Sin sitio, un icono pequeño muestra el objeto gris más barato. El texto de ayuda dice cuál es y su precio; dos pulsaciones lo tiran.",
     A_TRADE = "Columna para encantar al comerciar", A_TRADE_D = "Muestra tu equipo a la derecha del comercio: una pulsación pone la pieza en \"no se comerciará\", otra la recupera.",
     A_MAIL = "Vaciar el buzón", A_MAIL_D = "Recoge todo el dinero y los objetos del buzón. No toca los envíos contra reembolso.",
     A_LOOT = "Despojo rápido", A_LOOT_D = "Recoge todo el botín de una vez.",
@@ -122,7 +122,13 @@ ns.T.es = {
     BAG_ON = "bolsa puesta: ", SUMMON_FROM = "acepto la invocación: %s, de %s", JOINING = "entro en el grupo de: ",
     -- More
     BAG_QUEST = "misión de la bolsa aceptada: ", RESTOCKED = "comprado de reserva: ", NO_GREY = "no hay objetos grises en las bolsas", THREW = "tirado: ",
-    THROW_OUT = "Bolsas llenas. Tirar: %s (%s)", KEY_DROP = "Tirar el objeto gris más barato", DUEL_NO = "duelo rechazado: ",
+    SLOTS_FREE = "Huecos libres: %d de %d",
+    CHEAPEST = "Basura más barata: %s (%s)",
+    DROP_TWICE = "Pulsa dos veces para tirarlo.",
+    DROP_AGAIN = "Pulsa otra vez para tirarlo.",
+    NOTHING_GREY = "No hay objetos grises que tirar.",
+    O_POLE = "Ocultar el botón de bolsas de Polestar",
+    O_POLE_D = "Polestar muestra su propio botón con las bolsas llenas. Mientras el nuestro esté activo, queda oculto.", KEY_DROP = "Tirar el objeto gris más barato", DUEL_NO = "duelo rechazado: ",
     -- Options
     O_EQUIP_D = "Equipa de las bolsas lo que es mejor que tu equipo: lo ligado y lo que nunca se liga.", O_BOE = "Equipar también piezas sin ligar",
     O_BOE_D = "Equipa también lo que se liga al equiparlo (verde y azul). Después esa pieza no se puede vender. Lo épico nunca lo equipa solo.",

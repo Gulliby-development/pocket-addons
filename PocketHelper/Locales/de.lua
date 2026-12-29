@@ -48,7 +48,7 @@ ns.T.de = {
     A_SELL = "Beim Händler verkaufen", A_SELL_D = "Verkauft Plunder und Teile, die schlechter sind als deine. Verkauft ein anderes Addon das Graue, nimmt es nur den Rest.",
     A_REPAIR = "Ausrüstung reparieren", A_REPAIR_D = "Repariert beim Händler alles, wenn das Geld reicht.",
     A_RESTOCK = "Vorräte kaufen", A_RESTOCK_D = "Füllt beim Händler Essen, Wasser, Pfeile oder Kugeln und Klassenreagenzien auf. Gibt höchstens ein Fünftel deines Geldes auf einmal aus.",
-    A_SPACE = "Knopf „Taschen voll“", A_SPACE_D = "Ohne Platz zeigt er einen Knopf auf dem Bildschirm: Ein Druck wirft den billigsten grauen Gegenstand weg.",
+    A_SPACE = "Knopf „Taschen voll“", A_SPACE_D = "Ohne Platz zeigt ein kleines Symbol den billigsten grauen Gegenstand. Der Tooltip nennt ihn und seinen Preis; zweimal drücken wirft ihn weg.",
     A_TRADE = "Verzauberungsspalte im Handel", A_TRADE_D = "Zeigt rechts vom Handel deine getragenen Teile: Ein Druck legt eines in „wird nicht gehandelt“, noch einer holt es zurück.",
     A_MAIL = "Briefkasten leeren", A_MAIL_D = "Nimmt am Briefkasten alles Geld und alle Gegenstände. Nachnahme bleibt liegen.",
     A_LOOT = "Schnell plündern", A_LOOT_D = "Nimmt die ganze Beute auf einmal.",
@@ -122,7 +122,13 @@ ns.T.de = {
     BAG_ON = "Tasche angelegt: ", SUMMON_FROM = "nehme Beschwörung an: %s, von %s", JOINING = "trete der Gruppe bei: ",
     -- More
     BAG_QUEST = "Quest aus der Tasche angenommen: ", RESTOCKED = "als Vorrat gekauft: ", NO_GREY = "keine grauen Gegenstände in den Taschen", THREW = "weggeworfen: ",
-    THROW_OUT = "Taschen voll. Wegwerfen: %s (%s)", KEY_DROP = "Billigsten grauen Gegenstand wegwerfen", DUEL_NO = "Duell abgelehnt: ",
+    SLOTS_FREE = "Freie Plätze: %d von %d",
+    CHEAPEST = "Billigster Plunder: %s (%s)",
+    DROP_TWICE = "Zweimal drücken wirft ihn weg.",
+    DROP_AGAIN = "Noch einmal drücken wirft ihn weg.",
+    NOTHING_GREY = "Keine grauen Gegenstände zum Wegwerfen.",
+    O_POLE = "Polestars Taschenknopf ausblenden",
+    O_POLE_D = "Polestar zeigt bei vollen Taschen einen eigenen Knopf. Solange unserer an ist, bleibt er ausgeblendet.", KEY_DROP = "Billigsten grauen Gegenstand wegwerfen", DUEL_NO = "Duell abgelehnt: ",
     -- Options
     O_EQUIP_D = "Legt aus den Taschen an, was besser ist als deine Ausrüstung: Seelengebundenes und nie Bindendes.", O_BOE = "Auch ungebundene Teile anlegen",
     O_BOE_D = "Legt auch an, was sich beim Anlegen bindet (Grünes und Blaues). Solche Teile kannst du danach nicht mehr verkaufen. Episches legt es nie selbst an.",

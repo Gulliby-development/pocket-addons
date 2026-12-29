@@ -19,7 +19,7 @@ function ns.Money(c)
 end
 
 ---- Saved settings ---------------------------------------------------------------------------
-ns.Defaults = { equip = true, boe = false, sell = true }
+ns.Defaults = { equip = true, boe = false, sell = true, hidePole = true }
 function ns.Load()
     if type(PocketHelperDB) ~= "table" then PocketHelperDB = {} end
     if type(PocketHelperCharDB) ~= "table" then PocketHelperCharDB = {} end

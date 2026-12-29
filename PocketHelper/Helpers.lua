@@ -11,15 +11,17 @@ local function at(kind)
     return K and K[kind] and M and M.IsInteractingWithNpcOfType and M.IsInteractingWithNpcOfType(K[kind]) and true or false
 end
 local function casting() return UnitCastingInfo("player") or UnitChannelInfo("player") end
-local function free()
-    local n = 0
-    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5 do
+-- Free and all slots that take any item. The reagent bag (past NUM_BAG_SLOTS) never counts, whatever family the game
+-- gives it: with room left in it alone the bags are full.
+function ns.BagRoom()
+    local n, all = 0, 0
+    for bag = 0, NUM_BAG_SLOTS or 4 do
         local slots, family = C_Container.GetContainerNumFreeSlots(bag)
-        if (family or 0) == 0 then n = n + (slots or 0) end
+        if (family or 0) == 0 then n, all = n + (slots or 0), all + (C_Container.GetContainerNumSlots(bag) or 0) end
     end
-    return n
+    return n, all
 end
-
+local function free() return (ns.BagRoom()) end
 ns.FreeSlots = free
 function ns.AtMerchant() return at("Merchant") end
 

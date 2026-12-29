@@ -138,7 +138,7 @@ function ns.Restock()
 end
 ns.On("MERCHANT_SHOW", function() ns.Later("restock", 1.5, ns.Restock) end)
 
----- Room in the bags: one press throws away the cheapest gray thing ---------------------------------------------
+---- Room in the bags: the cheapest gray thing goes --------------------------------------------------------
 local chip
 local function cheapest()
     local best, cost
@@ -160,29 +160,106 @@ function PocketHelper_Drop()
     if CursorHasItem and CursorHasItem() then ClearCursor() end
     ns.Print(L.THREW .. it.link .. (it.count > 1 and " x" .. it.count or "") .. ", " .. ns.Money(cost))
 end
+-- A small icon that stays as long as the bags are full, out of a fight: the item that would go, the free slots on it,
+-- the rest in the tooltip. The first press shows (a touch has no hover), a second one on the same item throws it out.
+local BAG, ARM = "Interface\\Icons\\INV_Misc_Bag_08", 5
+local armed
+local function mark(it) return it.bag .. ":" .. it.slot .. ":" .. it.id .. ":" .. it.count end
+local function isArmed(it) return armed and it and armed.what == mark(it) and GetTime() - armed.at <= ARM or false end
+local function tooltip()
+    local tip, it, cost = GameTooltip, cheapest()
+    tip:SetOwner(chip, "ANCHOR_RIGHT")
+    tip:SetText(L.PLACE_BAGS)
+    tip:AddLine(L.SLOTS_FREE:format(ns.BagRoom()), 1, 1, 1)
+    if it then
+        tip:AddLine(L.CHEAPEST:format(it.link .. (it.count > 1 and " x" .. it.count or ""), ns.Money(cost)), 1, 1, 1)
+        if isArmed(it) then tip:AddLine(L.DROP_AGAIN, 1, .82, 0) else tip:AddLine(L.DROP_TWICE, .7, .7, .7) end
+    else
+        tip:AddLine(L.NOTHING_GREY, .7, .7, .7)
+    end
+    tip:Show()
+end
+local function press()
+    local it = cheapest()
+    if isArmed(it) then
+        armed = nil
+        PocketHelper_Drop()
+    else
+        armed = it and { what = mark(it), at = GetTime() } or nil
+        if it then C_Timer.After(ARM + .1, ns.RoomChip) end
+    end
+    ns.RoomChip()
+    if chip:IsShown() then tooltip() end
+end
 function ns.RoomChip()
-    local it, cost
-    if ns.Does("space") and not InCombatLockdown() and ns.FreeSlots() == 0 and not ns.AtMerchant() and not ns.atAuction then it, cost = cheapest() end
-    if it and not chip then
+    local full = ns.Does("space") and not InCombatLockdown() and ns.FreeSlots() == 0 and not ns.AtMerchant()
+    if full and not chip then
         chip = CreateFrame("Button", "PocketHelperRoom", UIParent)
-        chip:SetSize(ns.Places.list.room.w, 44)
+        chip:SetSize(ns.Places.list.room.w, ns.Places.list.room.h)
         ns.Places.Add("room", chip)
-        chip:SetFrameStrata("DIALOG")
+        chip:SetFrameStrata("HIGH")
         ns.Places.Look(chip, .85, .28, .22)
-        chip.label = chip:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        chip.label:SetPoint("CENTER")
-        ns.Places.Font(chip.label, 14)
-        chip.label:SetWidth(314)
-        chip.label:SetWordWrap(false)
-        chip:SetScript("OnClick", PocketHelper_Drop)
+        chip.icon = chip:CreateTexture(nil, "ARTWORK")
+        chip.icon:SetPoint("TOPLEFT", 2, -2)
+        chip.icon:SetPoint("BOTTOMRIGHT", -2, 3)
+        chip.icon:SetTexCoord(.08, .92, .08, .92)
+        chip.count = chip:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+        chip.count:SetPoint("BOTTOMRIGHT", -4, 5)
+        chip.count:SetText("0")
+        chip:SetScript("OnClick", press)
+        chip:SetScript("OnEnter", tooltip)
+        chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
     if not chip then return end
-    chip:SetShown(it and true or false)
-    if it then chip.label:SetText(L.THROW_OUT:format(it.info.name, ns.Money(cost))) end
+    chip:SetShown(full)
+    local mine = GameTooltip and GameTooltip:GetOwner() == chip
+    if not full then
+        armed = nil
+        if mine then GameTooltip:Hide() end
+        return
+    end
+    local it = cheapest()
+    chip.icon:SetTexture(it and it.info.icon or BAG)
+    chip.icon:SetDesaturated(it and not isArmed(it) or false)
+    if mine then tooltip() end
 end
-local function roomSoon() ns.Later("room", .5, ns.RoomChip) end
-for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do ns.On(e, roomSoon) end
-ns.On("PLAYER_REGEN_DISABLED", function() if chip then chip:Hide() end end)
+-- At most one look at the bags every half second, and never put off by the next event: in a stream of them it must come too.
+local due
+local function roomSoon()
+    if due then return end
+    due = true
+    C_Timer.After(.5, function() due = nil ns.RoomChip() end)
+end
+for _, e in ipairs({ "BAG_UPDATE_DELAYED", "ITEM_LOCK_CHANGED", "GET_ITEM_INFO_RECEIVED", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do ns.On(e, roomSoon) end
+ns.On("PLAYER_REGEN_DISABLED", function()
+    armed = nil
+    if not chip then return end
+    if GameTooltip:GetOwner() == chip then GameTooltip:Hide() end
+    chip:Hide()
+end)
+
+-- Polestar has such a button too (its setting qol.bagSpace). While ours is on, its own is switched off for the session
+-- and given back when the player leaves, so it is there again without this addon.
+local POLE = "qol.bagSpace"
+function ns.PoleBag(leaving)
+    local p = _G.Polestar
+    if type(p) ~= "table" or type(p.Get) ~= "function" or type(p.Set) ~= "function" then return end
+    local good, on = pcall(p.Get, POLE)
+    if not good or type(on) ~= "boolean" then return end
+    if not leaving and ns.db.hidePole and ns.Does("space") then
+        if on and pcall(p.Set, POLE, false) then ns.db.poleBag = true end
+    elseif ns.db.poleBag then
+        if not on then pcall(p.Set, POLE, true) end
+        ns.db.poleBag = nil
+    end
+end
+ns.On("PLAYER_ENTERING_WORLD", function() ns.PoleBag() end)
+ns.On("PLAYER_LOGOUT", function() ns.PoleBag(true) end)
+-- A switch was pressed
+function ns.RoomSwitched()
+    ns.RoomChip()
+    ns.PoleBag()
+end
 BINDING_NAME_POCKETHELPER_DROP = L.KEY_DROP
 
 ---- Duels, the corpse -------------------------------------------------------------------------------------
