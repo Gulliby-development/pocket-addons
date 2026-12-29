@@ -11,9 +11,9 @@
 ## Notes-ptBR: Medidor de combate, números de dano com ícones, contador de farm, rotas de coleta e faixa de consumíveis, para o controle.
 ## Notes-zhCN: 战斗统计、带技能图标的伤害数字、刷金统计、采集路线和消耗品栏，为手柄设计。
 ## Notes-zhTW: 战斗统计、带技能图标的伤害数字、刷金统计、采集路线和消耗品栏，为手柄设计。
-## Version: 1.11.0
+## Version: 1.11.1
 ## X-License: GPL-3.0
-## IconTexture: Interface\Icons\Ability_DualWield
+## IconTexture: Interface\AddOns\PocketNeats\icon
 ## OptionalDeps: PocketGUI, PocketPrices, PocketHelper, EllesmereUI, EllesmereUIDamageMeters, Gulli-Gathering, BattleTextForever, Gulli-VendorFlip, Auctionator, auxForever, NaowhForever, TradeSkillMaster, Hammerprice
 ## AddonCompartmentFunc: PocketNeats_Toggle
 ## SavedVariables: PocketNeatsDB
