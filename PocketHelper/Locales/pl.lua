@@ -48,7 +48,7 @@ ns.T.pl = {
     A_SELL = "Sprzedawaj u handlarza", A_SELL_D = "Sprzedaje śmieci i rzeczy gorsze od twoich. Jeśli szare sprzedaje już inny dodatek, bierze tylko resztę.",
     A_REPAIR = "Naprawiaj ekwipunek", A_REPAIR_D = "Naprawia wszystko u handlarza, gdy starcza pieniędzy.",
     A_RESTOCK = "Kupuj zapasy", A_RESTOCK_D = "Uzupełnia jedzenie, wodę, strzały lub kule i składniki klasy. Naraz wydaje najwyżej piątą część pieniędzy.",
-    A_SPACE = "Przycisk „Torby pełne”", A_SPACE_D = "Gdy brak miejsca, pokazuje przycisk na ekranie: jedno naciśnięcie wyrzuca najtańszą szarą rzecz.",
+    A_SPACE = "Przycisk „Torby pełne”", A_SPACE_D = "Gdy brak miejsca, mała ikona pokazuje najtańszą szarą rzecz. Podpowiedź mówi, co to jest i ile kosztuje; dwa naciśnięcia ją wyrzucają.",
     A_TRADE = "Kolumna do zaklinania w wymianie", A_TRADE_D = "Pokazuje twój ekwipunek po prawej od wymiany: naciśnięcie kładzie rzecz w „nie zostanie przekazane”, kolejne zabiera ją z powrotem.",
     A_MAIL = "Opróżniaj skrzynkę", A_MAIL_D = "Zabiera wszystkie pieniądze i przedmioty. Listów za pobraniem nie rusza.",
     A_LOOT = "Szybkie zbieranie łupów", A_LOOT_D = "Zabiera cały łup od razu.",
@@ -122,7 +122,13 @@ ns.T.pl = {
     BAG_ON = "założono torbę: ", SUMMON_FROM = "przyjmuję przywołanie: %s, od %s", JOINING = "dołączam do drużyny: ",
     -- More
     BAG_QUEST = "wzięto zadanie z torby: ", RESTOCKED = "kupiono na zapas: ", NO_GREY = "w torbach nie ma szarych rzeczy", THREW = "wyrzucono: ",
-    THROW_OUT = "Torby pełne. Wyrzuć: %s (%s)", KEY_DROP = "Wyrzuć najtańszą szarą rzecz", DUEL_NO = "pojedynek odrzucony: ",
+    SLOTS_FREE = "Wolne miejsca: %d z %d",
+    CHEAPEST = "Najtańszy śmieć: %s (%s)",
+    DROP_TWICE = "Naciśnij dwa razy, by wyrzucić.",
+    DROP_AGAIN = "Naciśnij jeszcze raz, by wyrzucić.",
+    NOTHING_GREY = "Brak szarych rzeczy do wyrzucenia.",
+    O_POLE = "Ukryj przycisk toreb Polestar",
+    O_POLE_D = "Polestar pokazuje własny przycisk przy pełnych torbach. Gdy nasz jest włączony, tamten pozostaje ukryty.", KEY_DROP = "Wyrzuć najtańszą szarą rzecz", DUEL_NO = "pojedynek odrzucony: ",
     -- Options
     O_EQUIP_D = "Zakłada z toreb rzeczy lepsze od twoich: związane i takie, które się nie wiążą.", O_BOE = "Zakładaj też niezwiązane rzeczy",
     O_BOE_D = "Zakłada też to, co wiąże się po założeniu (zielone i niebieskie). Takiej rzeczy już nie sprzedasz graczom. Epickich sam nigdy nie zakłada.",

@@ -15,6 +15,7 @@ function ns.BuildOptions()
     check("boe", L.O_BOE,
         L.O_BOE_D, gear)
     check("sell", L.A_SELL, L.O_SELL_D)
+    check("hidePole", L.O_POLE, L.O_POLE_D, function() ns.PoleBag() end)
     local spec = Settings.RegisterAddOnSetting(category, "PocketHelper_spec", "spec", ns.cdb, "string", L.SPEC, "AUTO")
     Settings.CreateDropdown(category, spec, function()
         local c = Settings.CreateControlTextContainer()

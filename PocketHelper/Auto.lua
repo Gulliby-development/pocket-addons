@@ -170,6 +170,7 @@ function A.Press(f)
     if mode == "auto" then mode = who and "on" or "off" elseif mode == "on" then mode = "off" else mode = "auto" end
     store(f)[f.key] = mode
     if f.key == "talents" then ns.TalentsSwitched(mode ~= "off") end
+    if f.key == "space" then ns.RoomSwitched() end
     ns.Refresh()
 end
 
@@ -206,5 +207,6 @@ function A.X(v) if v and v.f.key == "talents" then ns.NextBuild() elseif v and v
 function A.Y()
     ns.paused = not ns.paused or nil
     if not ns.paused then ns.CheckGear() end
+    ns.RoomSwitched()
     ns.Refresh()
 end

@@ -452,9 +452,42 @@ fresh() W.class, W.money, W.merchant = "HUNTER", 100000, true W.goods = { { id =
 W.Item{ id = 90, name = "Bow", class = 2, sub = 2, loc = "INVTYPE_RANGED", stats = {} } W.worn[18] = { id = 90, link = W.Link(90) } ns = W.Load() W.Fire("MERCHANT_SHOW") W.Run(5) ok(W.Count(3030) == 800, "arrows")
 fresh() W.Item{ id = 70, name = "Claw", quality = 0, sell = 5 } W.Item{ id = 71, name = "Fang", quality = 0, sell = 50 } W.Item{ id = 72, name = "Good", quality = 1, sell = 1 }
 W.freeMax = 0 W.Put(71) W.Put(70, 3) W.Put(72) ns = W.Load() W.Run(3) ok(PocketHelperRoom and PocketHelperRoom:IsShown(), "full bags: the button")
-W.press = true PocketHelperRoom.scripts.OnClick() ok(W.Did("delete 70") == 1 and #W.blocked == 0 and W.Count(72) == 1, "the cheapest gray")
-W.press = true PocketHelper_Drop() W.press = true PocketHelper_Drop() ok(W.Count(72) == 1 and W.Count(71) == 0, "never anything but gray")
-W.freeMax = nil W.Fire("BAG_UPDATE_DELAYED") W.Run(2) ok(not PocketHelperRoom:IsShown(), "room again")
+do -- the icon: what goes, how much it is worth, two presses; it stays while the bags are full
+    local tip, room = {}, PocketHelperRoom
+    GameTooltip = { SetOwner = function(t, o) t.owner = o for i = #tip, 1, -1 do tip[i] = nil end end, GetOwner = function(t) return t.owner end, Hide = function(t) t.owner = nil end, Show = function() end,
+        SetText = function(_, s) tip[#tip + 1] = s end, AddLine = function(_, s) tip[#tip + 1] = s end }
+    local function said(s) return table.concat(tip, "\n"):find(s, 1, true) end
+    local function tap() W.press = true room.scripts.OnClick(room) W.press = nil end
+    room.scripts.OnEnter(room) ok(said(ns.L.SLOTS_FREE:format(0, 80)) and said("Claw") and said(" x3 (") and said("15") and said(ns.L.DROP_TWICE), "the tooltip: " .. table.concat(tip, " / "))
+    tap() ok(W.Did("delete 70") == 0 and said(ns.L.DROP_AGAIN), "the first press only shows") W.Run(6) ok(said(ns.L.DROP_TWICE), "for five seconds") tap() ok(W.Did("delete 70") == 0, "then it asks again")
+    tap() ok(W.Did("delete 70") == 1 and #W.blocked == 0 and W.Count(72) == 1 and said("Fang") and said(ns.L.DROP_TWICE), "the cheapest gray, the next one asks anew")
+    tap() W.Put(70) tap() ok(W.Did("delete 71") == 0 and W.Did("delete 70") == 1, "a cheaper one came in between: asked again")
+    tap() ok(W.Did("delete 70") == 2, "and thrown out") tap() tap() ok(W.Count(71) == 0, "one after another")
+    ok(room:IsShown() and said(ns.L.NOTHING_GREY), "nothing gray left: still there") tap() tap() ok(W.Count(72) == 1, "never anything but gray")
+    W.Run(600) ok(room:IsShown(), "it stays")
+    ns.atAuction = true ns.RoomChip() ok(room:IsShown(), "at the auction house too") ns.atAuction = nil
+    W.combat = true W.Fire("PLAYER_REGEN_DISABLED") ok(not room:IsShown() and not GameTooltip.owner, "not in a fight") W.Fire("BAG_UPDATE_DELAYED") W.Run(1) ok(not room:IsShown(), "whatever comes in")
+    W.combat = false W.Fire("PLAYER_REGEN_ENABLED") for _ = 1, 6 do W.Run(.2) W.Fire("BAG_UPDATE_DELAYED") end ok(room:IsShown(), "back after it, also in a stream of events")
+    ns.Auto.Press(ns.Auto.by.space) ok(not room:IsShown(), "switched off at once") ns.Auto.Press(ns.Auto.by.space) ok(room:IsShown(), "and on")
+    W.freeMax = nil W.Fire("BAG_UPDATE_DELAYED") W.Run(2) ok(not room:IsShown(), "room again")
+    -- room in the reagent bag alone is no room, whatever family the game gives it
+    local real = C_Container.GetContainerNumFreeSlots C_Container.GetContainerNumFreeSlots = function(b) return b == 5 and 9 or 0, 0 end
+    W.Fire("BAG_UPDATE_DELAYED") W.Run(2) ok(room:IsShown() and ns.FreeSlots() == 0, "the reagent bag does not count") C_Container.GetContainerNumFreeSlots = real
+    GameTooltip = nil W.Fire("BAG_UPDATE_DELAYED") W.Run(2)
+end
+-- Polestar's own button goes while ours is on
+do
+    local set, sets = true, 0
+    Polestar = { Get = function(p) if p == "qol.bagSpace" then return set end end, Set = function(p, v) if p == "qol.bagSpace" then set, sets = v, sets + 1 end end }
+    W.Fire("PLAYER_ENTERING_WORLD") ok(set == false and ns.db.poleBag, "hidden by itself") W.Fire("PLAYER_ENTERING_WORLD") ok(sets == 1, "once")
+    ns.Auto.Press(ns.Auto.by.space) ok(set == true and not ns.db.poleBag, "ours off: it is back") ns.Auto.Press(ns.Auto.by.space) ok(set == false, "ours on: hidden")
+    W.Fire("PLAYER_LOGOUT") ok(set == true and not ns.db.poleBag, "given back at the exit") W.Fire("PLAYER_ENTERING_WORLD")
+    ns.db.hidePole = false ns.PoleBag() ok(set == true, "its switch") W.Fire("PLAYER_ENTERING_WORLD") ok(set == true, "stays")
+    ns.db.hidePole, set = true, false W.Fire("PLAYER_ENTERING_WORLD") W.Fire("PLAYER_LOGOUT") ok(set == false, "switched off by the player: never switched on")
+    for _, odd in ipairs({ 5, {}, { Get = 1, Set = 1 }, { Get = function() error("x") end, Set = function() end }, { Get = function() return true end, Set = function() error("x") end }, { Get = function() return "x" end, Set = function() end } }) do
+        Polestar = odd W.Fire("PLAYER_ENTERING_WORLD") W.Fire("PLAYER_LOGOUT") ok(not ns.db.poleBag, "an odd Polestar") end
+    Polestar = nil
+end
 W.Fire("DUEL_REQUESTED", "Bob") ok(W.Did("noduel") == 0, "duels only when asked") ns.Auto.Press(ns.Auto.by.duel) W.Fire("DUEL_REQUESTED", "Bob") ok(W.Did("noduel") == 1, "then declined")
 W.ghost = true W.Fire("CORPSE_IN_RANGE") W.Run(2) ok(W.Did("rise") == 0, "off at first") ns.Auto.Press(ns.Auto.by.corpse) W.delay = 10 W.Fire("CORPSE_IN_RANGE") W.Run(3) ok(W.Did("rise") == 0, "waits") W.delay = 0 W.Run(10) ok(W.Did("rise") == 1, "rises")
 ns.Auto.Press(ns.Auto.by.share) W.party = { { name = "X" } } W.Fire("QUEST_ACCEPTED", 33) W.Run(2) ok(W.Did("share 33") == 1, "shares")
@@ -653,11 +686,11 @@ for _, gui in ipairs({ false, true }) do
     for key, set in pairs(eui) do if A.by[key] then EllesmereUIDB = set ok(not ns.Does(key) and A.Who(key) == "EllesmereUI", key .. ": EllesmereUI's," .. tag) end end
     EllesmereUIDB, W.addons.EllesmereUIQoL = nil, nil
     local x, y, w, h = ns.Places.Box("search") ok(near(x, 394) and y == (gui and 82 or 52) and w == 236 and h == 44, "the search button's place" .. tag)
-    y = select(2, ns.Places.Box("room")) ok(y == (gui and 148 or 100), "the bag button's" .. tag)
+    x, y, w, h = ns.Places.Box("room") ok(x == 924 and y == 678 and w == 36 and h == 36, "the bag icon's" .. tag)
 end
 for _, g in ipairs({ 5, {}, { api = "x", Place = function() error("asked") end }, { api = 1, Place = 7 }, { api = 1, Place = function() error("no") end } }) do
     fresh({ places = { search = 5, room = { x = "a", y = 0 / 0 } } }) PocketGUI = g ns = W.Load() ns.Places.Share()
-    ok(near((ns.Places.Box("search")), 394) and (near((ns.Places.Box("room")), 347) or near((ns.Places.Box("room")), 444)), "odd globals and a broken save: the usual place")
+    ok(near((ns.Places.Box("search")), 394) and near((ns.Places.Box("room")), 924), "odd globals and a broken save: the usual place")
 end
 local got = {}
 do -- a wide screen: both stay as far from the middle as on 4:3
@@ -696,9 +729,9 @@ for _, odd in ipairs({ 5, {}, { Get = 1 }, { Get = function() error("no") end },
 end
 Polestar = nil
 -- its arrow, under Pocket GUI
-for _, t in ipairs({ { false, false, 52, 100 }, { true, false, 82, 148 }, { false, true, 52, 100 }, { true, true, 142, 190 } }) do
+for _, t in ipairs({ { false, false, 52 }, { true, false, 82 }, { false, true, 52 }, { true, true, 142 } }) do
     fresh() PocketGUI, W.addons.Polestar = t[1] and { api = 1 } or nil, t[2] or nil ns = W.Load()
-    ok(select(2, ns.Places.Box("search")) == t[3] and select(2, ns.Places.Box("room")) == t[4], "places " .. tostring(t[1]) .. tostring(t[2]))
+    ok(select(2, ns.Places.Box("search")) == t[3] and select(2, ns.Places.Box("room")) == 678, "places " .. tostring(t[1]) .. tostring(t[2]))
 end
 ns.Places.Move("room", 10, 300) ok(select(2, ns.Places.Box("room")) == 300, "his own place wins") PocketGUI, W.addons.Polestar = nil, nil
 -- the game's gamepad interface: no command, own phrases without it

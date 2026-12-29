@@ -5,10 +5,11 @@ local L = ns.L
 local P = {}
 ns.Places = P
 local I = "Interface\\Icons\\"
--- w, h, the left edge beside Pocket GUI (clear of the counter under its chat), and how far under the top edge: alone, under Pocket GUI's guide hint, and under Polestar's arrow in it
+-- search: in the middle, and how far under the top edge: alone, under Pocket GUI's guide hint, and under Polestar's arrow in it
+-- room: the left edge on the 4:3 board and how far its top is over the foot: a small icon low on the right, beside Polestar's buttons
 P.list = {
     search = { title = L.PLACE_SEARCH, icon = I .. "INV_Misc_GroupLooking", w = 236, h = 44, top = 52, low = 82, arrow = 142 },
-    room = { title = L.PLACE_BAGS, icon = I .. "INV_Misc_Bag_08", w = 330, h = 44, x = 444, top = 100, low = 148, arrow = 190 },
+    room = { title = L.PLACE_BAGS, icon = I .. "INV_Misc_Bag_08", w = 36, h = 36, x = 924, foot = 90 },
 }
 local function readable(v) return not (issecretvalue and issecretvalue(v)) end
 local function num(v) if readable(v) and type(v) == "number" and v == v and math.abs(v) < 1e5 then return v end end
@@ -44,7 +45,8 @@ function P.Box(key)
     local d, p, s = P.list[key], saved(key), P.Scale(key)
     local sw, sh, w, h = UIParent:GetWidth(), UIParent:GetHeight(), d.w * s, d.h * s
     if p then return between(p.x, 0, math.max(0, sw - w)), between(p.y, 0, math.max(0, sh - h)), w, h end
-    return there() and d.x and d.x + math.max(0, (sw - sh * 4 / 3) / 2) or (sw - w) / 2, under(d), w, h -- on a wide screen it goes with the middle
+    if d.foot then return d.x + math.max(0, (sw - sh * 4 / 3) / 2), sh - d.foot, w, h end -- on a wide screen it goes with the middle
+    return (sw - w) / 2, under(d), w, h
 end
 function P.Lay(key)
     local d = P.list[key]

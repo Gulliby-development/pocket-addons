@@ -48,7 +48,7 @@ ns.T.fr = {
     A_SELL = "Vendre au marchand", A_SELL_D = "Vend la camelote et les objets moins bons que les tiens. Si un autre addon vend déjà le gris, ne prend que le reste.",
     A_REPAIR = "Réparer l'équipement", A_REPAIR_D = "Répare tout chez un marchand si l'argent suffit.",
     A_RESTOCK = "Acheter des provisions", A_RESTOCK_D = "Complète nourriture, eau, flèches ou balles et composants de classe. Dépense au plus un cinquième de ton argent à la fois.",
-    A_SPACE = "Bouton « Sacs pleins »", A_SPACE_D = "Sans place, montre un bouton à l'écran : un appui jette l'objet gris le moins cher.",
+    A_SPACE = "Bouton « Sacs pleins »", A_SPACE_D = "Sans place, une petite icône montre l'objet gris le moins cher. L'infobulle donne son nom et son prix ; deux appuis le jettent.",
     A_TRADE = "Colonne d'enchantement à l'échange", A_TRADE_D = "Montre ton équipement à droite de l'échange : un appui met l'objet dans « ne sera pas échangé », un autre le reprend.",
     A_MAIL = "Vider la boîte aux lettres", A_MAIL_D = "Prend tout l'argent et les objets. Laisse les envois contre remboursement.",
     A_LOOT = "Butin rapide", A_LOOT_D = "Prend tout le butin d'un coup.",
@@ -122,7 +122,13 @@ ns.T.fr = {
     BAG_ON = "sac mis : ", SUMMON_FROM = "j'accepte l'invocation : %s, par %s", JOINING = "je rejoins le groupe de : ",
     -- More
     BAG_QUEST = "quête du sac acceptée : ", RESTOCKED = "acheté en réserve : ", NO_GREY = "aucun objet gris dans les sacs", THREW = "jeté : ",
-    THROW_OUT = "Sacs pleins. Jeter : %s (%s)", KEY_DROP = "Jeter l'objet gris le moins cher", DUEL_NO = "duel refusé : ",
+    SLOTS_FREE = "Places libres : %d sur %d",
+    CHEAPEST = "Camelote la moins chère : %s (%s)",
+    DROP_TWICE = "Appuie deux fois pour le jeter.",
+    DROP_AGAIN = "Appuie encore pour le jeter.",
+    NOTHING_GREY = "Aucun objet gris à jeter.",
+    O_POLE = "Masquer le bouton de sacs de Polestar",
+    O_POLE_D = "Polestar montre son propre bouton quand les sacs sont pleins. Tant que le nôtre est actif, il reste masqué.", KEY_DROP = "Jeter l'objet gris le moins cher", DUEL_NO = "duel refusé : ",
     -- Options
     O_EQUIP_D = "Équipe depuis les sacs ce qui bat ton équipement : objets liés et ceux qui ne se lient jamais.", O_BOE = "Équiper aussi les objets non liés",
     O_BOE_D = "Équipe aussi ce qui se lie une fois équipé (vert et bleu). Impossible ensuite de le vendre à des joueurs. N'équipe jamais l'épique seul.",
