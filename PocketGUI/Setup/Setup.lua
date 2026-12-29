@@ -5,7 +5,7 @@ local U = { L = ns.SetupText }
 ns.Setup = U
 
 -- HG.db.setup: done (the wizard ran), game[shape][key] (places of the game's own frames), former (the layout
--- that was active before ours), shape (the screen our layout was made for), dirty (places not in the layout yet)
+-- that was active before ours), shape (the screen our layout was made for), dirty (places not in the layout yet), sign (the places it holds)
 function U.DB()
     if type(HG.db.setup) ~= "table" then HG.db.setup = {} end
     local db = HG.db.setup
@@ -31,7 +31,12 @@ end
 -- The windows of this folder stand alone: showing one hides the others. All of them close as a fight starts,
 -- since the pad keys they take may not be changed in one.
 local windows = {}
-function U.AddWindow(f) windows[#windows + 1] = f end
+function U.AddWindow(f)
+    windows[#windows + 1] = f
+    f:HookScript("OnShow", function() if U.Strip and HG.db then U.Strip() end end)
+    f:HookScript("OnHide", function() if U.Closed then U.Closed() end end)
+end
+function U.Open() for _, w in ipairs(windows) do if w:IsShown() then return true end end return false end
 function U.Only(f) for _, w in ipairs(windows) do if w ~= f then w:Hide() end end end
 HG.On("PLAYER_REGEN_DISABLED", function()
     U.fight = true -- the lockdown starts only after this event

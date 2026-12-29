@@ -660,6 +660,13 @@ for _, g in ipairs({ 5, {}, { api = "x", Place = function() error("asked") end }
     ok(near((ns.Places.Box("search")), 394) and (near((ns.Places.Box("room")), 347) or near((ns.Places.Box("room")), 444)), "odd globals and a broken save: the usual place")
 end
 local got = {}
+do -- a wide screen: both stay as far from the middle as on 4:3
+    fresh() PocketGUI = { api = 1 } ns = W.Load() ns.Places.Share()
+    local wide, x = UIParent.GetWidth, ns.Places.Box("room")
+    UIParent.GetWidth = function() return 1365 end
+    ok(near(ns.Places.Box("room"), x + 170.5) and near(ns.Places.Box("search"), 394 + 170.5), "the two buttons on a wide screen")
+    UIParent.GetWidth = wide PocketGUI = nil
+end
 fresh({ places = 7 }) PocketGUI = { api = 1, Place = function(p) got[p.key] = p return true end } ns = W.Load() ns.Places.Share()
 for _, key in ipairs({ "search", "room" }) do
     local p = got["PocketHelper:" .. key] ok(p and p.title and p.icon and not p.moved() and p.scale() == 1, key .. ": in the editor")

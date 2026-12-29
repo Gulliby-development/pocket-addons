@@ -28,13 +28,27 @@ local ns
 local HG = W.Load({ v = 1 }, function(n) ns = n end)
 local U = ns.Setup
 W.Run(5)
-for i = 1, 5 do local ok, e = pcall(U.Wizard.Open, i) if ok then save("wizard" .. i) else say("wizard", i, e) end end
-for _, k in ipairs({ "parts", "screen", "share" }) do U.OpenWindow(k) save("window-" .. k) end
+W.addons.EllesmereUI, W.addons.HandheldTakko = true, true
+U.Wizard.Open() save("wizard") U.Wizard.Peek():Hide()
+W.addons.EllesmereUI, W.addons.HandheldTakko = nil, nil
+U.DB().done = true
+local function put(key, x, y, w, h) -- another addon's plate
+    local p = { x, y, 1, false }
+    PocketGUI.Place{ key = key, addon = "Pocket Neats", title = key, scale = function() return p[3] end, moved = function() return p[4] end,
+        box = function() return p[1], p[2], w * p[3], h * p[3] end, move = function(a, b, s) p[1], p[2], p[3], p[4] = a, b, s or p[3], true end, reset = function() p = { x, y, 1, false } end }
+end
+put("Farm", UIParent:GetWidth() / 2 + 210, 728, 150, 36) put("Meter", 12, 12, 260, 90)
+U.OpenWindow() save("window-home") -- the layout is not in use yet
+U.ApplyLayout() HG.Move("xp", "BOTTOM", 0, 40) U.Layout.Move("target", "BOTTOM", 262, 120)
+U.OpenWindow() save("window-own") U.View.Press("x") save("window-ask")
+for _, k in ipairs({ "parts", "more" }) do U.OpenWindow(k) save("window-" .. k) end
 for _, k in ipairs({ "bars", "chat", "map", "guide", "plates", "padhints" }) do if HG.parts[k] then U.OpenWindow("parts") U.View.Part(HG.parts[k]) save("part-" .. k) end end
-U.OpenWindow("share") U.View.Text(true) save("window-export")
-PocketGUI.Place{ key = "neats", addon = "Pocket Neats", title = "Фарм", box = function() return 24, 330, 150, 60 end, move = function() end }
-    U.Editor.Open() save("editor")
-local ui = U.Editor.Peek()
+U.OpenWindow("more") U.View.Text(true) save("window-export")
+U.View.Peek():Hide() W.Run(1) save("strip")
+U.Editor.Open()
+local ui, items, at = U.Editor.Peek()
 local function press(k) ui:GetScript("OnGamePadButtonDown")(ui, k) ui:GetScript("OnGamePadButtonUp")(ui, k) end
-press("PADRSHOULDER") press("PADDRIGHT") press("PADDRIGHT") save("editor-moved")
+local function go(key) for _ = 1, #items do ui, items, at = U.Editor.Peek() if items[at].key == key then return end press("PADRSHOULDER") end end
+go("target") save("editor") press("PADDRIGHT") press("PADDLEFT") press("PADDDOWN") save("editor-moved") press("PAD2") save("editor-ask") press("PAD2")
+U.Editor.Open() go("xp") save("editor-low")
 for _, e in ipairs(W.errors) do say(e:sub(1, 500)) end

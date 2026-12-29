@@ -24,7 +24,7 @@ Y.GAME = {
     { key = "target", system = "UnitFrame", index = { UF, "Target" }, x = 658, y = 565, w = 232, h = 100, at = "BOTTOM", size = UNIT, set = { { US, "BuffsOnTop", 1 } } },
     { key = "focus", system = "UnitFrame", index = { UF, "Focus" }, x = 800, y = 375, w = 232, h = 100, at = "BOTTOM", size = UNIT,
         set = { { US, "UseLargerFrame", 1 }, { US, "BuffsOnTop", 1 } } },
-    { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 60, y = 676, w = 120, h = 49, size = UNIT },
+    { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 60, y = 676, w = 120, h = 49, at = "BOTTOM", size = UNIT },
     { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 39, y = 192, w = 128, h = 280, size = UNIT,
         -- the gamepad interface draws a party as raid style frames whatever this says: so as big as our boxes (the sliders count
         -- in steps of 2 from 72 and 36), under each other, no rim
@@ -81,16 +81,21 @@ end
 -- point, x, y, scale, and true when the player moved it
 function Y.PlaceOf(key)
     local g, s = BY[key], saved()[key]
-    if type(s) == "table" and POINTS[s.point] and HG.Num(s.x) and HG.Num(s.y) then
+    if HG.Custom() and type(s) == "table" and POINTS[s.point] and HG.Num(s.x) and HG.Num(s.y) then
         return s.point, s.x, s.y, Y.Snap(key, HG.Num(s.scale) or g.start or 1), true
     end
-    local point, x, y = HG.Anchor(g.x, g.y, g.w, g.h, HG.W, HG.H, g.at)
+    local point, x, y = HG.Home(g)
     if g.shift then x, y = x + g.shift[1], y + g.shift[2] end
     return point, x, y, g.start or 1, false
 end
 function Y.Move(key, point, x, y, scale)
     if not BY[key] or not POINTS[point] then return end
     saved(true)[key] = { point = point, x = x, y = y, scale = scale }
+end
+function Y.Own(shape)
+    local n = 0
+    for key, p in pairs(type(U.DB().game[shape]) == "table" and U.DB().game[shape] or {}) do if BY[key] and type(p) == "table" then n = n + 1 end end
+    return n
 end
 function Y.Reset(key) if key then saved()[key] = nil else U.DB().game[HG.Shape()] = nil end end
 
@@ -134,6 +139,15 @@ end
 -- ("Handheld GUI" is our layout from before 0.5: the next write gives it the new name)
 local function isOurs(l) return (l.layoutName == Y.NAME or l.layoutName == "Handheld GUI") and l.layoutType == Enum.EditModeLayoutType.Account end
 
+-- What of ours the layout holds, as one line: written down when it is saved, so any other place since then shows
+local function sign()
+    local out = {}
+    for _, g in ipairs(Y.GAME) do
+        local point, x, y, scale = Y.PlaceOf(g.key)
+        out[#out + 1] = ("%s %s %.1f %.1f %.2f"):format(g.key, point, x, y, scale)
+    end
+    return table.concat(out, ";")
+end
 -- "none" (the game gives no layouts), "off" (another one is active), "other" (ours, made for the other screen
 -- shape), "old" (places moved since), "on"
 function Y.State()
@@ -141,7 +155,7 @@ function Y.State()
     if not info then return "none" end
     local l, db = own[info.activeLayout - #presets], U.DB()
     if not l or not isOurs(l) then return "off" end
-    return db.shape ~= HG.Shape() and "other" or (db.dirty or (HG.Num(db.layoutV) or 1) < Y.V) and "old" or "on"
+    return db.shape ~= HG.Shape() and "other" or ((db.sign and db.sign ~= sign() or not db.sign and db.dirty) or (HG.Num(db.layoutV) or 1) < Y.V) and "old" or "on"
 end
 
 local function putRaw(system, setting, value)
@@ -223,7 +237,7 @@ function Y.Apply(fresh)
     C_EditMode.SaveLayouts(info)
     if added and C_EditMode.OnLayoutAdded then pcall(C_EditMode.OnLayoutAdded, #presets + slot, true, true) end
     pcall(C_EditMode.SetActiveLayout, #presets + slot)
-    db.shape, db.dirty, db.layoutV = HG.Shape(), nil, Y.V
+    db.shape, db.dirty, db.layoutV, db.sign = HG.Shape(), nil, Y.V, sign()
     return true
 end
 

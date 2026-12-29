@@ -20,8 +20,8 @@ function W.Place()
         local left, top = PN.UnitBox("PlayerFrame")
         if top and top < 250 then return math.floor(left + .5), math.floor(UIParent:GetHeight() - top - 86 - W.HIGH * k + .5) end
     end
-    if W.Corner() then return 88, math.floor(UIParent:GetHeight() - 136 - W.HIGH * k + .5) end
-    local x = bar and bar.r + 5 or 718
+    if W.Corner() then return 88 + PN.Inset(), math.floor(UIParent:GetHeight() - 136 - W.HIGH * k + .5) end
+    local x = bar and bar.r + 5 or 718 + PN.Side()
     x = math.max(0, math.min(x, UIParent:GetWidth() - W.WIDE * k))
     return math.floor(x + .5), math.floor(UIParent:GetHeight() - FOOT - W.HIGH * k + .5)
 end

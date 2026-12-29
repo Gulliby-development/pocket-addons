@@ -38,7 +38,7 @@ function P.Place()
     local k = PN.db.farmSize / 100
     local w, h, wide, high = P.WIDE * k, P.HIGH * k, UIParent:GetWidth(), UIParent:GetHeight()
     local bar = PN.XPBar()
-    local left = math.min(bar and bar.r + GAP or wide - 340, wide - w)
+    local left = math.min(bar and bar.r + GAP or wide - 340 - PN.Side(), wide - w)
     return math.floor(left + .5), math.floor(high - FOOT - h + .5)
 end
 

@@ -54,6 +54,19 @@ shows = false eq(P.Place(), 721, "its bar hides: the next one") bar:Hide() eq(P.
 own.GetBottom = function() return 700 end eq(P.Place(), 684, "its bar moved to the top is none to stand beside") own.GetBottom = function() return 16 end
 W.Run(3) clean()
 
+-- a wide screen: what has no bar to stand beside goes with the middle, and Pocket GUI's 4:3 layout keeps the left edge free
+do
+    local wide, w = UIParent.GetWidth, UIParent:GetWidth() shows = false bar:Hide()
+    local near, far = P.Place(), S.Corner()
+    UIParent.GetWidth = function() return w + 340 end
+    eq(P.Place(), near + 170, "farm beside the middle") eq(S.Corner(), far + 170, "strip too")
+    PocketGUI.State = function(k) return k == "units" and "on" or "off" end
+    eq(M.Place(), 12, "the counter at the very edge") eq(GP.Place(), 88, "gathering too")
+    PocketGUI.Inset = function() return 170 end eq(M.Place(), 182, "or at the layout's edge") eq(GP.Place(), 258, "gathering too")
+    PocketGUI.Inset = function() return W.Hide(5) end eq(M.Place(), 12, "an odd answer is none")
+    PocketGUI.Inset, PocketGUI.State, UIParent.GetWidth, shows = nil, nil, wide, true clean()
+end
+
 -- the shared editor
 V.Share() eq(#places, 4, "four plates") local by = {} for _, p in ipairs(places) do by[p.key] = p end
 for key, t in pairs({ meter = { "where", "x", "y", "plate", "chat", M }, farm = { "farmWhere", "farmX", "farmY", "farmSize", "bags", P },

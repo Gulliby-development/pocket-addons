@@ -1,6 +1,6 @@
 -- Pocket GUI: the common ground of every part. Only the scaffold's owner changes this file.
 local ADDON, ns = ...
-local HG = { parts = {}, order = {}, VERSION = "0.7.0" }
+local HG = { parts = {}, order = {}, VERSION = "0.8.0" }
 ns.HG = HG
 
 ---------------------------------------------------------------------------
@@ -170,6 +170,8 @@ PocketGUI = { api = 1,
     ChatFolded = function() if HG.chatFolded then return HG.chatFolded() end end,
     -- "on", "off", "clash" or "broken"
     State = function(key) return (HG.State(key)) end,
+    -- how far the layout's side edges stand from the screen's (0, but for the 4:3 layout on a wide screen)
+    Inset = function() return HG.db and HG.Inset() or 0 end,
     -- a plate of another addon joins the arranging, see HG.Guests in Places.lua
     Place = function(p) return HG.AddGuest(p) end,
 }

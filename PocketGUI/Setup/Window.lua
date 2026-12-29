@@ -1,11 +1,16 @@
--- The window of /pg: the parts, the screen, moving the settings to another character's or player's game.
+-- The window of /pg: a home of four rows (the layout, moving, the parts, more) and the pages behind them.
 local _, ns = ...
 local HG, U, S, L = ns.HG, ns.Setup, ns.HG.S, ns.Setup.L
 local V = {}
 U.View = V
-local PAGES = { "parts", "screen", "share" }
-local W, H, SHOWN = 620, 560, 9
+local UP = { part = "parts", parts = "home", more = "home" } -- where B leads
+local W, H, SHOWN = 560, 640, 9
 local win, page, part
+local stood = {} -- page -> where its cursor was
+-- What the parts are about; a part named in none of them is a small thing
+local GROUPS = { "fight", "map", "chat", "small" }
+local GROUP = { units = "fight", bars = "fight", plates = "fight", padhints = "fight", padnames = "fight", rangecolor = "fight", tempo = "fight",
+    map = "map", guide = "map", maphover = "map", tip = "map", chat = "chat" }
 
 local function onOff(v) return v and L.ON or L.OFF, v and S.GOOD or S.MUTED end
 
@@ -59,7 +64,7 @@ function U.Options(p)
     return out
 end
 
--- A part's row: A switches it, X opens its own settings. Also the wizard's list.
+-- A part's row: A switches it, X or the arrow at its end opens its own settings
 function U.PartRow(p, options)
     local has = options and #U.Options(p) > 0
     local state, who = HG.State(p.key)
@@ -77,7 +82,7 @@ function U.PartRow(p, options)
             HG.SetPart(p.key, now == "off" or now == "clash", now == "clash")
             if U.Redraw then U.Redraw() end
         end,
-        extra = has and function() V.Part(p) end or nil,
+        extra = has and function() V.Part(p) end or nil, more = has,
     }
 end
 
@@ -115,27 +120,84 @@ function V.OptionRow(p, o)
     return row
 end
 
+---------------------------------------------------------------------------
+-- The layout: 4:3, on a wide screen also 16:9, each one plain or with the player's own places on top
+local function owned(shape) return HG.OwnPlaces(shape) + U.Layout.Own(shape) end
+local function choices()
+    local out = {}
+    for _, tight in ipairs(HG.Wide() and { false, true } or { false }) do
+        local shape = not HG.Wide() and "4x3" or tight and "tight" or "16x9"
+        local name = shape == "16x9" and "16:9" or "4:3"
+        out[#out + 1] = { shape = shape, tight = tight, name = name, plain = true }
+        if owned(shape) > 0 then out[#out + 1] = { shape = shape, tight = tight, name = L.OWN:format(name) } end
+    end
+    return out
+end
+local function chosen(list)
+    local shape = HG.Shape()
+    local plain = not HG.Custom() or owned(shape) == 0
+    for i, c in ipairs(list) do if c.shape == shape and (c.plain or false) == plain then return i, c end end
+    return 1, list[1]
+end
+function V.LayoutRow()
+    local n, list = owned(HG.Shape()), choices()
+    local row = { text = L.LAYOUT, value = function() return select(2, chosen(choices())).name end }
+    if n > 0 then
+        row.desc = HG.Custom() and L.OWN_N:format(n) or L.OWN_KEPT:format(n)
+        row.extra = function() V.Ask(L.RESET_ASK:format(n), function() HG.ResetLayout() U.Layout.Reset() U.Redraw() end) end
+        row.word = L.RESET_ALL
+    else row.desc = L.OWN_NONE end
+    if #list > 1 then
+        row.step = function(dir)
+            local all = choices()
+            local c = all[(chosen(all) - 1 + dir) % #all + 1]
+            HG.SetLayout(c.tight, not c.plain or owned(c.shape) == 0)
+            U.Redraw()
+        end
+    else row.run = U.Editor.Open end
+    return row
+end
+
 local function rowsOf(name)
     local out = {}
+    local state = U.Layout.State()
     if name == "part" then
         for _, o in ipairs(U.Options(part)) do if type(o) == "table" and type(o.key) == "string" then out[#out + 1] = V.OptionRow(part, o) end end
     elseif name == "parts" then
-        for _, p in ipairs(HG.order) do out[#out + 1] = U.PartRow(p, true) end
-        if #out == 0 then out[1] = { text = L.NO_PARTS, color = S.MUTED } end
-    elseif name == "screen" then
-        local state, former = U.Layout.State(), U.Layout.Former()
-        out[1] = { text = L.SCREEN, desc = L.SCREEN_D, value = function() return HG.Shape() == "4x3" and "4:3" or "16:9" end }
-        out[2] = { text = L.EDIT, desc = L.EDIT_D, run = U.Editor.Open }
-        out[3] = { text = L.LAYOUT, desc = L.LAYOUT_D, run = state ~= "none" and function() U.ApplyLayout() end or nil,
-            value = function() return L["ST_" .. state], state == "on" and S.GOOD or state == "none" and S.MUTED or S.WARN end }
-        if state ~= "none" then out[#out + 1] = { text = L.FRESH, desc = L.FRESH_D, run = function() V.Ask(L.FRESH_ASK, function() U.ApplyLayout(true) end) end } end
-        if former and state ~= "off" and state ~= "none" then
-            out[#out + 1] = { text = L.BACK, desc = L.BACK_D:format(former), run = function() V.Ask(L.BACK_ASK, U.GiveBack) end }
+        for _, g in ipairs(GROUPS) do
+            local head = { head = L["GR_" .. g] }
+            for _, p in ipairs(HG.order) do
+                if (GROUP[p.key] or "small") == g then
+                    if head then out[#out + 1] = head head = nil end
+                    out[#out + 1] = U.PartRow(p, true)
+                end
+            end
+        end
+    elseif name == "home" then
+        out[1] = V.LayoutRow()
+        out[2] = { text = L.EDIT, desc = L.EDIT_D, go = true, run = U.Editor.Open }
+        out[3] = { text = L.PARTS, desc = L.PARTS_D, go = true, run = function() V.Go("parts") end, value = function()
+            local on = 0
+            for _, p in ipairs(HG.order) do if HG.State(p.key) == "on" then on = on + 1 end end
+            return L.N_OF:format(on, #HG.order)
+        end }
+        out[4] = { text = L.MORE_PAGE, desc = L.MORE_D, go = true, run = function() V.Go("more") end }
+        -- only while the game's frames do not stand where they should
+        if state ~= "none" and state ~= "on" then
+            out[5] = { text = state == "off" and L.PUT or L.UPDATE, desc = L.UPDATE_D, color = S.WARN, go = true, run = function() U.ApplyLayout() end }
         end
     else
-        out[1] = { text = L.EXPORT, desc = L.EXPORT_D, run = function() V.Text(true) end }
-        out[2] = { text = L.IMPORT, desc = L.IMPORT_D, run = function() V.Text() end }
-        out[3] = { text = L.AGAIN, desc = L.AGAIN_D, run = function() U.Wizard.Open() end }
+        local former = U.Layout.Former()
+        out[1] = { text = L.EXPORT, desc = L.EXPORT_D, go = true, run = function() V.Text(true) end }
+        out[2] = { text = L.IMPORT, desc = L.IMPORT_D, go = true, run = function() V.Text() end }
+        if state ~= "none" then
+            out[#out + 1] = { text = L.FRESH, desc = L.FRESH_D, go = true, run = function() V.Ask(L.FRESH_ASK, function() U.ApplyLayout(true) end) end }
+        end
+        if former and state ~= "off" and state ~= "none" then
+            out[#out + 1] = { text = L.BACK, desc = L.BACK_D:format(former), go = true, run = function() V.Ask(L.BACK_ASK, U.GiveBack) end }
+        end
+        if U.OldKept() then out[#out + 1] = { text = L.OLD_BACK, desc = L.OLD_BACK_D, go = true, run = function() if U.OldBack() then U.Reload() end end } end
+        out[#out + 1] = { text = L.AGAIN, desc = L.AGAIN_D, go = true, run = function() U.Wizard.Open() end }
     end
     return out
 end
@@ -146,8 +208,8 @@ local function hints(it)
     if win.mode == "text" then return win:Hints(win.export and { { "b", L.BACK_KEY } } or { { "a", L.DO_IMPORT }, { "b", L.BACK_KEY } }) end
     local out = {}
     if it and (it.run or it.step) then out[1] = { "a", it.step and L.CHANGE or L.CHOOSE } end
-    if it and it.extra then out[#out + 1] = { "x", L.SETTINGS } end
-    out[#out + 1] = { "b", page == "part" and L.BACK_KEY or L.CLOSE }
+    if it and it.extra then out[#out + 1] = { "x", it.word or L.SETTINGS } end
+    out[#out + 1] = { "b", UP[page] and L.BACK_KEY or L.CLOSE }
     win:Hints(out)
 end
 
@@ -158,12 +220,16 @@ local function show(mode)
     win.text:SetShown(mode == "text")
     if mode ~= "text" then win.box:ClearFocus() end
 end
+local TITLE = { home = "Pocket GUI", parts = L.PARTS, more = L.MORE_PAGE }
 function V.Go(name, keep)
+    if page and win.mode == nil then stood[page] = { win.list.at, win.list.top } end
+    -- back up: the cursor stands on the row that led down
+    local back = page ~= name and UP[page] == name and stood[name]
     page = name
     show(nil)
-    for i, t in ipairs(win.tabs) do t:Lit(PAGES[i] == page or page == "part" and i == 1) end
-    win.title:SetText(page == "part" and (part.title or part.key) or "Pocket GUI")
-    win.list:Set(rowsOf(page), keep)
+    win.title:SetText(TITLE[page] or part.title or part.key)
+    if back then win.list.at, win.list.top = back[1], back[2] end
+    win.list:Set(rowsOf(page), keep or back)
 end
 function V.Part(p) part = p V.Go("part") end
 function U.Redraw() if win and win:IsShown() and win.mode == nil then V.Go(page, true) end end
@@ -199,34 +265,20 @@ function V.Press(k, again)
     end
     if win.list:Press(k) then return end
     if k == "b" then
-        if page == "part" then V.Go("parts") else win:Hide() end
-    elseif (k == "lb" or k == "rb") and page ~= "part" then
-        local at = 1
-        for i, name in ipairs(PAGES) do if name == page then at = i end end
-        V.Go(PAGES[(at - 1 + (k == "rb" and 1 or -1)) % #PAGES + 1])
+        if UP[page] then V.Go(UP[page]) else win:Hide() end
     end
 end
 
 local function build()
     win = U.Window(W, H, "Pocket GUI", V.Press)
-    win.tabs = {}
-    for i, name in ipairs(PAGES) do
-        local t = U.Button(win, L["P_" .. name], 150, 32, function() V.Go(name) end)
-        t:SetPoint("TOPLEFT", 50 + (i - 1) * 158, -48)
-        win.tabs[i] = t
-    end
-    for _, k in ipairs({ "lb", "rb" }) do
-        local b = U.Button(win, U.KeyName(k), 32, 32, function() V.Press(k) end)
-        b:SetPoint("TOPLEFT", k == "lb" and 14 or 50 + #PAGES * 158, -48)
-    end
-    win.list = U.Rows(win, W - 28, SHOWN)
-    win.list:SetPoint("TOPLEFT", 14, -92)
+    win.list = U.Rows(win.column, W, SHOWN)
+    win.list:SetPoint("TOPLEFT", 0, -48)
     win.list.drawn = hints
-    win.ask = S.Text(win, 16)
-    win.ask:SetPoint("TOPLEFT", 40, -170)
-    win.ask:SetPoint("RIGHT", -40, 0)
-    win.text = CreateFrame("Frame", nil, win)
-    win.text:SetPoint("TOPLEFT", 14, -92)
+    win.ask = S.Text(win.column, 18)
+    win.ask:SetPoint("TOPLEFT", 30, -200)
+    win.ask:SetPoint("RIGHT", -30, 0)
+    win.text = CreateFrame("Frame", nil, win.column)
+    win.text:SetPoint("TOPLEFT", 14, -52)
     win.text:SetPoint("BOTTOMRIGHT", -14, 54)
     win.note = S.Text(win.text, 13)
     win.note:SetPoint("TOPLEFT", 4, -4)
@@ -235,7 +287,7 @@ local function build()
     local scroll = CreateFrame("ScrollFrame", nil, win.text)
     scroll:SetPoint("TOPLEFT", 0, -52)
     scroll:SetPoint("BOTTOMRIGHT")
-    S.Box(scroll, .9)
+    S.Flat(scroll, .8)
     local box = CreateFrame("EditBox", nil, scroll)
     win.box = box
     box:SetMultiLine(true)
@@ -253,14 +305,16 @@ local function build()
 end
 
 function U.OpenWindow(name)
+    if not HG.db then return false end -- the old addon is on: we stand back
     if HG.InCombat() then HG.Say(L.ERR_fight) return false end
     if not win then build() end
     win:Show()
-    V.Go(name or "parts")
+    V.Go(name or "home")
     return true
 end
 function HG.ToggleWindow()
     if win and win:IsShown() then win:Hide() return end
-    U.OpenWindow(page ~= "part" and page or "parts")
+    U.OpenWindow("home")
 end
+-- for the tests
 function V.Peek() return win, page end

@@ -83,7 +83,7 @@ end
 local POINTS = { CENTER = 1, TOP = 1, BOTTOM = 1, LEFT = 1, RIGHT = 1, TOPLEFT = 1, TOPRIGHT = 1, BOTTOMLEFT = 1, BOTTOMRIGHT = 1 }
 local function places(all)
     local out = {}
-    for _, shape in ipairs({ "4x3", "16x9" }) do
+    for _, shape in ipairs({ "4x3", "16x9", "tight" }) do
         for key, p in pairs(type(all) == "table" and type(all[shape]) == "table" and all[shape] or {}) do
             if type(key) == "string" and type(p) == "table" and POINTS[p.point] and HG.Num(p.x) and HG.Num(p.y)
                 and math.abs(p.x) < 4000 and math.abs(p.y) < 4000 then
@@ -96,7 +96,7 @@ local function places(all)
 end
 
 function X.Export()
-    local t = { parts = {}, places = places(HG.db.places), game = places(U.DB().game) }
+    local t = { parts = {}, places = places(HG.db.places), game = places(U.DB().game), tight = HG.db.tight == true }
     for _, p in ipairs(HG.order) do
         local db = HG.DB(p.key)
         t.parts[p.key] = pick(db, p.defaults)
@@ -122,6 +122,8 @@ function X.Import(line)
             if type(from.on) == "boolean" then db.on = from.on end
         end
     end
+    HG.db.tight = t.tight == true or nil
+    HG.db.plain = nil -- the places that came are shown
     for shape, list in pairs(places(t.places)) do HG.db.places[shape] = list end
     local db = U.DB()
     for shape, list in pairs(places(t.game)) do db.game[shape] = list end
