@@ -40,13 +40,8 @@ end
 
 -- What the auction asks: another price addon's number, else our own reference price.
 function ns.AuctionPrice(id)
-    local api = Auctionator and Auctionator.API and Auctionator.API.v1
-    if api and api.GetAuctionPriceByItemID then
-        local ok, p = pcall(api.GetAuctionPriceByItemID, "PocketHelper", id)
-        if ok and type(p) == "number" then return p end
-    end
     local m = PH.Market(id)
-    return m and m.ref
+    return PH.AddonPrice(id) or m and m.ref
 end
 
 '''

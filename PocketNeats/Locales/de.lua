@@ -14,7 +14,7 @@ ns.T.de = {
     RUMBLE = "Vibration bei kritischem Treffer", FARM_PLATE = "Farmanzeige", FARM_NOTE = "Aus: gezählt wird trotzdem", FARM_PLACE = "Platz der Anzeige", BY_XP = "an der EP-Leiste",
     FARM_SIZE = "Größe der Anzeige", FARM_MOVE = "Anzeige verschieben", VENDOR_ONLY = "Alles zum Händlerpreis", VENDOR_ONLY_D = "Ohne Auktionshaus: nur was der Händler zahlt",
     AUTO_PAUSE = "Pause in der Stadt und bei Abwesenheit", REPAIRS_OFF = "Reparaturen abziehen", CONS_OFF = "Verbrauchsgüter abziehen", CONS_OFF_D = "Essen, Wasser und Tränke der Sitzung",
-    MAIL = "Post und Auktionen mitzählen", MAIL_D = "Meist aus: das ist keine Beute", GROUND = "Auf den Boden zeichnen", GROUND_NONE = "Die Ordner PocketNeats_Ground fehlen, alles andere läuft",
+    MAIL = "Post und Auktionen mitzählen", MAIL_D = "Meist aus: das ist keine Beute", GROUND = "Auf den Boden zeichnen", GROUND_NONE = "Die Höhendaten fehlen, alles andere läuft",
     GROUND_D = "Aus: nur Anzeige, Minikarte und Karte, leichter für den Handheld", PRICE = "Preis über den Stellen", PRICE_D = "Was eine Ader oder ein Kraut im Schnitt bringt",
     HIGH = "Stellen über meiner Fertigkeit", HIGH_D = "Zeigt auch, was du noch nicht sammeln kannst", PINS = "Ringe auf der Minikarte", GATHER_PLATE = "Sammelanzeige",
     GATHER_PLATE_D = "Nur sichtbar, solange das Sammeln läuft", GATHER_PLACE = "Platz der Sammelanzeige", OVER_FARM = "über der Farmanzeige", GATHER_SIZE = "Größe der Sammelanzeige",

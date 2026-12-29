@@ -1,0 +1,51 @@
+name: CurseForge
+run-name: CurseForge ${{ inputs.addon }}   # upload.py finds an addon's runs by it
+
+# Uploads the newest published release of one addon to its CurseForge project (tools/curseforge/upload.py). Release
+# starts it with from_release: then a project gets at most one file an hour, and a newer release cancels the wait.
+# By hand it uploads at once. Without an id, with a hold or without CF_API_TOKEN it does nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      addon:
+        description: "Which addon"
+        type: choice
+        options: [GUI, Helper, Neats]
+        required: true
+      from_release:
+        description: "Set by Release: wait for the hourly slot"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read   # finds when the addon was last uploaded
+
+concurrency:
+  group: curseforge-${{ inputs.addon }}
+  cancel-in-progress: ${{ inputs.from_release == '1' }}
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ADDON: ${{ inputs.addon }}
+      GH_TOKEN: ${{ github.token }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      FROM_RELEASE: ${{ inputs.from_release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Wait for the hourly slot
+        if: inputs.from_release == '1'
+        run: |
+          secs=$(python3 tools/curseforge/upload.py --wait "$GITHUB_REPOSITORY" "$ADDON")
+          sleep "$secs"
+      - name: Upload
+        id: up
+        run: python3 tools/curseforge/upload.py "$GITHUB_REPOSITORY" "$ADDON"
+      - name: Uploaded to CurseForge
+        if: steps.up.outputs.uploaded == '1'
+        run: echo "A file went to CurseForge."

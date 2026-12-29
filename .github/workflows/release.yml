@@ -68,3 +68,17 @@ jobs:
           draft=--draft; [ "$PUBLISH" = true ] && draft=
           gh release create "$TAG" "$FOLDER-$VERSION-forever.zip" release.json --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$FOLDER $VERSION" --generate-notes $draft
+
+  # A published release goes on to CurseForge in a run of its own, which may wait an hour (curseforge.yml).
+  curseforge:
+    needs: release
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write   # start curseforge.yml
+    steps:
+      - env:
+          ADDON: ${{ inputs.addon }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run curseforge.yml --repo "$GITHUB_REPOSITORY" --ref main -f addon="$ADDON" -f from_release=1

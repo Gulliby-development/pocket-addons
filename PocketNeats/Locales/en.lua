@@ -14,7 +14,7 @@ ns.T.en = {
     RUMBLE = "Rumble on a crit", FARM_PLATE = "Farm plate", FARM_NOTE = "Off: it still counts", FARM_PLACE = "Place of the plate", BY_XP = "at the XP bar",
     FARM_SIZE = "Size of the plate", FARM_MOVE = "Move the plate", VENDOR_ONLY = "All at the vendor's price", VENDOR_ONLY_D = "No auction: only what a vendor pays",
     AUTO_PAUSE = "Pause in a city and when away", REPAIRS_OFF = "Take off repairs", CONS_OFF = "Take off consumables", CONS_OFF_D = "Food, water and potions used in the session",
-    MAIL = "Count mail and auction", MAIL_D = "Usually off: that is no loot", GROUND = "Draw on the ground", GROUND_NONE = "The folders PocketNeats_Ground are missing, all else works",
+    MAIL = "Count mail and auction", MAIL_D = "Usually off: that is no loot", GROUND = "Draw on the ground", GROUND_NONE = "The height data is not installed, all else works",
     GROUND_D = "Off: only the plate, the minimap and the map, easier for the handheld", PRICE = "Price over the places", PRICE_D = "What a vein or an herb brings on average",
     HIGH = "Places above my skill", HIGH_D = "Also show what you cannot gather yet", PINS = "Rings on the minimap", GATHER_PLATE = "Gathering plate",
     GATHER_PLATE_D = "Shown only while gathering is on", GATHER_PLACE = "Place of the gathering plate", OVER_FARM = "over the farm plate", GATHER_SIZE = "Size of the gathering plate",
