@@ -1,0 +1,8 @@
+Pocket*-*.zip
+release.json
+__pycache__/
+/dist/
+# Prices and the ground data are never committed (AGENTS.md, Data)
+/PocketPrices/
+/PocketNeats_Ground_*/
+/ground/*/

@@ -1,0 +1,122 @@
+-- Tests of the part "guide". The Polestar here answers in the shape of the real 0.5.1, against which the part was
+-- also run (tests/gui/guide-real.lua, needs a checkout of Polestar).
+local W, test, same = ...
+local set, state, heard, called, where
+local function goal(t, text, more) local g = { t = t, status = "active", group = 1, text = text } for k, v in pairs(more or {}) do g[k] = v end return g end
+local function pole(steps)
+    set, state, heard, called, where = { ["ui.shown"] = true, ["qol.hideButtonsWithGuide"] = true, ["qol.targetSimple"] = false }, { at = 1, live = 1, steps = steps }, {}, {}, { "CENTER", "CENTER", 260, -140 }
+    local function call(name) return function(...) called[#called + 1] = { name, ... } end end
+    Polestar = { API = { version = 1, GetProgressSnapshot = function() return { schemaVersion = 1, state = "active", upcoming = { { index = 2, title = "Дальняя застава" } } } end },
+        Get = function(k) return set[k] end, Set = function(k, v) set[k] = v for _, fn in ipairs(heard) do fn(k) end end, On = function(_, fn) heard[#heard + 1] = fn end,
+        Hidden = function() return state.hidden end, Paused = function() return state.paused end,
+        Bindings = { Menu = call("Menu"), Pause = call("Pause") },
+        UI = { PlainGoalText = function(g) return g.text end, StepNo = function(i) return i end, StepTotal = function() return 60 end, MapName = function() return "Дуротар" end },
+        QoL = { Buttons = { SavedPos = function() return where end, SetPosition = function(p) if W.combat then W.blocked[#W.blocked + 1] = "buttons" end where = p end } },
+        Engine = { GetGuide = function() return not state.none and { title = "Степи" } or nil end, GetStepIndex = function() return state.at end, GetStepCount = function() return #state.steps end,
+            GetLiveStep = function() return state.live end, GetStepView = function(i) return state.steps[i] end, GetSkipUndo = function() return state.undo end, GroupQuestion = function() return state.group, "Торк" end,
+            AimGoal = call("Aim"), ToggleGoal = call("Tick"), Skip = call("Skip"), UndoSkip = call("Undo"), Next = call("Next"), Prev = call("Prev"), LookAt = call("Look"), AnswerGroup = call("Answer") } }
+end
+local STEP = function() return { index = 1, title = "Перекрёсток", note = "Заргх стоит у таверны.", focus = 1, current = 1, groups = { { name = "Заргх" }, { name = "Газрог" }, { name = "Торк" } }, goals = {
+    goal("accept", "Принять |cffffd100«Мясо»|r"), goal("kill", "Убить Долгонога", { progress = { cur = 2, max = 7 } }), goal("turnin", "Сдать «Набор»", { status = "skipped" }), goal("talk", "Поговорить", { manual = true }),
+    goal("accept", "Принять «Воры»", { group = 2 }), goal("accept", "Принять «Набеги»", { group = 3 }), goal("accept", "Готово", { status = "done" }) } } end
+local function load(db, steps)
+    for _, n in ipairs({ "PocketGUIGuide", "PocketGUIQuests", "PocketGUIQuestItems" }) do _G[n] = nil end
+    pole(steps or { STEP() })
+    local HG = W.Load(db and { parts = { guide = db } }, function() end)
+    W.Run(1.5)
+    return HG, W.ns.Guide
+end
+local function forget() Polestar = nil end
+
+test("guide: without Polestar nothing shows and nothing breaks", function()
+    Polestar = nil
+    local HG = W.Load() W.Run(2) same(HG.State("guide"), "on") same(PocketGUIGuide, nil) same(W.ns.Guide.View().state, "none")
+    HG.SetPart("guide", false) HG.SetPart("guide", true)
+    for _, odd in ipairs({ 5, {}, { API = { version = 2 }, Engine = {} } }) do Polestar = odd W.Load() W.Run(2) same(PocketGUIGuide, nil) end
+    Polestar = { API = { version = 1 }, Engine = { GetGuide = function() error("no") end } } -- the calls are gone or fail
+    W.Load() W.Run(2) same(W.ns.Guide.View().state, "pick") forget()
+end)
+test("guide: one person at a time, plain words, counts, who is next", function()
+    local _, G = load()
+    local v = G.View()
+    same(v.state, "step") same(v.title, "Заргх") same(#v.goals, 3) same(v.goals[1].text, "Принять «Мясо»") same(v.goals[1].now, true)
+    same(v.goals[2].cur, 2) same(v.goals[2].max, 7) same(v.goals[3].tick, true) same(v.done, 1) same(v.next, "Газрог") same(v.others, 1) same(v.total, 60) same(v.note, "Заргх стоит у таверны.")
+    same(PocketGUIGuide:IsShown(), true) same(set["ui.shown"], false, "its own window folds")
+    state.steps[1].goals = { goal("accept", "Принять") } same(G.View().next, "Дальняя застава", "the next step when nobody else is here")
+    forget()
+end)
+test("guide: Polestar's own settings come back", function()
+    local HG = load()
+    same(set["qol.hideButtonsWithGuide"], false) same(set["nav.arrowPos"].point, "TOPLEFT") same(where[3] ~= 260, true)
+    HG.SetPart("guide", false)
+    same(set["ui.shown"], true) same(set["qol.hideButtonsWithGuide"], true) same(set["nav.arrowPos"], nil) same(set["qol.targetSimple"], false) same(where[3], 260) same(next(HG.DB("guide").kept), nil)
+    HG.SetPart("guide", true) W.Run(1) set["qol.targetSimple"] = "his" HG.SetPart("guide", false) same(set["qol.targetSimple"], "his", "what the player changed stays")
+    forget()
+end)
+test("guide: a second login keeps the first own values", function()
+    local HG = load() local db = HG.db
+    local s, w = set, where
+    W.Load(db) W.Run(2) same(W.HG.DB("guide").kept["ui.shown"].own, true) same(W.HG.DB("guide").buttonsWas[1][3], 260)
+    forget()
+end)
+test("guide: a fight changes only the plate, and what must wait waits", function()
+    local HG, G = load()
+    W.Fire("PLAYER_REGEN_DISABLED") W.Run(.5)
+    HG.DB("guide").buttons = false HG.parts.guide.changed(HG.DB("guide")) same(where[3] ~= 260, true)
+    state.steps[1].goals[2].progress.cur = 3 Polestar.Set("x", 1) W.Run(.3) same(G.View().goals[2].cur, 3)
+    W.Fire("PLAYER_REGEN_ENABLED") W.Run(.5) same(where[3], 260)
+    forget()
+end)
+test("guide: its full window and our plate take turns", function()
+    local _, G = load()
+    Polestar.Set("ui.shown", true) W.Run(.3) same(G.View().state, "away") same(PocketGUIGuide:IsShown(), true, "the button that folds it")
+    state.hidden = true Polestar.Set("x", 1) W.Run(.3) same(PocketGUIGuide:IsShown(), false, "Polestar hidden") state.hidden = nil
+    Polestar.Set("ui.shown", false) state.none = true Polestar.Set("x", 1) W.Run(.3) same(G.View().state, "pick") same(PocketGUIGuide:IsShown(), true)
+    state.none, state.paused = nil, true same(G.View().state, "paused") state.paused = nil
+    state.steps = {} same(G.View().state, "ended") Polestar.Set("x", 1) W.Run(.3)
+    forget()
+end)
+test("guide: a group question is answered on the plate", function()
+    local _, G = load()
+    state.group = 77 local v = G.View() same(v.asks.text ~= nil, true) v.asks.answer(false)
+    same(called[#called][1], "Answer") same(called[#called][2], 77) same(called[#called][3], "skip") Polestar.Set("x", 1) W.Run(.3)
+    forget()
+end)
+test("guide: the arrow and the buttons join the arranging mode", function()
+    local HG = load()
+    local x, y = HG.GuestBox("Polestar:arrow") same(x, 412) same(y, 8)
+    HG.GuestMove("Polestar:arrow", 100, 60) same(set["nav.arrowPos"].x, 100) same(set["nav.arrowPos"].y, -60) same(select(6, HG.GuestBox("Polestar:arrow")), true)
+    HG.GuestReset("Polestar:arrow") same(set["nav.arrowPos"].x, 412)
+    HG.GuestMove("Polestar:buttons", 480, 320) same((HG.GuestBox("Polestar:buttons")), 480) HG.GuestReset("Polestar:buttons")
+    forget()
+end)
+test("guide: broken saves", function()
+    for _, db in ipairs({ { goals = "x", kept = 5, arrowAt = 3, buttonsAt = { ["4x3"] = "x" }, buttonsWas = 7 }, { kept = { ["ui.shown"] = 5 }, arrowAt = { ["4x3"] = { x = "a" } } } }) do load(db) same(PocketGUIGuide:IsShown(), true) end
+    forget()
+end)
+
+test("guide: Polestar's arrow in our look: it goes see-through, ours turns and says its words, and it comes back", function()
+    local G = W.Load().Guide or W.ns.Guide
+    local keep = Polestar
+    local a = CreateFrame("Frame") a:SetAlpha(1) a:Show()
+    local function say(t) local r = CreateFrame("Frame"):CreateFontString() r:SetText(t) r.IsShown = function() return true end r.GetText = function() return t end return r end
+    local angle = 0
+    Polestar = { API = { version = 1 }, Engine = {}, Nav = { Sample = function() return "travel", 50, angle end, arrow = { frame = a, skinParts = { distance = say("50 yd"), label = say("|cffffffffThork|r"), eta = say("0:07") } } } }
+    G.ArrowLook(true)
+    same(a.alpha, 0) same(PocketGUIArrow:IsShown() and true, true)
+    a:SetAlpha(.8) same(a.alpha, 0, "its own fading brings it not back")
+    local r, g = G.ArrowColor(0) same(g > r, true, "green ahead") r, g = G.ArrowColor(math.pi) same(r > g, true, "red behind")
+    G.ArrowLook(false) same(a.alpha, 1) same(PocketGUIArrow:IsShown() or false, false)
+    Polestar = keep
+end)
+
+test("guide: the button for the step's creature is off, Polestar's macro is on and stays", function()
+    local keep = Polestar
+    local set = { ["qol.targetButton"] = true, ["qol.targetMacro"] = false }
+    Polestar = { API = { version = 1, GetProgressSnapshot = function() end }, Engine = {}, Get = function(k) return set[k] end, Set = function(k, v) set[k] = v end, On = function() end }
+    W.Load() W.Run(2)
+    same(set["qol.targetButton"], false) same(set["qol.targetMacro"], true)
+    W.HG.SetPart("guide", false)
+    same(set["qol.targetButton"], true) same(set["qol.targetMacro"], true, "the macro stays on the bars")
+    Polestar = keep
+end)

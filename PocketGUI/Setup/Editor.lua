@@ -1,0 +1,327 @@
+-- The placement mode: every frame as an outline on a grid. Ours move at once, the game's as outlines, and their
+-- places go into the Edit Mode layout with "Save".
+local _, ns = ...
+local HG, U, S, L = ns.HG, ns.Setup, ns.HG.S, ns.Setup.L
+local E = {}
+U.Editor = E
+local OURS, GAME, PICK = { .35, .62, .62 }, { .62, .54, .38 }, { .95, .55, .15 }
+local GRID, FINE = 8, 1
+local ui, items, at, was, fine, bar, barAt
+
+local function screen() return UIParent:GetWidth(), UIParent:GetHeight() end
+local function placeOf(it) if it.game then return U.Layout.PlaceOf(it.key) end return HG.PlaceOf(it.key) end
+local function boxOf(it)
+    if it.guest then
+        -- another addon's plate says itself where it is; one that went away keeps its last box
+        local x, y, w, h, scale = HG.GuestBox(it.key)
+        if x then it.box = { x, y, w, h, scale } end
+        return unpack(it.box)
+    end
+    local sw, sh = screen()
+    local point, ox, oy, scale = placeOf(it)
+    local w, h = it.w * scale, it.h * scale
+    local x, y = U.ToBox(point, ox, oy, w, h, sw, sh)
+    return x, y, w, h, scale
+end
+
+-- The box goes to x, y (from the top left) and stays on the screen; the nearest anchor is found anew
+local function put(it, x, y, scale)
+    local sw, sh = screen()
+    local w, h = it.w * scale, it.h * scale
+    if it.guest then local _, _, gw, gh, now = boxOf(it) w, h = gw * scale / now, gh * scale / now end
+    x = HG.Clamp(x, 0, math.max(0, sw - w))
+    y = HG.Clamp(y, 0, math.max(0, sh - h))
+    if it.guest then return HG.GuestMove(it.key, x, y, scale) end
+    local point, ox, oy = HG.Anchor(x, y, w, h, sw, sh)
+    if it.game then U.Layout.Move(it.key, point, ox, oy, scale) E.game = true else HG.Move(it.key, point, ox, oy, scale) end
+end
+
+function E.List()
+    local out = {}
+    for _, p in ipairs(U.Layout.Ours()) do
+        out[#out + 1] = { key = p.key, title = p.title or p.key, w = p.w, h = p.h }
+    end
+    for _, g in ipairs(U.Layout.Rows()) do
+        out[#out + 1] = { key = g.key, title = L["G_" .. g.key], w = g.w, h = g.h, game = true, fixed = not U.Layout.Sizable(g) }
+    end
+    for _, g in ipairs(HG.Guests()) do
+        local x, y, w, h, scale, moved = HG.GuestBox(g.key)
+        if x and scale > 0 then
+            out[#out + 1] = { key = g.key, title = HG.Str(g.title) or g.key, w = w / scale, h = h / scale, guest = HG.Str(g.addon) or "",
+                box = { x, y, w, h, scale }, was = { x, y, scale, moved } }
+        end
+    end
+    -- from the top down, so L1 and R1 walk the screen in order
+    for _, it in ipairs(out) do it.sx, it.sy = boxOf(it) end
+    table.sort(out, function(a, b) if a.sy ~= b.sy then return a.sy < b.sy end if a.sx ~= b.sx then return a.sx < b.sx end return a.key < b.key end)
+    return out
+end
+
+local function outline(i)
+    local o = ui.outlines[i]
+    if o then return o end
+    o = CreateFrame("Button", nil, ui)
+    o.fill = o:CreateTexture(nil, "BACKGROUND")
+    o.fill:SetAllPoints()
+    o.edges = {}
+    for n, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local t = o:CreateTexture(nil, "BORDER")
+        t:SetPoint(side[1]) t:SetPoint(side[2])
+        o.edges[n] = t
+    end
+    o.name = S.Text(o, 11)
+    o.name:SetPoint("CENTER")
+    -- a finger or the mouse: a touch picks, a drag moves in steps of the grid
+    o:SetScript("OnMouseDown", function(self)
+        if self.at ~= at then at = self.at fine = false E.Bar(nil) end
+        local x, y = GetCursorPosition()
+        local s = UIParent:GetEffectiveScale()
+        x, y = HG.Num(x), HG.Num(y)
+        if x and y then
+            local bx, by, _, _, scale = boxOf(items[at])
+            self.drag = { x = x / s, y = y / s, bx = bx, by = by, scale = scale }
+        end
+        E.Draw()
+    end)
+    o:SetScript("OnMouseUp", function(self) self.drag = nil end)
+    o:SetScript("OnHide", function(self) self.drag = nil end)
+    o:SetScript("OnUpdate", function(self)
+        local d = self.drag
+        if not d then return end
+        local x, y = GetCursorPosition()
+        local s = UIParent:GetEffectiveScale()
+        x, y = HG.Num(x), HG.Num(y)
+        if not (x and y) then return end
+        local dx, dy = x / s - d.x, d.y - y / s
+        if not d.moved and math.abs(dx) + math.abs(dy) < 6 then return end
+        local nx, ny = math.floor((d.bx + dx) / 4 + .5) * 4, math.floor((d.by + dy) / 4 + .5) * 4
+        if nx == d.nx and ny == d.ny then return end
+        d.moved, d.nx, d.ny = true, nx, ny
+        put(items[self.at], nx, ny, d.scale)
+        E.Draw()
+    end)
+    ui.outlines[i] = o
+    return o
+end
+
+function E.Draw()
+    if not ui or not ui:IsShown() then return end
+    for i = 1, math.max(#items, #ui.outlines) do
+        local it, o = items[i], outline(i)
+        o:SetShown(it ~= nil)
+        if it then
+            local x, y, w, h = boxOf(it)
+            local on = i == at
+            local c = on and PICK or it.game and GAME or OURS
+            o.at = i
+            o:ClearAllPoints()
+            o:SetPoint("TOPLEFT", ui, "TOPLEFT", x, -y)
+            o:SetSize(w, h)
+            o:SetFrameLevel(ui:GetFrameLevel() + (on and 6 or 3))
+            o.fill:SetColorTexture(c[1], c[2], c[3], on and .3 or .16)
+            for n, t in ipairs(o.edges) do
+                t:SetColorTexture(c[1], c[2], c[3], 1)
+                if n <= 2 then t:SetHeight(on and 3 or 1) else t:SetWidth(on and 3 or 1) end
+            end
+            o.name:SetWidth(math.max(20, w - 4))
+            o.name:SetText(on and "" or it.title)
+        end
+    end
+    local it = items[at]
+    if not it then return end
+    local x, y, _, h, scale = boxOf(it)
+    ui.tag.text:SetText(it.title)
+    ui.tag:SetSize((HG.Num(ui.tag.text:GetStringWidth()) or 60) + 16, 20)
+    ui.tag:ClearAllPoints()
+    -- over the frame, under it at the top of the screen
+    if y >= 22 then ui.tag:SetPoint("BOTTOMLEFT", ui, "TOPLEFT", x, -y) else ui.tag:SetPoint("TOPLEFT", ui, "TOPLEFT", x, -y - h) end
+    ui.info:SetText(it.title .. "   " .. L.SIZE .. " " .. math.floor(scale * 100 + .5) .. "%   " .. L.STEP .. " " .. (fine and FINE or GRID)
+        .. "\n|cffb09e85" .. (it.game and L.ED_GAME or it.guest and L.ED_GUEST:format(it.guest) or L.ED_OURS) .. "|r")
+    ui.panel:ClearAllPoints()
+    -- the panel steps aside for what is being moved
+    local low = y + h / 2 > select(2, screen()) / 2
+    ui.panel:SetPoint(low and "TOP" or "BOTTOM", 0, low and -40 or 40)
+end
+
+local function size(dir)
+    local it = items[at]
+    if not it or it.fixed then return end
+    if it.guest then
+        local x, y, _, _, scale = boxOf(it)
+        return put(it, x, y, math.floor((scale + dir * .05) * 20 + .5) / 20)
+    end
+    local point, x, y, scale = placeOf(it)
+    -- the anchor point stays where it is
+    if it.game then
+        local step = 0
+        for _, g in ipairs(U.Layout.GAME) do if g.key == it.key then step = g.size[4] / 100 end end
+        U.Layout.Move(it.key, point, x, y, U.Layout.Snap(it.key, scale + dir * step))
+        E.game = true
+    else
+        HG.Move(it.key, point, x, y, HG.Clamp(math.floor((scale + dir * .05) * 20 + .5) / 20, .5, 2))
+    end
+    local bx, by, _, _, now = boxOf(it)
+    put(it, bx, by, now) -- a frame that grew over the edge comes back
+end
+
+---------------------------------------------------------------------------
+-- The bar of actions: B goes to it and back, the D-pad picks, A does
+local ACTIONS = { "SAVE", "CANCEL", "RESET_ONE", "RESET_ALL" }
+function E.Bar(n)
+    bar = n ~= nil
+    barAt = n or 1
+    for i, b in ipairs(ui.actions) do b:Lit(bar and i == barAt) end
+end
+function E.Do(what)
+    if what == "SAVE" then E.Close(true)
+    elseif what == "CANCEL" then E.Close(false)
+    elseif what == "RESET_ONE" and items[at] then
+        local it = items[at]
+        if it.game then U.Layout.Reset(it.key) E.game = true elseif it.guest then HG.GuestReset(it.key) else HG.ResetPlace(it.key) end
+    elseif what == "RESET_ALL" then
+        HG.ResetPlace() U.Layout.Reset() E.game = true
+        for _, it in ipairs(items) do if it.guest then HG.GuestReset(it.key) end end
+    end
+    E.Draw()
+end
+function E.Press(k, again)
+    if bar then
+        if k == "left" or k == "up" then E.Bar((barAt - 2) % #ACTIONS + 1)
+        elseif k == "right" or k == "down" then E.Bar(barAt % #ACTIONS + 1)
+        elseif k == "a" and not again then E.Do(ACTIONS[barAt])
+        elseif k == "b" then E.Bar(nil) end
+        return
+    end
+    local it = items[at]
+    if k == "b" then E.Bar(1)
+    elseif not it then return
+    elseif k == "lb" then at = (at - 2) % #items + 1
+    elseif k == "rb" then at = at % #items + 1
+    elseif k == "a" then fine = not fine
+    elseif k == "x" then size(-1)
+    elseif k == "y" then size(1)
+    else
+        local x, y, _, _, scale = boxOf(it)
+        local d = fine and FINE or GRID
+        put(it, x + (k == "right" and d or k == "left" and -d or 0), y + (k == "down" and d or k == "up" and -d or 0), scale)
+    end
+    E.Draw()
+end
+
+local function build()
+    ui = CreateFrame("Frame", nil, UIParent)
+    ui:Hide()
+    ui:SetAllPoints(UIParent)
+    ui:SetFrameStrata("FULLSCREEN_DIALOG")
+    ui:EnableMouse(true)
+    ui.outlines = {}
+    local dim = ui:CreateTexture(nil, "BACKGROUND")
+    dim:SetAllPoints()
+    dim:SetColorTexture(0, 0, 0, .55)
+    ui.lines = {}
+    ui.tag = CreateFrame("Frame", nil, ui)
+    ui.tag:SetFrameLevel(ui:GetFrameLevel() + 8)
+    local back = ui.tag:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    back:SetColorTexture(unpack(PICK))
+    ui.tag.text = S.Text(ui.tag, 13, { .1, .07, .03 }, true)
+    ui.tag.text:SetShadowColor(0, 0, 0, 0)
+    ui.tag.text:SetPoint("CENTER")
+
+    local p = CreateFrame("Frame", nil, ui)
+    ui.panel = p
+    p:SetSize(600, 132)
+    p:SetFrameLevel(ui:GetFrameLevel() + 12)
+    p:EnableMouse(true)
+    S.Box(p, .95)
+    ui.info = S.Text(p, 13)
+    ui.info:SetPoint("TOP", 0, -8)
+    ui.keys = {}
+    for i, k in ipairs({ { "lb", "<" }, { "rb", ">" }, { "x", "SMALLER" }, { "y", "BIGGER" }, { "a", "STEP" } }) do
+        local b = U.Button(p, U.KeyName(k[1]) .. "  " .. L[k[2]], 108, 30, function() E.Bar(nil) E.Press(k[1]) end)
+        b:SetPoint("TOPLEFT", 14 + (i - 1) * 116, -50)
+        ui.keys[k[1]] = b
+    end
+    ui.actions = {}
+    for i, what in ipairs(ACTIONS) do
+        local b = U.Button(p, L[what], 137, 32, function() E.Do(what) end)
+        b:SetPoint("TOPLEFT", 14 + (i - 1) * 145, -90)
+        ui.actions[i] = b
+    end
+    U.AddWindow(ui)
+    U.TakePad(ui, E.Press, true)
+    -- closed from outside (a fight): the places stay, the game's frames wait for the layout
+    ui:HookScript("OnHide", function() if was then E.Keep() end end)
+end
+
+local function grid()
+    local sw, sh = screen()
+    local n = 0
+    local function line(x, y, mid)
+        n = n + 1
+        local t = ui.lines[n] or ui:CreateTexture(nil, "BACKGROUND", nil, 1)
+        ui.lines[n] = t
+        t:Show()
+        t:ClearAllPoints()
+        if x then t:SetPoint("TOPLEFT", x, 0) t:SetSize(mid and 2 or 1, sh) else t:SetPoint("TOPLEFT", 0, -y) t:SetSize(sw, mid and 2 or 1) end
+        if mid then t:SetColorTexture(S.GOLD[1], S.GOLD[2], S.GOLD[3], .7) else t:SetColorTexture(1, 1, 1, .09) end
+    end
+    for i = 1, math.floor(sw / 64) do line(sw / 2 + (i - math.floor(sw / 128)) * 64, nil) end
+    for i = 1, math.floor(sh / 64) do line(nil, sh / 2 + (i - math.floor(sh / 128)) * 64) end
+    line(sw / 2, nil, true)
+    line(nil, sh / 2, true)
+    for i = n + 1, #ui.lines do ui.lines[i]:Hide() end
+end
+
+function E.Open()
+    if HG.InCombat() then HG.Say(L.ERR_fight) return false end
+    if not ui then build() end
+    U.Only(ui)
+    was = { shape = HG.Shape(), places = U.Copy(HG.db.places[HG.Shape()]), game = U.Copy(U.DB().game[HG.Shape()]) }
+    items, at, fine, E.game = E.List(), 1, false, false
+    grid()
+    E.Bar(nil)
+    ui:Show()
+    E.Draw()
+    return true
+end
+-- What was moved stays
+function E.Keep()
+    was = nil
+    if E.game then U.DB().dirty, E.game = true, false HG.Say(L.LATER) end
+end
+-- save: the game's frames need the layout and a reload, ours stand already. Else everything goes back.
+function E.Close(save)
+    if not was then return end
+    local old, game = was, E.game
+    was = nil
+    ui:Hide()
+    if not save then
+        HG.db.places[old.shape], U.DB().game[old.shape] = old.places, old.game
+        E.game = false
+        HG.LayAll()
+        for _, it in ipairs(items) do
+            if it.guest then
+                local x, y, s, moved = unpack(it.was, 1, 4)
+                local nx, ny, _, _, scale, nmoved = HG.GuestBox(it.key)
+                if nx and (nx ~= x or ny ~= y or scale ~= s or nmoved ~= moved) then
+                    if moved then HG.GuestMove(it.key, x, y, s) else HG.GuestReset(it.key) end
+                end
+            end
+        end
+        if U.OpenWindow then U.OpenWindow("screen") end
+        return
+    end
+    E.game = false
+    if game then
+        U.DB().dirty = true
+        if U.ApplyLayout() then return end
+    end
+    if U.OpenWindow then U.OpenWindow("screen") end
+end
+-- a screen of another shape has its own places
+HG.On("DISPLAY_SIZE_CHANGED", function()
+    if was and was.shape ~= HG.Shape() then ui:Hide() end
+end)
+-- for the tests
+function E.Peek() return ui, items, at, bar, barAt end

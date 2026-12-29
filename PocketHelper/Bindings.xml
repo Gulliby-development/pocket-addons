@@ -1,0 +1,9 @@
+<Bindings>
+  <Binding name="POCKETHELPER_OPEN" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Toggle()</Binding>
+  <Binding name="POCKETHELPER_SEARCH" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Search()</Binding>
+  <Binding name="POCKETHELPER_DROP" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Drop()</Binding>
+  <Binding name="POCKETHELPER_SHARE" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Share()</Binding>
+  <Binding name="POCKETHELPER_SAY" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Say()</Binding>
+  <Binding name="POCKETHELPER_CLEAN" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Clean()</Binding>
+  <Binding name="POCKETHELPER_ENCHANT" category="BINDING_HEADER_POCKETHELPER">PocketHelper_Enchant()</Binding>
+</Bindings>

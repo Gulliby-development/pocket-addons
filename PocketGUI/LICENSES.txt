@@ -1,0 +1,19 @@
+Pocket GUI is under the GNU General Public License v3.0 (GPL-3.0.txt).
+
+Every file with code of another project names it in its first lines (project, author, licence) and gets a line here.
+Never take code of a project under "All Rights Reserved" (EllesmereUI, EUI-RestedXP, Tempo, Controller Forever, BetterBlizzPlates).
+
+Fonts/FiraSans-*.ttf: Fira Sans, SIL Open Font License 1.1 (Fonts/OFL.txt).
+
+Chat/: parts of Handheld Takko (HandheldTakko_TouchBars: Chat.lua, Layer.lua, Reload.lua) by Andy, GPL-3.0 (GPL-3.0.txt).
+
+All below: parts of Handheld Takko by Andy, GPL-3.0 (GPL-3.0.txt).
+Extras/Quiet.lua: HandheldTakko_QuietPopups (QuietPopups.lua).
+Extras/SkillPop.lua: HandheldTakko_SkillPop (SkillPop.lua).
+Extras/Craft.lua: HandheldTakko_CraftMax (CraftMax.lua: the sums and the list of vendor goods).
+Extras/PetFood.lua: HandheldTakko_PetFoodPicker (PetFoodPicker.lua).
+Extras/Touches.lua: HandheldTakko_BagBar (GamepadBagBar.lua), HandheldTakko_RangeColor (GamepadRangeColor.lua), HandheldTakko_MapHover (GamepadMapHover.lua).
+Setup/Layout.lua: the approach to the Edit Mode layout from Handheld Takko by Andy, GPL-3.0.
+Guide/: shows the step of Polestar, an addon of its own (GPL-3.0, the Polestar authors); none of its code is here.
+Extras/Tempo.lua: sets the place of the button of Tempo (0xgleSequences by 0xgle, All Rights Reserved); none of its code is here.
+Media/: our own shapes (Gulli Toolkit); Media/Arrow.tga is drawn by tools/gui/arrow.py.

@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Pocket Neats: ground, Zephras
+## Title-ruRU: Pocket Neats: земля, Zephras
+## Notes: How high the land is, for the way drawn on the ground. Loaded only while a route is on.
+## Author: Gulliby
+## Version: 1.0.0
+## IconTexture: Interface\Icons\Ability_DualWield
+## Dependencies: PocketNeats
+## LoadOnDemand: 1
+## X-License: GPL-3.0-or-later
+
+Zephras_1.lua

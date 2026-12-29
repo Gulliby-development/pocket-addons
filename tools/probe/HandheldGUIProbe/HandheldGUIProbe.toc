@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Handheld GUI Probe
+## Notes: Tries whether the gamepad buttons can be moved and scaled. Remove it after the test.
+## Notes-ruRU: Проверяет, можно ли двигать и увеличивать кнопки геймпада. После проверки удалить.
+## Version: 0.1.1
+## SavedVariables: HandheldGUIProbeDB
+Texts.lua
+Probe.lua
+Window.lua
