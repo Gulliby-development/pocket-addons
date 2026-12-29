@@ -3,7 +3,15 @@
 ## Title-ruRU: Pocket Neats
 ## Notes: Combat meter, damage numbers with ability icons, a farm counter, a gathering guide and a strip of consumables, made for a gamepad.
 ## Notes-ruRU: Счётчик боя, цифры урона с иконками способностей, счётчик фарма, маршруты сбора и полоска расходников, под геймпад.
-## Version: 1.8.0
+## Notes-deDE: Kampfzähler, Schadenszahlen mit Symbolen, Farmzähler, Sammelrouten und eine Leiste der Verbrauchsgüter, für das Gamepad.
+## Notes-esES: Medidor de combate, números de daño con iconos, contador de farmeo, rutas de recolección y barra de consumibles, para mando.
+## Notes-esMX: Medidor de combate, números de daño con iconos, contador de farmeo, rutas de recolección y barra de consumibles, para mando.
+## Notes-frFR: Compteur de combat, dégâts avec icônes, compteur de farm, trajets de récolte et bande de consommables, pour la manette.
+## Notes-plPL: Licznik walki, liczby obrażeń z ikonami, licznik farmienia, trasy zbierania i pasek zużywalnych, pod pada.
+## Notes-ptBR: Medidor de combate, números de dano com ícones, contador de farm, rotas de coleta e faixa de consumíveis, para o controle.
+## Notes-zhCN: 战斗统计、带技能图标的伤害数字、刷金统计、采集路线和消耗品栏，为手柄设计。
+## Notes-zhTW: 战斗统计、带技能图标的伤害数字、刷金统计、采集路线和消耗品栏，为手柄设计。
+## Version: 1.9.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\Ability_DualWield
 ## OptionalDeps: PocketGUI, PocketPrices, PocketHelper, EllesmereUI, EllesmereUIDamageMeters, Gulli-Gathering, BattleTextForever
@@ -11,9 +19,19 @@
 ## SavedVariables: PocketNeatsDB
 ## SavedVariablesPerCharacter: PocketNeatsCharDB
 
+Locales\Locales.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\fr.lua
+Locales\pl.lua
+Locales\pt.lua
+Locales\ru.lua
+Locales\zh.lua
 Engine\Before.lua
 Engine\Locales.lua
 Engine\ruRU.lua
+Engine\Words.lua
 Engine\Parse.lua
 Engine\Core.lua
 Engine\Display.lua

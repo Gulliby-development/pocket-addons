@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Takes quests, hands them in and walks through single lines of talk.
 
 local AGAIN = 20 -- seconds before the same quest or line is tried again (full bags, a refusal)
@@ -31,7 +32,7 @@ local function quests(active, available, takeActive, takeAvailable)
     end
     for _, q in ipairs(available) do
         if wanted(q) then
-            if logFull() then tell("full", "журнал заданий полон") return false end
+            if logFull() then tell("full", L.LOG_FULL_LOW) return false end
             if once("take" .. q.questID) then takeAvailable(q) return true end
         end
     end
@@ -73,9 +74,9 @@ end)
 ns.On("QUEST_DETAIL", function()
     local id = GetQuestID()
     if not ns.Does("quests") or not known(id) then return end
-    if ns.EVENT_QUESTS[id] then return tell(id, "это задание начинается сразу (сопровождение или событие): прими его, когда будешь готов") end
+    if ns.EVENT_QUESTS[id] then return tell(id, L.EVENT_QUEST) end
     if C_QuestLog.IsQuestTrivial and C_QuestLog.IsQuestTrivial(id) then return end
-    if QuestFlagsPVP and QuestFlagsPVP() then return tell(id, "это задание включает PvP: решай сам") end
+    if QuestFlagsPVP and QuestFlagsPVP() then return tell(id, L.PVP_QUEST) end
     AcceptQuest()
 end)
 ns.On("QUEST_ACCEPT_CONFIRM", function()

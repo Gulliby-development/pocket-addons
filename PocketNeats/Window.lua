@@ -1,15 +1,16 @@
 -- The window: tabs, fights, the breakdown and the settings, all by the pad or by touch.
 -- The pad is read only while this window shows, and it closes itself when a fight starts.
 local ADDON, ns = ...
+local L = ns.Words
 local PN = ns.PN
 local D, M, N, F, P = PN.D, PN.M, PN.N, PN.Farm, PN.P
 local V = { tab = 1, sel = 1, off = 0, at = 1 }
 PN.V = V
 local WIDE, HIGH, ROW, SHOWN = 620, 558, 60, 6
 local TABS = {
-    { name = "Урон", key = "DamageDone" }, { name = "Лечение", key = "HealingDone" },
-    { name = "Получено", key = "DamageTaken" }, { name = "Прочее", keys = { "Interrupts", "Dispels", "Deaths" } },
-    { name = "Фарм", farm = true }, { name = "Сбор", gather = true }, { name = "Настройки", settings = true },
+    { name = L.T_DAMAGE, key = "DamageDone" }, { name = L.T_HEALING, key = "HealingDone" },
+    { name = L.T_TAKEN, key = "DamageTaken" }, { name = L.T_OTHER, keys = { "Interrupts", "Dispels", "Deaths" } },
+    { name = L.FARM, farm = true }, { name = L.GATHER, gather = true }, { name = L.SETTINGS, settings = true },
 }
 V.TABS = TABS
 for i, t in ipairs(TABS) do
@@ -31,7 +32,7 @@ end
 ---------------------------------------------------------------------------
 -- Settings: label, what it is now, what a press does
 local EUI = "EllesmereUIDamageMeters"
-local function yes(v) return v and "включено" or "выключено" end
+local function yes(v) return v and L.ON or L.OFF end
 local function flip(k, after)
     return function()
         PN.db[k] = not PN.db[k]
@@ -59,89 +60,89 @@ local function plate() P.Draw() end
 local S = PN.S
 local function strip() S.Draw() end
 V.SETTINGS = {
-    { "Бой", head = true },
-    { "Счётчик боя", function() return yes(PN.db.meter) end, flip("meter", function() V.Commands() redraw() end) },
-    { "Место счётчика", function() return PN.db.where == "own" and "своё" or "вместо чата" end,
+    { L.COMBAT, head = true },
+    { L.METER, function() return yes(PN.db.meter) end, flip("meter", function() V.Commands() redraw() end) },
+    { L.METER_PLACE, function() return PN.db.where == "own" and L.OWN_PLACE or L.FOR_CHAT end,
         function() PN.db.where = PN.db.where == "own" and "chat" or "own" redraw() end,
-        note = "Вместо чата: виден, пока чат свёрнут" },
-    { "Размер счётчика", function() return PN.db.plate .. "%" end, size("plate", redraw) },
-    { "Подвинуть счётчик", function() return "" end, function() V.StartMove("meter") end,
-        note = "Крестовиной или пальцем, потом место станет своим" },
-    { "Цифры урона с иконками", function() return PN.NumbersRival() and "уступают" or yes(PN.db.numbers) end,
+        note = L.CHAT_NOTE },
+    { L.METER_SIZE, function() return PN.db.plate .. "%" end, size("plate", redraw) },
+    { L.METER_MOVE, function() return "" end, function() V.StartMove("meter") end,
+        note = L.MOVE_NOTE },
+    { L.NUMBERS, function() return PN.NumbersRival() and L.YIELDS or yes(PN.db.numbers) end,
         flip("numbers", numbers),
-        note = function() return PN.NumbersRival() and "Включён " .. PN.NumbersRival() .. ", цифры показывает он" end },
-    { "Где цифры", function() return PN.db.lane == "mob" and "над мобом" or "сбоку от героя" end,
+        note = function() return PN.NumbersRival() and L.NUMBERS_RIVAL:format(PN.NumbersRival()) end },
+    { L.LANE, function() return PN.db.lane == "mob" and L.LANE_MOB or L.LANE_SIDE end,
         function() PN.db.lane = PN.db.lane == "mob" and "side" or "mob" N.Clear() numbers() end },
-    { "Размер цифр", function() return PN.db.size .. "%" end, function(dir)
+    { L.NUM_SIZE, function() return PN.db.size .. "%" end, function(dir)
         local s = PN.db.size + 10 * (dir or 1)
         if s > 150 then s = dir and 150 or 80 elseif s < 80 then s = 80 end
         PN.db.size = s
         numbers()
     end },
-    { "Показать пример цифр", function() return "" end, function() N.Sample() end },
-    { "Урон по мне", function() return yes(PN.db.taken) end, flip("taken", numbers), note = "Слева от героя" },
-    { "Родные цифры игры", function() return PN.db.hideGame and "спрятаны" or "видны" end, flip("hideGame", numbers) },
-    { "Вибрация на крит", function() return yes(PN.db.rumble) end, flip("rumble", function()
+    { L.SAMPLE, function() return "" end, function() N.Sample() end },
+    { L.TAKEN_ON, function() return yes(PN.db.taken) end, flip("taken", numbers), note = L.TAKEN_NOTE },
+    { L.GAME_NUMBERS, function() return PN.db.hideGame and L.HIDDEN or L.SHOWN end, flip("hideGame", numbers) },
+    { L.RUMBLE, function() return yes(PN.db.rumble) end, flip("rumble", function()
         if PN.db.rumble then N.Rumble() end
     end) },
-    { "Фарм", head = true },
-    { "Плашка фарма", function() return yes(PN.db.farmOn) end, flip("farmOn", plate),
-        note = "Выключена: счёт всё равно идёт" },
-    { "Место плашки", function() return PN.db.farmWhere == "own" and "своё" or "у полоски опыта" end,
+    { L.FARM, head = true },
+    { L.FARM_PLATE, function() return yes(PN.db.farmOn) end, flip("farmOn", plate),
+        note = L.FARM_NOTE },
+    { L.FARM_PLACE, function() return PN.db.farmWhere == "own" and L.OWN_PLACE or L.BY_XP end,
         function() PN.db.farmWhere = PN.db.farmWhere == "own" and "bags" or "own" plate() end },
-    { "Размер плашки", function() return PN.db.farmSize .. "%" end, size("farmSize", plate) },
-    { "Подвинуть плашку", function() return "" end, function() V.StartMove("farm") end,
-        note = "Крестовиной или пальцем, потом место станет своим" },
-    farmRow("Всё по цене торговца", "vendorOnly", "Без аукциона: только то, что даст торговец"),
-    farmRow("Пауза в городе и когда отошёл", "autoPause"),
-    farmRow("Вычитать ремонт", "deductRepairs"),
-    farmRow("Вычитать расходники", "deductConsumables", "Еда, вода и зелья, потраченные за сессию"),
-    farmRow("Считать почту и аукцион", "mail", "Обычно выключено: это не добыча"),
-    { "Сбор", head = true },
-    { "Рисовать на земле", GH.GroundText, function() GH.SetGround(not GH.Ground()) end, note = function()
+    { L.FARM_SIZE, function() return PN.db.farmSize .. "%" end, size("farmSize", plate) },
+    { L.FARM_MOVE, function() return "" end, function() V.StartMove("farm") end,
+        note = L.MOVE_NOTE },
+    farmRow(L.VENDOR_ONLY, "vendorOnly", L.VENDOR_ONLY_D),
+    farmRow(L.AUTO_PAUSE, "autoPause"),
+    farmRow(L.REPAIRS_OFF, "deductRepairs"),
+    farmRow(L.CONS_OFF, "deductConsumables", L.CONS_OFF_D),
+    farmRow(L.MAIL, "mail", L.MAIL_D),
+    { L.GATHER, head = true },
+    { L.GROUND, GH.GroundText, function() GH.SetGround(not GH.Ground()) end, note = function()
         local st = PN.Gather.GroundState()
-        if st == "none" or st == "off" then return "Не хватает папок PocketNeats_Ground, всё остальное работает" end
-        return "Выключено: только плашка, миникарта и карта, это легче для консоли" end },
-    { "Цена над местами", function() return yes(PN.Gather.db.price) end, function() GH.SetPrice(not PN.Gather.db.price) end,
-        note = "Сколько в среднем приносит жила или трава" },
-    { "Места не по навыку", function() return yes(PN.Gather.db.high) end,
-        function() PN.Gather.SetPref("high", not PN.Gather.db.high) GH.Stale() end, note = "Показывать и то, что ещё нельзя собрать" },
-    { "Кольца на миникарте", function() return yes(PN.Gather.db.pins) end,
+        if st == "none" or st == "off" then return L.GROUND_NONE end
+        return L.GROUND_D end },
+    { L.PRICE, function() return yes(PN.Gather.db.price) end, function() GH.SetPrice(not PN.Gather.db.price) end,
+        note = L.PRICE_D },
+    { L.HIGH, function() return yes(PN.Gather.db.high) end,
+        function() PN.Gather.SetPref("high", not PN.Gather.db.high) GH.Stale() end, note = L.HIGH_D },
+    { L.PINS, function() return yes(PN.Gather.db.pins) end,
         function() PN.Gather.SetPref("pins", not PN.Gather.db.pins) end },
-    { "Плашка сбора", function() return yes(PN.db.gatherOn) end, flip("gatherOn", GP.Draw), note = "Видна, только пока сбор включён" },
-    { "Место плашки сбора", function() return PN.db.gatherWhere == "own" and "своё" or "над фармом" end,
+    { L.GATHER_PLATE, function() return yes(PN.db.gatherOn) end, flip("gatherOn", GP.Draw), note = L.GATHER_PLATE_D },
+    { L.GATHER_PLACE, function() return PN.db.gatherWhere == "own" and L.OWN_PLACE or L.OVER_FARM end,
         function() PN.db.gatherWhere = PN.db.gatherWhere == "own" and "bags" or "own" GP.Draw() end },
-    { "Размер плашки сбора", function() return PN.db.gatherSize .. "%" end, size("gatherSize", GP.Draw) },
-    { "Подвинуть плашку сбора", function() return "" end, function() V.StartMove("gather") end },
-    { "Расходники", head = true },
-    { "Полоска расходников", function() return yes(PN.db.strip) end, flip("strip", strip),
-        note = "Слева от полоски опыта, тап применяет" },
-    { "Что показывать", function() return PN.db.stripWhat == "all" and "все из сумок" or "купленные" end,
+    { L.GATHER_SIZE, function() return PN.db.gatherSize .. "%" end, size("gatherSize", GP.Draw) },
+    { L.GATHER_MOVE, function() return "" end, function() V.StartMove("gather") end },
+    { L.SUPPLIES, head = true },
+    { L.STRIP, function() return yes(PN.db.strip) end, flip("strip", strip),
+        note = L.STRIP_D },
+    { L.STRIP_WHAT, function() return PN.db.stripWhat == "all" and L.WHAT_ALL or L.WHAT_BOUGHT end,
         function() PN.db.stripWhat = PN.db.stripWhat == "all" and "bought" or "all" strip() end,
-        note = "Купленные: то, что взято на вкладке «Расходники» в Pocket Helper" },
-    { "Место полоски", function() return PN.db.stripWhere == "own" and "своё" or "у полоски опыта" end,
+        note = L.STRIP_WHAT_D },
+    { L.STRIP_PLACE, function() return PN.db.stripWhere == "own" and L.OWN_PLACE or L.BY_XP end,
         function() PN.db.stripWhere = PN.db.stripWhere == "own" and "bar" or "own" strip() end },
-    { "Размер полоски", function() return PN.db.stripSize .. "%" end, size("stripSize", strip) },
-    { "Иконок в ряду", function() return tostring(PN.db.stripRow) end, function(dir)
+    { L.STRIP_SIZE, function() return PN.db.stripSize .. "%" end, size("stripSize", strip) },
+    { L.STRIP_ROW, function() return tostring(PN.db.stripRow) end, function(dir)
         local n = PN.db.stripRow + (dir or 1)
         if n > 8 then n = dir and 8 or 3 elseif n < 3 then n = 3 end
         PN.db.stripRow = n
         strip()
-    end, note = "Остальные встают вторым рядом сверху" },
-    { "Подвинуть полоску", function() return "" end, function() V.StartMove("strip") end,
-        note = "Крестовиной или пальцем, потом место станет своим" },
-    { "Окно", head = true },
-    { "Сделать макрос для панели", function() return "" end, function() V.MakeMacro() end,
-        note = "Кнопка на панели открывает это окно" },
-    { "Начать «Всё время» заново", function() return "" end, function() D.Reset() V.say = "Счёт начат заново" end },
-    { "Счётчик EllesmereUI", function() return V.euiOff and "нажмите ещё раз" or "включён" end, function()
+    end, note = L.STRIP_ROW_D },
+    { L.STRIP_MOVE, function() return "" end, function() V.StartMove("strip") end,
+        note = L.MOVE_NOTE },
+    { L.WINDOW, head = true },
+    { L.MACRO, function() return "" end, function() V.MakeMacro() end,
+        note = L.MACRO_D },
+    { L.RESET, function() return "" end, function() D.Reset() V.say = L.RESET_SAY end },
+    { L.EUI, function() return V.euiOff and L.PRESS_AGAIN or L.IS_ON end, function()
         if V.euiOff then (C_UI and C_UI.Reload or ReloadUI)() return end
         local fn = C_AddOns and C_AddOns.DisableAddOn or DisableAddOn
         if pcall(fn, EUI) then
             V.euiOff = true
-            V.say = "Выключен. Ещё нажатие перезагрузит интерфейс (или /reload)"
+            V.say = L.EUI_SAY
         end
-    end, when = function() return PN.Loaded(EUI) end, note = "Два счётчика сразу не нужны, нажмите, чтобы выключить его" },
+    end, when = function() return PN.Loaded(EUI) end, note = L.EUI_D },
 }
 -- The macro presses a button of ours: a command would run through a chat box, see V.Commands
 local MACRO = "/click PocketNeatsOpen"
@@ -159,10 +160,10 @@ PN.On("PLAYER_REGEN_ENABLED", mendMacro)
 function V.MakeMacro()
     if InCombatLockdown() then return end
     mendMacro()
-    if (GetMacroIndexByName("Neats") or 0) > 0 then V.say = "Макрос Neats уже есть в списке макросов" return end
+    if (GetMacroIndexByName("Neats") or 0) > 0 then V.say = L.MACRO_THERE return end
     local ok, id = pcall(CreateMacro, "Neats", "Ability_DualWield", MACRO)
-    V.say = ok and id and "Макрос Neats готов: положите его на панель из списка макросов"
-        or "Не вышло: в списке общих макросов нет места"
+    V.say = ok and id and L.MACRO_DONE
+        or L.MACRO_FULL
 end
 
 ---------------------------------------------------------------------------
@@ -173,22 +174,22 @@ function V.Where()
     return f and f.id or "now"
 end
 local function percent(share) return share and ("%d%%"):format(math.floor(share * 100 + .5)) or "" end
-local function each(rate, sec) return rate and rate > 0 and PN.Rate(rate) .. " в секунду" or "" end
+local function each(rate, sec) return rate and rate > 0 and L.PER_SECOND:format(PN.Rate(rate)) or "" end
 
 -- The farm: what the session brought, item by item, and the places farmed for good
-local HOW = { vendor = "у торговца", auction = "аукцион", disenchant = "распыление", slow = "берут плохо, по торговцу",
-    forced = "у торговца, ваш выбор", made = "сделано", used = "потрачено на ремесло", quest = "для задания",
-    noprice = "нет цены на аукционе, по торговцу", unknown = "цены нет" }
+local HOW = { vendor = L.HOW_VENDOR, auction = L.HOW_AUCTION, disenchant = L.HOW_DISENCHANT, slow = L.HOW_SLOW,
+    forced = L.HOW_FORCED, made = L.HOW_MADE, used = L.HOW_USED, quest = L.HOW_QUEST,
+    noprice = L.HOW_NOPRICE, unknown = L.HOW_UNKNOWN }
 local CAN = { auction = true, slow = true, disenchant = true, forced = true }
 function V.LootRows(rows)
     local st = F.Stats()
     local list, coins = F.WorthRows(), F.WorthParts().gold
     if coins > 0 then
-        rows[1] = { icon = F.GOLD_ICON, name = "Монеты", sub = "подобрано с добычей", amount = PN.Coins(coins), worth = coins }
+        rows[1] = { icon = F.GOLD_ICON, name = L.COINS, sub = L.COINS_D, amount = PN.Coins(coins), worth = coins }
     end
     for _, r in ipairs(list) do
         rows[#rows + 1] = { icon = F.ItemIcon(r.id), name = F.ItemName(r.id), worth = r.total, item = CAN[r.how] and r.id, how = r.how,
-            sub = r.n .. " шт." .. (r.unit and " по " .. PN.Coins(r.unit) or "") .. ", " .. (HOW[r.how] or ""),
+            sub = (r.unit and L.PIECES_AT:format(r.n, PN.Coins(r.unit)) or L.PIECES:format(r.n)) .. ", " .. (HOW[r.how] or ""),
             amount = r.total and PN.Coins(r.total) or "" }
     end
     table.sort(rows, function(a, b)
@@ -199,12 +200,12 @@ function V.LootRows(rows)
     local best = rows[1] and rows[1].worth or 0
     for _, r in ipairs(rows) do r.color, r.fill = PN.GOLD, best > 0 and r.worth and math.max(0, r.worth / best) or nil end
     if st.costs > 0 then
-        rows[#rows + 1] = { icon = "Interface\\Icons\\Trade_BlackSmithing", name = "Расходы", amount = PN.Coins(-st.costs),
-            sub = "ремонт " .. PN.Coins(st.repair) .. (st.consumable > 0 and ", расходники " .. PN.Coins(st.consumable) or "") }
+        rows[#rows + 1] = { icon = "Interface\\Icons\\Trade_BlackSmithing", name = L.COSTS, amount = PN.Coins(-st.costs),
+            sub = L.REPAIR:format(PN.Coins(st.repair)) .. (st.consumable > 0 and L.CONSUMABLES:format(PN.Coins(st.consumable)) or "") }
     end
-    if #rows == 0 then V.empty = "Пока пусто. Подберите добычу, и счёт пойдёт сам" end
-    V.title = { PN.Coins(st.gph) .. " в час", st.est > 0 and "|cffb09e85из них по аукциону|r " .. PN.Coins(st.est) or "",
-        "всего " .. PN.Coins(st.total) }
+    if #rows == 0 then V.empty = L.LOOT_EMPTY end
+    V.title = { L.PER_HOUR:format(PN.Coins(st.gph)), st.est > 0 and "|cffb09e85" .. L.BY_AUCTION .. "|r " .. PN.Coins(st.est) or "",
+        L.TOTAL:format(PN.Coins(st.total)) }
     return rows
 end
 function V.PlaceRows(rows)
@@ -214,11 +215,11 @@ function V.PlaceRows(rows)
     for _, z in ipairs(all.zones) do
         rows[#rows + 1] = { name = z.name or "?", amount = PN.Coins(z.total), color = PN.GOLD,
             fill = math.max(0, (V.byHour and z.gph or z.total) / best),
-            sub = PN.Coins(z.gph) .. " в час, " .. F.Span(z.elapsed or 0)
-                .. (z.isInstance and (z.runs or 0) > 0 and ", походов: " .. z.runs or "") }
+            sub = L.PER_HOUR:format(PN.Coins(z.gph)) .. ", " .. F.Span(z.elapsed or 0)
+                .. (z.isInstance and (z.runs or 0) > 0 and L.RUNS .. z.runs or "") }
     end
-    if #rows == 0 then V.empty = "Здесь соберутся места, где вы фармили" end
-    V.title = { "Мест: " .. #rows, "", "всего " .. PN.Coins(all.total) }
+    if #rows == 0 then V.empty = L.PLACES_EMPTY end
+    V.title = { L.PLACES .. #rows, "", L.TOTAL:format(PN.Coins(all.total)) }
     return rows
 end
 
@@ -246,7 +247,7 @@ function V.Rows()
     if tab.keys then
         for _, key in ipairs(tab.keys) do
             local d, why = D.Players(where, key)
-            if why == "hidden" then V.empty = "Игра покажет числа после боя" return {} end
+            if why == "hidden" then V.empty = L.HIDDEN_NOW return {} end
             if d and #d.rows > 0 then
                 rows[#rows + 1] = { head = true, name = PN.TYPES[key].name }
                 for _, p in ipairs(d.rows) do
@@ -255,13 +256,13 @@ function V.Rows()
                 end
             end
         end
-        if #rows == 0 then V.empty = "Здесь никто не прерывал, не рассеивал и не умирал" end
+        if #rows == 0 then V.empty = L.OTHER_EMPTY end
         return rows
     end
     local d, why = D.Players(where, tab.key)
     if not d or #d.rows == 0 then
-        V.empty = why == "hidden" and "Игра покажет числа после боя"
-            or not D.Ready() and "Счётчик игры сейчас недоступен" or "В этом бою пусто"
+        V.empty = why == "hidden" and L.HIDDEN_NOW
+            or not D.Ready() and L.NO_METER or L.FIGHT_EMPTY
         return rows
     end
     local who
@@ -284,8 +285,8 @@ function V.Rows()
             or each(s.rate), amount = PN.Short(s.amount), share = percent(s.share), class = who.class,
             fill = s.amount / math.max(1, spells[1].amount) }
     end
-    if #rows == 0 then V.empty = "Игра не дала разбор по способностям" end
-    V.title = { who.name, #d.rows > 1 and ("%d-й из %d"):format(who.place, #d.rows) or "",
+    if #rows == 0 then V.empty = L.NO_SPELLS end
+    V.title = { who.name, #d.rows > 1 and L.PLACE_OF:format(who.place, #d.rows) or "",
         PN.Short(who.amount) .. (each(who.rate) ~= "" and " (" .. each(who.rate) .. ")" or "") }
     return rows
 end
@@ -380,8 +381,8 @@ function V.Build()
         b:SetScript("OnClick", function() V.Press(k) end)
         return b
     end
-    win.older = side("< бой раньше", "left", "TOPLEFT", 14)
-    win.newer = side("бой позже >", "right", "TOPRIGHT", -14)
+    win.older = side(L.OLDER, "left", "TOPLEFT", 14)
+    win.newer = side(L.NEWER, "right", "TOPRIGHT", -14)
     win.fight = PN.Text(box, 17, "CENTER", nil, true)
     win.fight:SetPoint("TOP", 0, -58)
     win.fight:SetWidth(WIDE - 300)
@@ -424,7 +425,7 @@ function V.Build()
     PN.Plate(move, .95)
     move.text = PN.Text(move, 16, "CENTER")
     move.text:SetPoint("TOP", 0, -12)
-    move.text:SetText("Двигайте счётчик крестовиной или пальцем")
+    move.text:SetText(L.MOVE_METER)
     for i, k in ipairs({ "a", "b" }) do
         local b = CreateFrame("Button", nil, move)
         b:SetSize(200, 34)
@@ -434,7 +435,7 @@ function V.Build()
         b.back:SetColorTexture(.2, .17, .13)
         b.text = PN.Text(b, 15, "CENTER", PN.GOLD, true)
         b.text:SetPoint("CENTER")
-        b.text:SetText(keyName(k) .. (k == "a" and "  Сохранить" or "  Отмена"))
+        b.text:SetText(keyName(k) .. (k == "a" and "  " .. L.SAVE or "  " .. L.CANCEL))
         b:SetScript("OnClick", function() V.Press(k) end)
     end
     move:Hide()
@@ -495,16 +496,16 @@ function V.Paint()
     end
     local f = V.fights[V.at]
     win.fight:SetShown(not set)
-    win.fight:SetText(V.all and "Всё время" or f and f.name .. (f.sec and ", " .. PN.Clock(f.sec) or "") or "Боёв ещё не было")
+    win.fight:SetText(V.all and L.ALL_TIME or f and f.name .. (f.sec and ", " .. PN.Clock(f.sec) or "") or L.NO_FIGHTS)
     win.older:SetShown(not set and not V.all and V.at < #V.fights)
     win.newer:SetShown(not set and not V.all and V.at > 1)
-    win.older.text:SetText(tab.farm and "< эта сессия" or "< бой раньше")
-    win.newer.text:SetText(tab.farm and "мои места >" or "бой позже >")
+    win.older.text:SetText(tab.farm and L.THIS_SESSION or L.OLDER)
+    win.newer.text:SetText(tab.farm and L.MY_PLACES or L.NEWER)
     if tab.farm then
         local why = P.WHY[F.Paused() or ""]
         win.older:SetShown(V.places)
         win.newer:SetShown(not V.places)
-        win.fight:SetText(V.places and "Где фармили" or "Сессия, " .. F.Clock(F.Active()) .. (why and " (" .. why .. ")" or ""))
+        win.fight:SetText(V.places and L.WHERE_FARMED or L.SESSION:format(F.Clock(F.Active())) .. (why and " (" .. why .. ")" or ""))
     end
     if tab.gather then
         local now, before, after = GH.Head()
@@ -512,7 +513,7 @@ function V.Paint()
         win.newer:SetShown(after ~= nil and not GH.pick)
         win.older.text:SetText("< " .. (before or ""))
         win.newer.text:SetText((after or "") .. " >")
-        win.fight:SetText(GH.pick and "Что собирать на круге" or now)
+        win.fight:SetText(GH.pick and L.PICK_TITLE or now)
     end
     local t = not set and V.title or {}
     win.title:SetText(t[1] or "")
@@ -564,20 +565,20 @@ function V.Paint()
     end
 
     local now = rows[V.sel]
-    hint("a", set and "Изменить" or now and now.player and "Разбор" or nil)
-    hint("x", not set and (V.all and "По боям" or "Всё время") or nil)
-    hint("y", tab.key and (PN.db.type == tab.key and "Уже на экране" or "На экран") or nil)
+    hint("a", set and L.CHANGE or now and now.player and L.DETAILS or nil)
+    hint("x", not set and (V.all and L.BY_FIGHTS or L.ALL_TIME) or nil)
+    hint("y", tab.key and (PN.db.type == tab.key and L.ON_SCREEN or L.TO_SCREEN) or nil)
     if tab.farm then
-        hint("a", now and now.item and (now.how == "forced" and "По аукциону" or "По торговцу") or nil)
-        hint("x", V.places and (V.byHour and "По сумме" or "По часу") or F.Paused() and "Продолжить" or "Пауза")
-        hint("y", not V.places and (V.sure and "Точно?" or "Новая сессия") or nil)
+        hint("a", now and now.item and (now.how == "forced" and L.AT_AUCTION or L.AT_VENDOR) or nil)
+        hint("x", V.places and (V.byHour and L.BY_SUM or L.BY_HOUR) or F.Paused() and L.GO_ON or L.PAUSE)
+        hint("y", not V.places and (V.sure and L.SURE or L.NEW_SESSION) or nil)
     end
     if tab.gather then
         hint("a", now and now.a)
-        hint("x", not GH.pick and (GH.ByGold() and "Сначала навык" or "Сначала золото") or nil)
-        hint("y", now and now.look and "На карте" or nil)
+        hint("x", not GH.pick and (GH.ByGold() and L.SKILL_FIRST or L.GOLD_FIRST) or nil)
+        hint("y", now and now.look and L.ON_MAP or nil)
     end
-    hint("b", (V.player or tab.gather and GH.pick) and "Назад" or "Закрыть")
+    hint("b", (V.player or tab.gather and GH.pick) and L.BACK or L.CLOSE)
     if V.say then PN.Say(V.say) V.say = nil end
 end
 
@@ -667,13 +668,13 @@ end
 -- Moving the counter, the farm plate or the strip of consumables
 local MOVES = {
     meter = { x = "x", y = "y", where = "where", auto = "chat", size = "plate", wide = M.W * M.BASE, high = M.H * M.BASE,
-        text = "Двигайте счётчик крестовиной или пальцем", frame = function() return M.f end, place = M.Place, draw = redraw },
+        text = L.MOVE_METER, frame = function() return M.f end, place = M.Place, draw = redraw },
     farm = { x = "farmX", y = "farmY", where = "farmWhere", auto = "bags", size = "farmSize", wide = P.WIDE, high = P.HIGH,
-        text = "Двигайте плашку фарма крестовиной или пальцем", frame = function() return P.f end, place = P.Place, draw = P.Draw },
+        text = L.MOVE_FARM, frame = function() return P.f end, place = P.Place, draw = P.Draw },
     gather = { x = "gatherX", y = "gatherY", where = "gatherWhere", auto = "bags", size = "gatherSize", wide = GP.WIDE, high = GP.HIGH,
-        text = "Двигайте плашку сбора крестовиной или пальцем", frame = function() return GP.f end, place = GP.Place, draw = GP.Draw },
+        text = L.MOVE_GATHER, frame = function() return GP.f end, place = GP.Place, draw = GP.Draw },
     strip = { x = "stripX", y = "stripY", where = "stripWhere", auto = "bar", size = "stripSize", wide = S.CELL, high = S.HIGH,
-        text = "Двигайте полоску расходников крестовиной или пальцем", frame = function() return S.f end, place = S.Place, draw = S.Draw,
+        text = L.MOVE_STRIP, frame = function() return S.f end, place = S.Place, draw = S.Draw,
         -- its place is that of the first icon, at the right end of the lowest row
         read = function(f, k) return f:GetRight() * k - S.HIGH * k, UIParent:GetHeight() - f:GetBottom() * k - S.HIGH * k end },
 }
@@ -730,10 +731,10 @@ end
 
 -- The same four in Pocket GUI's editor, when it has one for others. The places stay ours, so they are the same without it.
 local SHARED = {
-    { "meter", "Счётчик урона", "Interface\\Icons\\Ability_DualWield", "meter" },
-    { "farm", "Фарм", F.GOLD_ICON, "farmOn" },
-    { "gather", "Сбор", "Interface\\Icons\\INV_Misc_Herb_07", "gatherOn" },
-    { "strip", "Расходники", "Interface\\Icons\\INV_Potion_60", "strip" },
+    { "meter", L.DAMAGE_METER, "Interface\\Icons\\Ability_DualWield", "meter" },
+    { "farm", L.FARM, F.GOLD_ICON, "farmOn" },
+    { "gather", L.GATHER, "Interface\\Icons\\INV_Misc_Herb_07", "gatherOn" },
+    { "strip", L.SUPPLIES, "Interface\\Icons\\INV_Potion_60", "strip" },
 }
 -- How far the strip's row reaches left of its first icon
 local function reach(m) return m == MOVES.strip and (PN.db.stripRow - 1) * S.CELL * PN.db.stripSize / 100 or 0 end
@@ -818,16 +819,16 @@ function PocketNeats_GatherPage()
 end
 function PocketNeats_Toggle() PN.Toggle() end
 BINDING_HEADER_POCKETNEATS = "Pocket Neats"
-BINDING_NAME_POCKETNEATS_TOGGLE = "Открыть счётчик боя"
-BINDING_NAME_POCKETNEATS_FARM = "Открыть фарм"
-BINDING_NAME_POCKETNEATS_GATHER = "Сбор: вести по кругу или закончить"
-_G["BINDING_NAME_CLICK PocketNeatsNext:LeftButton"] = "Следующий расходник"
+BINDING_NAME_POCKETNEATS_TOGGLE = L.KEY_TOGGLE
+BINDING_NAME_POCKETNEATS_FARM = L.KEY_FARM
+BINDING_NAME_POCKETNEATS_GATHER = L.KEY_GATHER
+_G["BINDING_NAME_CLICK PocketNeatsNext:LeftButton"] = L.KEY_NEXT
 local function command(text)
     text = (text or ""):lower():match("^%s*(.-)%s*$")
-    if text == "set" or text == "настройки" then PN.Toggle(V.SETTINGS_TAB)
-    elseif text == "farm" or text == "фарм" then PocketNeats_Farm()
-    elseif text == "gather" or text == "сбор" then PocketNeats_GatherPage()
-    elseif text == "test" or text == "пример" then N.Sample()
+    if text == "set" or text == L.SLASH_SET then PN.Toggle(V.SETTINGS_TAB)
+    elseif text == "farm" or text == L.SLASH_FARM then PocketNeats_Farm()
+    elseif text == "gather" or text == L.SLASH_GATHER then PocketNeats_GatherPage()
+    elseif text == "test" or text == L.SLASH_TEST then N.Sample()
     else PN.Toggle() end
 end
 -- With the game's gamepad interface no command of ours: the chat box runs it and closes in the same breath, and the

@@ -37,7 +37,7 @@ local KNOWN = {
         return {
             { key = "preset", values = named(P.PRESETS), other = P.TEXT.own, set = P.Preset },
             plates("style", { values = named(P.STYLES) }), plates("size", { values = sizes }),
-            plates("auras", { values = { { .7, "70%" }, { .8, "80%" }, { .9, "90%" }, { 1, "100%" }, { 1.1, "110%" }, { 1.2, "120%" }, { 1.3, "130%" }, { 1.4, "140%" } } }),
+            plates("auras", { word = "debuffSize", values = { { .7, "70%" }, { .8, "80%" }, { .9, "90%" }, { 1, "100%" }, { 1.1, "110%" }, { 1.2, "120%" }, { 1.3, "130%" }, { 1.4, "140%" } } }),
             plates("casts"), plates("threat"), plates("debuffs"), plates("class"), plates("friendly"), plates("mark"), plates("health"),
         }
     end,
@@ -46,7 +46,7 @@ function U.Options(p)
     if type(p.options) == "table" then return p.options end
     local out = KNOWN[p.key] and KNOWN[p.key]() or {}
     for _, o in ipairs(out) do
-        local name = "O_" .. o.key:gsub("buttons%.", "b_")
+        local name = "O_" .. (o.word or o.key:gsub("buttons%.", "b_"))
         o.text, o.desc = L[name], L[name .. "_D"] ~= name .. "_D" and L[name .. "_D"] or nil
         if type(o.set) == "string" then
             local fn = HG.Extras and HG.Extras[o.set]

@@ -26,7 +26,7 @@ function M:GetStringHeight() return lines(self) * ((self.__size or 12) + 2) end
 function M:GetStringWidth() return ulen(tostring(self:GetText() or "")) * (self.__size or 12) * .58 end
 local ns = {}
 geterrorhandler = function() return function(e) print("ERR", e) end end
-for _, f in ipairs({ "Core", "Style", "Places", "Map/Map", "Map/Auras", "Map/Quests", "Guide/Read", "Guide/Guide" }) do assert(loadfile(HGROOT .. f .. ".lua"))("PocketGUI", ns) end
+for _, f in ipairs({ "Locales/Locales", "Locales/en", "Locales/ru", "Core", "Style", "Places", "Map/Map", "Map/Auras", "Map/Quests", "Guide/Read", "Guide/Guide" }) do assert(loadfile(HGROOT .. f .. ".lua"))("PocketGUI", ns) end
 PocketGUIDB = nil
 stub.fire("ADDON_LOADED", "PocketGUI") stub.fire("PLAYER_LOGIN") stub.fire("PLAYER_ENTERING_WORLD") stub.advance(3)
 local HG, G = ns.HG, ns.Guide

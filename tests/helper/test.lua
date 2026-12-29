@@ -534,14 +534,14 @@ ok(ns.Auto.Mode("share") == "off", "and the switch stays as it was")
 W.acts[11].mapID = 129 ns.Group.picked[11] = true ns.Group.on = true W.did = {} W.Log({ "Zone", 1, 6626 }) ns.Group.X() W.Run(10) ok(shared() == "6626", "the chosen dungeon's from outside")
 
 -- 20. Ready phrases
-for _, s in ipairs(ns.Phrases) do for _, p in ipairs(s) do ok(#p == 3 and #p[2] < 215 and #p[3] < 215, "fits into one message: " .. p[1]) end end
+for _, s in ipairs(ns.Phrases) do for _, p in ipairs(s) do ok(#p == 2 and #p[2] < 215 and ns.L["F_" .. p[1]] ~= "F_" .. p[1], "fits into one message: " .. p[1]) end end
 fresh({ phrases = { 5, "own words", {} }, sayTo = 3 }) ns = W.Load() ok(#ns.db.phrases == 1, "broken phrases")
 PocketHelper_Say() W.Run(1) local Y = ns.Say
 local function rows() local out = {} for i, v in ipairs(Y.List()) do out[i] = v.title end return table.concat(out, "|") end
-W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD1") W.Run(1) ok(rows() == "Say|Yell", "alone: only aloud: " .. rows())
+W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD1") W.Run(1) ok(rows() == "Сказать|Крикнуть", "alone: only aloud: " .. rows())
 ok(Y.Macro(Y.List()[1]):find("^/s Sorry, I play"), "a tap says it aloud") W.Pad("PAD2") W.Run(1) ok(ns.window:IsShown() and Y.List()[1].name == "section", "B goes back, not away")
 W.Fire("CHAT_MSG_WHISPER", "hey", "Bob Stone") W.party, W.guild, W.target, W.trade = { { name = "A" } }, true, "Mage Man", true W.Run(1)
-W.Pad("PAD1") W.Run(1) ok(rows() == "Last whisper: Bob Stone|Target: Mage Man|Party|Guild|Say|Yell|2. Trade", "where to: " .. rows())
+W.Pad("PAD1") W.Run(1) ok(rows() == "Последнему: Bob Stone|Цель: Mage Man|Группа|Гильдия|Сказать|Крикнуть|2. Trade", "where to: " .. rows())
 W.Pad("PAD1") W.Run(1) ok(#W.said == 1 and W.said[1]:find("^WHISPER Bob Stone: Sorry, I play"), "the last whisper: " .. tostring(W.said[1]))
 ok(Y.List()[1].name == "section", "and back to the phrases") W.Pad("PAD1") W.Pad("PADDDOWN") W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD1") W.Run(1) ok(W.said[2] and W.said[2]:find("^PARTY: Sorry"), "the party: " .. tostring(W.said[2]))
 W.Run(4) W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD3") W.Run(1) ok(W.said[3] and W.said[3]:find("^PARTY: In a fight"), "X: the same place at once: " .. tostring(W.said[3])) W.Pad("PAD3") W.Run(1) ok(#W.said == 3, "not twice at once")

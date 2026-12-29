@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Puts up for auction what the data says sells there, one lot a press.
 
 local floor, ceil, max, min = math.floor, math.ceil, math.max, math.min
@@ -53,8 +54,8 @@ local function stillThere(row)
 end
 
 -- Why a thing that could be sold is held back; X puts it up all the same.
-local HELD = { use = "расходник, вдруг пригодится", bag = "сумка", recipe = "рецепт твоей профессии", supply = "куплено в «Расходники»",
-    later = "наденешь позже", wear = "лучше надетого", ["taken off"] = "снято тобой или в комплекте", quest = "нужно для задания", fishing = "в руках удочка" }
+local HELD = { use = L.H_use, bag = L.H_bag, recipe = L.H_recipe, supply = L.H_supply,
+    later = L.H_later, wear = L.H_wear, ["taken off"] = L.H_taken, quest = L.H_quest, fishing = L.H_fishing }
 local function sellable(it)
     local f = C_AuctionHouse.IsSellItemValid
     return not (ns.atAuction and f) or f(location(it), false) and true or false
@@ -107,7 +108,7 @@ local function keyOf(row)
     if not row.key and stillThere(row) then
         local loc = location(row)
         if C_AuctionHouse.IsSellItemValid and not C_AuctionHouse.IsSellItemValid(loc, false) then
-            row.problem = "нельзя выставить"
+            row.problem = L.CANT_SELL
             return nil
         end
         row.key = C_AuctionHouse.GetItemKeyFromItem(loc)
@@ -189,8 +190,8 @@ function P.Press(row)
     if idle(row) then return end
     P.note = nil
     if row.problem then return say(row.problem) end
-    if not stillThere(row) then P.Build() return say("Сумки изменились, список обновлён") end
-    if ns.Throttled() then return say("Аукцион занят, нажми ещё раз") end
+    if not stillThere(row) then P.Build() return say(L.BAGS_CHANGED) end
+    if ns.Throttled() then return say(L.AH_BUSY) end
     local C, loc = C_AuctionHouse, location(row)
     if row.confirm then
         local c = row.confirm
@@ -202,18 +203,18 @@ function P.Press(row)
     end
     local price = P.Price(row)
     if not price then
-        if P.NoPrice(row) then return say("Никто не продаёт, цены нет: выставь в окне игры") end
+        if P.NoPrice(row) then return say(L.NO_PRICE_HAND) end
         ns.AskNow()
         P.AskPrices(row)
-        return say("Узнаю цену…")
+        return say(L.ASKING_ONE)
     end
-    if P.CheckVendor(row) then return say("Торговец заплатит больше: продам ему") end
+    if P.CheckVendor(row) then return say(L.VENDOR_MORE) end
     local count = row.commodity and min(C.GetAvailablePostCount(loc) or 0, row.count) or 1
-    if count < 1 then return say("Аукцион не принимает этот предмет") end
+    if count < 1 then return say(L.AH_NOT_TAKE) end
     local deposit
     if row.commodity then deposit = C.CalculateCommodityDeposit(row.id, row.dur, count)
     else deposit = C.CalculateItemDeposit(loc, row.dur, count) end
-    if (deposit or 0) > GetMoney() then return say("Не хватает денег на залог: " .. ns.Money(deposit)) end
+    if (deposit or 0) > GetMoney() then return say(L.NO_DEPOSIT .. ns.Money(deposit)) end
     local lot = { commodity = row.commodity, dur = row.dur, count = count, price = price }
     ns.sending = row
     local ask
@@ -221,7 +222,7 @@ function P.Press(row)
     else ask = C.PostItem(loc, row.dur, count, nil, price) end
     if ask then
         ns.sending, row.confirm = nil, lot
-        return say("Игра просит подтвердить: нажми ещё раз")
+        return say(L.CONFIRM_AGAIN)
     end
     P.Wait(row, lot)
 end
@@ -233,7 +234,7 @@ function P.Wait(row, lot)
         if ns.sending == row and P.lot == lot then
             ns.sending = nil
             P.Build()
-            say("Аукцион не ответил, проверь список")
+            say(L.AH_CHECK_LIST)
         end
     end)
 end
@@ -254,8 +255,8 @@ local function failed()
     if ns.sending and P.lot then
         local row = ns.sending
         ns.sending, P.lot = nil, nil
-        row.problem = "аукцион отказал"
-        say("Аукцион отказал: " .. row.info.name)
+        row.problem = L.REFUSED_LOW
+        say(L.REFUSED_NAME .. row.info.name)
     end
 end
 ns.On("AUCTION_HOUSE_POST_ERROR", failed)
@@ -277,28 +278,28 @@ function P.Keep(row)
 end
 
 ---- What the window shows -------------------------------------------------------------------
-P.title = "Выставить"
+P.title = L.POST
 function P.List()
     local out = {}
     for _, row in ipairs(P.rows) do
         local v = { name = row.name, row = row, icon = row.info.icon, quality = row.info.quality, title = row.info.name,
             link = row.link, count = row.count > 1 and row.count or nil }
-        if row.mine then v.text, v.dim = "оставлено себе", true
-        elseif row.vendor then v.text, v.dim = row.hand and "торговец платит больше, продай сам" or "торговец платит больше", true
+        if row.mine then v.text, v.dim = L.KEPT_SELF, true
+        elseif row.vendor then v.text, v.dim = row.hand and L.VENDOR_HAND or L.VENDOR_PAYS, true
         elseif row.held then v.text, v.dim = row.held, true
         else
             local price, guess = P.Price(row)
-            v.text = "на " .. ns.HOURS[row.dur] .. " ч"
+            v.text = L.FOR_H:format(ns.HOURS[row.dur])
             if row.problem then v.text, v.dim = row.problem, true
-            elseif ns.sending == row then v.right = "выставляю…"
-            elseif row.confirm then v.right = "подтверди"
+            elseif ns.sending == row then v.right = L.POSTING
+            elseif row.confirm then v.right = L.CONFIRM_LOW
             elseif price then
                 v.right = ns.Money(price * row.count)
-                if row.count > 1 then v.text = v.text .. ", по " .. ns.Money(price) end
-                if guess then v.text = v.text .. (row.ref and ", обычная цена" or ", прошлая цена") end
+                if row.count > 1 then v.text = v.text .. L.EACH_TAIL:format(ns.Money(price)) end
+                if guess then v.text = v.text .. (row.ref and L.USUAL or L.LASTPRICE) end
             elseif P.NoPrice(row) then
-                v.text, v.dim = "никто не продаёт, цены нет", true
-            else v.right = "узнаю цену…" end
+                v.text, v.dim = L.NOBODY, true
+            else v.right = L.ASKING end
         end
         if row.info.slots then v.detail = ns.StatText(row.info) end
         out[#out + 1] = v
@@ -307,14 +308,14 @@ function P.List()
 end
 function P.Status()
     if P.note then return P.note end
-    if P.posted > 0 then return ("Выставлено лотов: %d, придёт до %s"):format(P.posted, ns.Money(P.income)) end
+    if P.posted > 0 then return L.POSTED:format(P.posted, ns.Money(P.income)) end
     return ""
 end
-P.empty = "Нечего выставлять: в сумках нет ничего,\nчто принимает аукцион."
+P.empty = L.POST_EMPTY
 function P.Hints(v)
     local row = v and v.row
     if not row then return {} end
-    return { a = not idle(row) and (row.confirm and "Подтвердить" or "Выставить") or nil,
-        x = idle(row) and "Вернуть в список" or "Оставить себе" }
+    return { a = not idle(row) and (row.confirm and L.CONFIRM or L.POST) or nil,
+        x = idle(row) and L.BACK_TO_LIST or L.KEEP_SELF }
 end
 P.A, P.X = function(v) P.Press(v and v.row) end, function(v) P.Keep(v and v.row) end

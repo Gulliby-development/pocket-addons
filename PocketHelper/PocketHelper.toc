@@ -2,7 +2,15 @@
 ## Title: Pocket Helper
 ## Notes: Upgrades, vendor, auction, groups, talents and quests by themselves, for a gamepad.
 ## Notes-ruRU: Надевает улучшения, продаёт хлам, выставляет на аукцион, ищет улучшения, собирает группу в данж и делает рутину прокачки сам.
-## Version: 2.12.0
+## Notes-deDE: Verbesserungen, Händler, Auktionshaus, Gruppen, Talente und Quests von selbst, für das Gamepad.
+## Notes-esES: Mejoras, vendedor, subasta, grupos, talentos y misiones por sí solos, para jugar con mando.
+## Notes-esMX: Mejoras, vendedor, subasta, grupos, talentos y misiones por sí solos, para jugar con mando.
+## Notes-frFR: Améliorations, marchand, enchères, groupes, talents et quêtes tout seuls, pour la manette.
+## Notes-plPL: Ulepszenia, handlarz, aukcja, drużyny, talenty i zadania same z siebie, pod pada.
+## Notes-ptBR: Melhorias, comerciante, leilão, grupos, talentos e missões sozinhos, para o controle.
+## Notes-zhCN: 自动处理装备提升、商人、拍卖行、组队、天赋和任务，为手柄设计。
+## Notes-zhTW: 自动处理装备提升、商人、拍卖行、组队、天赋和任务，为手柄设计。
+## Version: 2.13.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10_Green
 ## OptionalDeps: PocketGUI, PocketPrices, Polestar, EllesmereUI, EllesmereUIQoL, EllesmereUIQuestTracker, EllesmereUIFriends, RXPGuides, Gulli-QuestCleaner
@@ -10,6 +18,15 @@
 ## SavedVariables: PocketHelperDB
 ## SavedVariablesPerCharacter: PocketHelperCharDB
 
+Locales\Locales.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\fr.lua
+Locales\pl.lua
+Locales\pt.lua
+Locales\ru.lua
+Locales\zh.lua
 Data.lua
 Weights.lua
 Builds.lua
@@ -35,7 +52,6 @@ Talents.lua
 Group.lua
 Phrases.lua
 Say.lua
-CleanTexts.lua
 CleanData.lua
 CleanCore.lua
 Clean.lua

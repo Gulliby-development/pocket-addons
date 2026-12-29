@@ -29,7 +29,7 @@ print("tabs",P.Engine.GetTabs and #P.Engine.GetTabs() , "guide",P.Engine.GetGuid
 local HGROOT=arg[0]:match("^(.*)/tests/gui/[^/]*$").."/PocketGUI/"
 local ns={} local errs={}
 geterrorhandler=function() return function(e) errs[#errs+1]=tostring(e) print("ERR",e) end end
-for _,f in ipairs{"Core","Style","Places","Map/Map","Map/Auras","Map/Quests","Guide/Read","Guide/Guide"} do assert(loadfile(HGROOT..f..".lua"))("PocketGUI",ns) end
+for _,f in ipairs{"Locales/Locales", "Locales/en", "Locales/ru", "Core","Style","Places","Map/Map","Map/Auras","Map/Quests","Guide/Read","Guide/Guide"} do assert(loadfile(HGROOT..f..".lua"))("PocketGUI",ns) end
 PocketGUIDB=nil
 stub.fire("ADDON_LOADED","PocketGUI") stub.fire("PLAYER_LOGIN") stub.fire("PLAYER_ENTERING_WORLD") stub.advance(3)
 local HG,G=ns.HG,ns.Guide

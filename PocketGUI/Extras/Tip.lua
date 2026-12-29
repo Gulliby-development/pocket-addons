@@ -4,7 +4,7 @@
 local _, ns = ...
 local HG = ns.HG
 local S = HG.S
-local L = HG.Texts{ enUS = { TITLE = "Short creature tooltip" }, ruRU = { TITLE = "Короткая подсказка о существах" } }
+local L = HG.Texts("tip")
 local W, MOST, ROW = 200, 2, 17
 local LINGER, LOOK = .3, 1 -- seconds: a short gap between two fillings is no end; how often we ask whether a creature is still there
 local f, on, hooked, gone, look = nil, false, false, nil, 0

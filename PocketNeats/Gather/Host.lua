@@ -2,6 +2,7 @@
 -- for the places around, and it goes quiet by itself in a fight, in a dungeon and when they travel elsewhere.
 -- Everything in Gather/ reads one word for that, ns.paused; this file is the only one that writes it.
 local PN = select(2, ...).PN
+local L = select(2, ...).Words
 local ns = PN.Gather
 local G, R = ns.Game, ns.Routes
 local H = {}
@@ -13,12 +14,7 @@ for k, v in pairs({ mapLoop = false, near = false, swap = false, live = false, t
     ns.DEFAULTS[k] = v
 end
 
--- "one", "few", "many" of a Russian count
-function H.Count(n, one, few, many)
-    local a, b = n % 10, n % 100
-    return n .. " " .. (a == 1 and b ~= 11 and one or a >= 2 and a <= 4 and (b < 12 or b > 14) and few or many)
-end
-local function places(n) return H.Count(n, "место", "места", "мест") end
+local function places(n) return L.NEAR_N:format(n) end
 
 ---------------------------------------------------------------------------
 -- On, off and quiet
@@ -84,8 +80,8 @@ end
 -- Every start: false and why when it can't
 local function ready()
     if not ns.entered then return false end
-    if H.Rival() then return false, "Маршруты уже ведёт " .. H.Rival() end
-    if H.fight or InCombatLockdown() then return false, "Включу после боя: нажмите ещё раз" end
+    if H.Rival() then return false, L.RIVAL .. H.Rival() end
+    if H.fight or InCombatLockdown() then return false, L.AFTER_FIGHT end
     return true
 end
 function H.Follow(map, which, index)
@@ -99,7 +95,7 @@ function H.Follow(map, which, index)
     if not ns.StartLoop(map, which, index, off) then
         ns.cdb.track, ns.paused = nil, true
         H.Update()
-        return false, "На этом круге всё выключено"
+        return false, L.LOOP_OFF
     end
     ns.cdb.last = { map = map, which = which, loop = index }
     ns.paused = true    -- so H.Update starts the marks as well
@@ -122,7 +118,7 @@ end
 -- One key: off when on, else the loop followed last in this zone, else its best one, else the places around
 function H.Toggle()
     if not ns.cdb then return end
-    if H.On() then H.Off() return PN.Say("Сбор выключен.") end
+    if H.On() then H.Off() return PN.Say(L.GATHER_OFF) end
     local map = ns.Here()
     local last, ok, why = ns.cdb.last, nil, nil
     if last and last.map == map and R.Get(last.map, last.which, last.loop) then
@@ -133,7 +129,7 @@ function H.Toggle()
         if best then ok, why = H.Follow(best.map, best.which, best.loop) else ok, why = H.Around() end
     end
     if why then return PN.Say(why .. ".") end
-    if ok then PN.Say(ns.cdb.track == "loop" and "Веду по кругу: " .. ns.MapName(ns.cdb.loop.map) .. "." or "Показываю места вокруг.") end
+    if ok then PN.Say(ns.cdb.track == "loop" and L.LEADING:format(ns.MapName(ns.cdb.loop.map)) or L.SHOWING) end
 end
 
 ---------------------------------------------------------------------------
@@ -142,7 +138,7 @@ function H.Kinds()
     local herb, ore = ns.KindThere("herb"), ns.KindThere("ore")
     return herb and ore and { "ore", "both", "herb" } or { herb and "herb" or "ore" }
 end
-H.KIND = { ore = "Руда", both = "Травы и руда", herb = "Травы" }
+H.KIND = { ore = L.KIND_ORE, both = L.KIND_BOTH, herb = L.KIND_HERB }
 function H.Kind()
     local herb, ore = ns.KindOn("herb"), ns.KindOn("ore")
     return herb and ore and "both" or herb and "herb" or "ore"
@@ -172,9 +168,9 @@ end
 local zones
 function H.Stale() zones = nil end
 local function value(v, mode)
-    if mode == "gold" then return PN.Coins(v), "в час" end
-    if mode == "any" then return places(math.floor(v + .5)), "за 10 мин" end
-    return "+" .. math.floor(v + .5), "к навыку"
+    if mode == "gold" then return PN.Coins(v), L.IN_HOUR end
+    if mode == "any" then return places(math.floor(v + .5)), L.IN_TEN end
+    return "+" .. math.floor(v + .5), L.TO_SKILL
 end
 local function names(list, max)
     local out, had = {}, {}
@@ -186,7 +182,7 @@ local function names(list, max)
 end
 local function about(map, which, index)
     local loop = R.Zone(map)[which][index]
-    return places(loop[3]) .. ", круг " .. ns.LapMinutes(loop[2]) .. " мин"
+    return places(loop[3]) .. ", " .. L.LAP_ROW:format(ns.LapMinutes(loop[2]))
 end
 local function byWorth(map, which, index, off)
     local out = {}
@@ -216,20 +212,20 @@ local function tell(ok, why) if not ok and why then PN.Say(why .. ".") end retur
 
 local function nearRow(rows)
     local on = ns.cdb.track == "near"
-    rows[#rows + 1] = { icon = MAP, name = on and "Закончить: места вокруг меня" or "Показать места вокруг меня",
-        sub = on and "Идёт сейчас" or "Без маршрута, только то, что рядом", me = on, a = on and "Закончить" or "Показать",
+    rows[#rows + 1] = { icon = MAP, name = on and L.STOP_NEAR or L.SHOW_NEAR,
+        sub = on and L.RUNNING or L.NEAR_ONLY, me = on, a = on and L.FINISH or L.SHOW,
         press = function() if on then H.Off() else return tell(H.Around()) end end, close = not on }
 end
 function H.Rows()
     local rows, mode = {}, ns.Mode()
-    if H.Rival() then return rows, "Маршруты уже ведёт аддон " .. H.Rival() .. "." end
+    if H.Rival() then return rows, L.RIVAL .. H.Rival() .. "." end
     local map, which, index, off = H.Shown()
     if H.pick then
         if not map then H.pick = nil else return H.PickRows(map, which, index, off) end
     end
     local following = ns.Following()
     local here = ns.Here()
-    rows[1] = { head = true, name = following and "Маршрут: " .. ns.MapName(map) or "Здесь: " .. (here and ns.MapName(here) or "?") }
+    rows[1] = { head = true, name = following and L.ROUTE .. ns.MapName(map) or L.HERE .. (here and ns.MapName(here) or "?") }
     if map then
         local good = byWorth(map, which, index, off)
         local loop = R.Zone(map)[which][index]
@@ -237,18 +233,18 @@ function H.Rows()
         local look = function() H.Preview(map, which, index) end
         if following then
             local done, all = ns.LoopProgress()
-            rows[#rows + 1] = { icon = FOOT, name = "Закончить", sub = "Пройдено " .. done .. " из " .. all .. ", круг "
-                .. ns.LapMinutes(loop[2]) .. " мин", right = what .. " " .. per, me = true, a = "Закончить", press = H.Off, look = look }
+            rows[#rows + 1] = { icon = FOOT, name = L.FINISH, sub = L.PASSED:format(done, all) .. ", "
+                .. L.LAP:format(ns.LapMinutes(loop[2])), right = what .. " " .. per, me = true, a = L.FINISH, press = H.Off, look = look }
             local nxt = ns.Loop().next
             if nxt then
-                rows[#rows + 1] = { icon = ns.NodeIcon(nxt.place.node), name = "Пропустить это место", a = "Пропустить", look = look,
-                    sub = "Дальше по кругу: " .. ns.NodeName(nxt.place.node), press = function() ns.SkipStop(nxt) end }
+                rows[#rows + 1] = { icon = ns.NodeIcon(nxt.place.node), name = L.SKIP_THIS, a = L.SKIP, look = look,
+                    sub = L.NEXT_IS .. ns.NodeName(nxt.place.node), press = function() ns.SkipStop(nxt) end }
             end
-            rows[#rows + 1] = { icon = FOOT, name = "Идти в другую сторону", sub = "Тот же круг, но обратно", a = "Развернуть",
+            rows[#rows + 1] = { icon = FOOT, name = L.TURN, sub = L.TURN_D, a = L.TURN_DO,
                 press = ns.TurnLoop, look = look }
         elseif #good > 0 then
-            rows[#rows + 1] = { icon = ns.NodeIcon(good[1]), name = "Вести по кругу", sub = about(map, which, index) .. ": " .. names(good, 2),
-                right = what .. " " .. per, a = "Вести меня", close = true, look = look,
+            rows[#rows + 1] = { icon = ns.NodeIcon(good[1]), name = L.LEAD, sub = about(map, which, index) .. ": " .. names(good, 2),
+                right = what .. " " .. per, a = L.LEAD_ME, close = true, look = look,
                 press = function() return tell(H.Follow(map, which, index)) end }
         end
         nearRow(rows)
@@ -257,8 +253,8 @@ function H.Rows()
             all = all + 1
             if off[n.node] then left[#left + 1] = n.node else on = on + 1 end
         end
-        rows[#rows + 1] = { icon = "Interface\\Icons\\INV_Misc_Note_01", name = "Что собирать на круге", right = ">", a = "Выбрать",
-            sub = "Выбрано " .. on .. " из " .. all .. (#left > 0 and ", без: " .. names(left, 3) or ""),
+        rows[#rows + 1] = { icon = "Interface\\Icons\\INV_Misc_Note_01", name = L.PICK_TITLE, right = ">", a = L.PICK,
+            sub = L.PICKED_N:format(on, all) .. (#left > 0 and L.WITHOUT .. names(left, 3) or ""),
             press = function() H.pick = true end, into = true, look = look }
     else
         nearRow(rows)
@@ -267,10 +263,10 @@ function H.Rows()
     local first = true
     for _, z in ipairs(zones.list) do
         if z.map ~= map and not z.far then
-            if first then rows[#rows + 1], first = { head = true, name = "Где ещё стоит собирать" }, false end
+            if first then rows[#rows + 1], first = { head = true, name = L.ELSEWHERE }, false end
             local what, per = value(z.value, mode)
             rows[#rows + 1] = { icon = z.nodes[1] and ns.NodeIcon(z.nodes[1]) or MAP, name = z.name .. (z.lo and (" " .. z.lo .. "-" .. z.hi) or ""),
-                sub = about(z.map, z.which, z.loop) .. ": " .. names(z.nodes, 2), right = what .. " " .. per, a = "Вести меня", close = true,
+                sub = about(z.map, z.which, z.loop) .. ": " .. names(z.nodes, 2), right = what .. " " .. per, a = L.LEAD_ME, close = true,
                 press = function() return tell(H.Follow(z.map, z.which, z.loop)) end,
                 look = function() H.Preview(z.map, z.which, z.loop) end }
         end
@@ -283,8 +279,8 @@ function H.PickRows(map, which, index, off)
     for _, n in ipairs(ns.LoopNodes(map, which, index, ns.Mode())) do
         local node, on = n.node, not off[n.node]
         local note = NOTE[n.band] and ns.Text(NOTE[n.band])
-        rows[#rows + 1] = { icon = ns.NodeIcon(node), name = ns.NodeName(node), right = on and "собираю" or "мимо", dim = not on,
-            sub = places(n.places) .. (note and ", " .. note or ""), a = on and "Не собирать" or "Собирать",
+        rows[#rows + 1] = { icon = ns.NodeIcon(node), name = ns.NodeName(node), right = on and L.GATHERING or L.PASS_BY, dim = not on,
+            sub = places(n.places) .. (note and ", " .. note or ""), a = on and L.DONT or L.DO,
             press = function()
                 if on then   -- the last one stays: a loop of nothing leads nowhere
                     local left = 0
@@ -301,7 +297,7 @@ end
 function H.Head()
     local kinds, now, at = H.Kinds(), H.Kind(), 1
     for i, k in ipairs(kinds) do if k == now then at = i end end
-    return H.KIND[now], kinds[at - 1] and H.KIND[kinds[at - 1]]:lower(), kinds[at + 1] and H.KIND[kinds[at + 1]]:lower()
+    return H.KIND[now], kinds[at - 1] and H.KIND[kinds[at - 1]], kinds[at + 1] and H.KIND[kinds[at + 1]]
 end
 
 ---------------------------------------------------------------------------
@@ -311,16 +307,16 @@ function H.View()
     if ns.cdb.track == "loop" then
         local run = ns.Loop()
         local nxt = run and run.next
-        if not nxt then return { icon = FOOT, name = "Круг пройден", line = "новое ещё не выросло", done = 1, all = 1 } end
+        if not nxt then return { icon = FOOT, name = L.LOOP_DONE, line = L.NOT_GROWN, done = 1, all = 1 } end
         local yards, turn = ns.NextBearing()
         local done, all = ns.LoopProgress()
-        local skill = ns.Band(nxt.place.node) == "high" and "не хватает навыка" or nil
+        local skill = ns.Band(nxt.place.node) == "high" and L.LOW_SKILL or nil
         return { icon = ns.NodeIcon(nxt.place.node), name = ns.NodeName(nxt.place.node), yards = yards, turn = turn, done = done, all = all,
-            line = skill or "место " .. math.min(all, done + 1) .. " из " .. all }
+            line = skill or L.PLACE_N:format(math.min(all, done + 1), all) }
     end
     ns.Kit.ReadNear(GetTime())
     local n = ns.Kit.nearCount or 0
-    if n == 0 then return { icon = MAP, name = "Рядом пусто", line = "ищу места вокруг" } end
+    if n == 0 then return { icon = MAP, name = L.NOTHING_NEAR, line = L.SEARCHING } end
     local _, east, north = ns.Here()
     local best
     for i = 1, n do
@@ -330,7 +326,7 @@ function H.View()
     local turn
     local facing = GetPlayerFacing and GetPlayerFacing()
     if east and facing and G.Readable(facing) then turn = math.atan2(-(best.east - east), best.north - north) - facing end
-    return { icon = ns.NodeIcon(best.node), name = ns.NodeName(best.node), yards = best.d, turn = turn, line = "рядом " .. places(n) }
+    return { icon = ns.NodeIcon(best.node), name = ns.NodeName(best.node), yards = best.d, turn = turn, line = L.NEARBY:format(n) }
 end
 
 ---------------------------------------------------------------------------
@@ -343,8 +339,8 @@ function H.SetGround(on)
 end
 function H.GroundText()
     local s = ns.GroundState()
-    if s == "none" or s == "off" then return "нет данных" end
-    return ns.db.groundLoop and "включено" or "выключено"
+    if s == "none" or s == "off" then return L.NO_DATA end
+    return ns.db.groundLoop and L.ON or L.OFF
 end
 function H.SetPrice(on)
     ns.db.price = on

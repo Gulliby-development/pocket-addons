@@ -114,14 +114,12 @@ list[#list + 1] = { name = "Pocket Neats", on = function() return true end, pric
 end }
 """))
 
-# the texts, English under Russian
+# the texts, English under the game's own language; only these two take memory
 loc = read("Locales.lua")
-texts = []
-for lang in ("en", "ru"):
-    texts.append(f"local {lang} = {{\n" + cut(loc, f"T.{lang} = {{", "}", 1).split("\n", 1)[1])
-write("Texts.lua", "local ns = select(2, ...).PN.Farm\n" + "\n".join(texts) + """
-ns.L = setmetatable(GetLocale() == "ruRU" and ru or {}, { __index = function(_, k) return en[k] or k end })
-""")
+table = lambda lang: "{\n" + cut(loc, f"T.{lang} = {{", "}", 1).split("\n", 1)[1].rstrip()
+write("Texts.lua", "local own = select(2, ...)\nlocal ns = own.PN.Farm\nlocal T = { en = " + table("en") + " }\n"
+      + "".join(f'if own.Speaks("{lang}") then T.{lang} = {table(lang)} end\n' for lang in ("de", "es", "fr", "pl", "pt", "ru", "zh"))
+      + "ns.L = setmetatable({}, { __index = function(_, k) return T[own.lang][k] or T.en[k] or k end })\n")
 
 # the counting
 core = own(read("Core.lua"))

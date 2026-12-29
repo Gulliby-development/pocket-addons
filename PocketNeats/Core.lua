@@ -1,6 +1,7 @@
 -- Pocket Neats: settings, events and the few questions every part asks.
 -- ns is shared with the engine (Engine/), everything of ours lives in ns.PN.
 local ADDON, ns = ...
+local L = ns.Words
 local PN = {}
 ns.PN = PN
 PN.Farm = {}   -- the farm counter (Farm/): Gulli Farm Tracker's own rules
@@ -178,7 +179,8 @@ PN.TEXT = { .96, .92, .85 }
 PN.MUTED = { .69, .62, .52 }
 local FONT = "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\FiraSans-"
 function PN.Font(region, size, bold, flags)
-    local ok = region:SetFont(FONT .. (bold and "Bold" or "Medium") .. ".ttf", size, flags or "")
+    -- ours has no Chinese signs
+    local ok = ns.lang ~= "zh" and region:SetFont(FONT .. (bold and "Bold" or "Medium") .. ".ttf", size, flags or "")
     if ok == false then region:SetFont(STANDARD_TEXT_FONT, size, flags or "") end
 end
 function PN.Text(parent, size, justify, color, bold)
@@ -233,21 +235,21 @@ end
 function PN.Short(n)
     n = PN.Num(n)
     if not n then return "" end
-    if n >= 1e6 then return (("%.1fм"):format(n / 1e6):gsub("%.", ",")) end
-    if n >= 1e4 then return (("%.1fк"):format(n / 1e3):gsub("%.", ",")) end
+    if n >= 1e6 then return (("%.1f"):format(n / 1e6):gsub("%.", L.POINT)) .. L.MILLION end
+    if n >= 1e4 then return (("%.1f"):format(n / 1e3):gsub("%.", L.POINT)) .. L.THOUSAND end
     n = math.floor(n + .5)
-    if n >= 1000 then return ("%d %03d"):format(math.floor(n / 1000), n % 1000) end
+    if n >= 1000 then return ("%d%s%03d"):format(math.floor(n / 1000), L.COMMA, n % 1000) end
     return tostring(n)
 end
 function PN.Rate(n)
     n = PN.Num(n)
     if not n then return "" end
     if n >= 100 then return PN.Short(n) end
-    return (("%.1f"):format(n):gsub("%.", ","))
+    return (("%.1f"):format(n):gsub("%.", L.POINT))
 end
 
 -- Money, each coin in its own colour; from a gold up without the copper
-local COINS = { { 10000, "ffd84d", "з" }, { 100, "d6d6de", "с" }, { 1, "d98a55", "м" } }
+local COINS = { { 10000, "ffd84d", L.GOLD }, { 100, "d6d6de", L.SILVER }, { 1, "d98a55", L.COPPER } }
 function PN.Coins(copper)
     copper = math.floor((PN.Num(copper) or 0) + .5)
     local out, rest = {}, math.abs(copper)
@@ -259,7 +261,7 @@ function PN.Coins(copper)
             if i == 1 then out.gold = true end
         end
     end
-    if #out == 0 then out[1] = "|cffd98a550м|r" end
+    if #out == 0 then out[1] = "|cffd98a550" .. L.COPPER .. "|r" end
     return (copper < 0 and "-" or "") .. table.concat(out, " ")
 end
 

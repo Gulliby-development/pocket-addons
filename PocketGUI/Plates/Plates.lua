@@ -4,12 +4,7 @@ local _, ns = ...
 local HG, S = ns.HG, ns.HG.S
 local P = {}
 HG.Plates = P
-local L = HG.Texts{
-    enUS = { PART = "Nameplates", solo = "Solo", dungeon = "Dungeon", large = "Large", own = "My own",
-        thin = "Thin", modern = "Modern", block = "Block", cast = "Cast first" },
-    ruRU = { PART = "Полоски над врагами", solo = "Одному", dungeon = "Подземелье", large = "Крупные", own = "Свой набор",
-        thin = "Тонкие", modern = "Современные", block = "Блок", cast = "Заклинание крупно" },
-}
+local L = HG.Texts("plates")
 -- For the settings window: the choices in their order and their names
 P.TEXT = L
 P.PRESETS = { "solo", "dungeon", "large" }

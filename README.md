@@ -8,7 +8,7 @@ Three World of Warcraft addons for WoW Forever on a handheld console with a game
 | **Pocket Helper** | The routine: puts on upgrades, sells junk, posts at the auction house, finds a dungeon group, takes quests. | `/ph` or the minimap button |
 | **Pocket Neats** | A combat meter, damage numbers with icons, a farm counter, gathering routes, a strip of consumables. | `/pn` or a tap on the counter |
 
-They are made and tested on a 4:3 screen (1024x768) with the game's gamepad interface. They are young: expect rough edges. The texts are in Russian, and partly in English.
+They are made and tested on a 4:3 screen (1024x768) with the game's gamepad interface. They are young: expect rough edges. They speak English, Deutsch, Español, Français, Polski, Português, Русский and 中文, and follow the language of the game.
 
 ## Install
 

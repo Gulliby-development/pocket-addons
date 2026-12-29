@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 -- Puts on what is better. Soulbound gear by itself; gear that binds when worn only with its switch.
 
 local tries, wearing, told = {}, nil, {}
@@ -54,13 +55,13 @@ function ns.EquipNext()
             elseif mode == "tell" then
                 if not told[it.link] then
                     told[it.link] = true
-                    ns.Print("в сумке улучшение: " .. it.link .. (worn[it.to] and " лучше, чем " .. worn[it.to].link or ""))
+                    ns.Print(worn[it.to] and L.BAG_BETTER:format(it.link, worn[it.to].link) or L.BAG_UP .. it.link)
                 end
             elseif mayWear(it, loose) then
                 if (tries[it.link] or 0) < 2 and (not best or it.gain > best.gain) then best = it end
             elseif not told[it.link] then
                 told[it.link] = true
-                ns.Print("в сумке улучшение, но оно не привязано: " .. it.link)
+                ns.Print(L.BAG_LOOSE .. it.link)
             end
         end
     end
@@ -95,7 +96,7 @@ ns.On("PLAYER_EQUIPMENT_CHANGED", function(slot)
     end
     was[slot] = link
     if wearing and slot == wearing.slot and id == wearing.id then
-        ns.Print("надето " .. wearing.link .. (wearing.old and (" вместо " .. wearing.old) or ""))
+        ns.Print(wearing.old and L.WORE_FOR:format(wearing.link, wearing.old) or L.WORE .. wearing.link)
         put[slot], wearing = { id = id, link = link }, nil
         ns.cdb.bought[id] = nil
     elseif put[slot] and id ~= put[slot].id and not wearing then

@@ -3,7 +3,7 @@
 local _, PH = ...
 local ns = {}
 PH.CleanCore = ns
-local L = PH.CleanTexts
+local L = PH.L
 
 local ITEM_CLASS_QUEST = 12 -- Enum.ItemClass.Questitem
 

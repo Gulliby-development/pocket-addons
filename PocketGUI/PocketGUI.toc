@@ -3,13 +3,30 @@
 ## Title-ruRU: Pocket GUI
 ## Notes: Sets the whole screen up for a handheld and a gamepad: frames, bars, chat, map, nameplates.
 ## Notes-ruRU: Настраивает весь экран под портативную консоль и геймпад: рамки, полосы, чат, карту, полоски над врагами.
-## Version: 0.6.0
+## Notes-deDE: Richtet den ganzen Bildschirm für Handheld und Gamepad ein: Rahmen, Leisten, Chat, Karte, Namensplaketten.
+## Notes-esES: Prepara toda la pantalla para una consola portátil y un mando: marcos, barras, chat, mapa y placas de nombre.
+## Notes-esMX: Prepara toda la pantalla para una consola portátil y un mando: marcos, barras, chat, mapa y placas de nombre.
+## Notes-frFR: Prépare tout l'écran pour une console portable et une manette : cadres, barres, chat, carte, barres de nom.
+## Notes-plPL: Ustawia cały ekran pod konsolę przenośną i pad: ramki, paski, czat, mapę i paski nad wrogami.
+## Notes-ptBR: Prepara a tela inteira para portátil e controle: quadros, barras, chat, mapa e placas de identificação.
+## Notes-zhCN: 为掌机和手柄布置整个屏幕：框体、动作条、聊天、地图、姓名板。
+## Notes-zhTW: 为掌机和手柄布置整个屏幕：框体、动作条、聊天、地图、姓名板。
+## Version: 0.7.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 ## OptionalDeps: EllesmereUI, Polestar
 ## AddonCompartmentFunc: PocketGUI_Toggle
 ## SavedVariables: PocketGUIDB, HandheldGUIDB
 
+Locales\Locales.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\fr.lua
+Locales\pl.lua
+Locales\pt.lua
+Locales\ru.lua
+Locales\zh.lua
 Core.lua
 Style.lua
 Places.lua

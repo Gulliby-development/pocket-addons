@@ -105,7 +105,7 @@ UnitCanAttack = function() return true end
 UnitGUID = function(u) return u == "player" and "Player-1" or "Creature-0-1-1-1-55-0" end
 UnitIsUnit = function(a, b) return a == b end
 UnitHealth, UnitHealthMax = function() return 100 end, function() return 100 end
-GetLocale = function() return "ruRU" end
+GetLocale = function() return os.getenv("LOCALE") or "ruRU" end
 GetBindingText = function(k) return k end
 GetInventoryItemID, GetInventoryItemLink = function(_, slot) return slot == 16 and W.weapon or nil end, noop
 GetMacroIndexByName = function(n) return W.macros[n] and 1 or 0 end
