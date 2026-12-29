@@ -1,5 +1,5 @@
 -- The whole screen from the real code, with Pocket Neats and Pocket Helper's places beside it:
--- cd gulli-toolkit; lua5.1 <repo>/tests/gui/screen-shoot.lua <repo> <repo> <repo> <out folder> [wide]
+-- cd gulli-toolkit; lua5.1 <repo>/tests/gui/screen-shoot.lua <repo> <repo> <repo> <out folder> [wide|tight]
 -- Writes guide, guide-kill, guide-ask, solo, party and chat as HTML (tools/preview/shoot.js makes PNGs) and names what lies over what.
 local HGROOT, PNROOT, PHROOT, OUT, WIDE = arg[1], arg[2], arg[3], arg[4], arg[5]
 local SW, SH = WIDE and 1365 or 1024, 768
@@ -151,11 +151,11 @@ end
 for line in io.lines(HGROOT .. "/PocketGUI/PocketGUI.toc") do line = line:gsub("%s+$", "") if line ~= "" and not line:match("^#") then loader(HGROOT .. "/PocketGUI/", line) end end
 local HG = ns.HG
 local db = { v = 1, setup = { done = true }, parts = { chat = { folded = true } } }
-PocketGUIDB = db
-HG.db = { v = 1, parts = {}, places = {}, cvars = {} }
+PocketGUIDB = db db.tight = WIDE == "tight" or nil
+HG.db = { v = 1, tight = db.tight, parts = {}, places = {}, cvars = {} }
 local Y, stands = ns.Setup.Layout, {}
 local oldDB = ns.Setup.DB ns.Setup.DB = function() return { game = {} } end
-for _, g in ipairs(Y.GAME) do local point, x, y, s = Y.PlaceOf(g.key) if g.shift then x, y = -11, -11 end stands[g.key] = { point, x, y, g.w * s, g.h * s } end
+for _, g in ipairs(Y.GAME) do local point, x, y, s = Y.PlaceOf(g.key) if g.shift then x, y = -11 - HG.Inset(), -11 end stands[g.key] = { point, x, y, g.w * s, g.h * s } end
 ns.Setup.DB = oldDB HG.db = nil
 local function stand(key, name, w, h)
     local s = stands[key]
@@ -255,7 +255,7 @@ local function sketch() -- what Polestar draws itself
     Polestar.Nav = { Sample = function() return "travel", 124, .5 end, arrow = { frame = a, skinParts = { distance = far, label = name, eta = eta } } }
     ns.Guide.ArrowLook(true)
     for i, p in ipairs({ { "INV_Misc_Horn_01", 0 }, { "Ability_Hunter_SniperShot", 1 } }) do
-        local b = CreateFrame("Button", nil, UIParent) b:SetSize(36, 36) b:SetPoint("CENTER", UIParent, "TOPRIGHT", -(1024 - 900), -(652 + p[2] * 44)) inks(b, { .1, .1, .16, 1 })
+        local b = CreateFrame("Button", nil, UIParent) b:SetSize(36, 36) b:SetPoint("CENTER", UIParent, "TOP", 900 - 512, -(652 + p[2] * 44)) inks(b, { .1, .1, .16, 1 })
         local t = b:CreateTexture() t:SetPoint("CENTER") t:SetSize(32, 32) t:SetTexture(I .. p[1])
     end
 end
@@ -336,14 +336,15 @@ local function both(name) if world.target then TargetFrame:Show() TargetFrameToT
 for _, p in ipairs(HG.order) do say("часть", p.key, HG.State(p.key)) end
 auras()
 
-world.target = { name = "Кабан-секач", class = "WARRIOR", level = 22, hp = 412, max = 980, power = 30, pmax = 100, token = "RAGE", reaction = 2, kind = "elite", cast = { "Свирепый удар", "Ability_Druid_Maul", 0, 1 } }
+local BOAR = { name = "Кабан-секач", class = "WARRIOR", level = 22, hp = 412, max = 980, power = 30, pmax = 100, token = "RAGE", reaction = 2, kind = "elite", cast = { "Свирепый удар", "Ability_Druid_Maul", 0, 1 } }
+world.target = BOAR
 local function guide(i) local st = poleState() if Polestar then st.at, st.live = i, i Polestar.Set("x", i) W.Run(.5) end end
 if Polestar then
     sketch() guide(1) save("guide") guide(2) save("guide-kill") poleState().group = 5 guide(3) ns.Guide.Draw() PocketGUIGuide.dots._OnClick() save("guide-ask")
     PocketGUIGuide.dots._OnClick() poleState().group = nil HG.DB("guide").goals = 5 TargetFrame:Show() TargetFrameToT:Show() world.target = { name = "Кабан-секач", class = "WARRIOR", level = 22, hp = 412, max = 980, power = 30, pmax = 100, token = "RAGE", reaction = 2 } world.targettarget = world.player W.Fire("PLAYER_TARGET_CHANGED") guide(4) if ns.HG.ShowTip then ns.HG.ShowTip({ lines = { { type = 0, leftText = "Кабан-секач", leftColor = { r = .95, g = .45, b = .35 } }, { type = 0, leftText = "Уровень 22, животное" }, { type = 8, leftText = "Клык кабана: 3/8" }, { type = 8, leftText = "Копыто: 0/4" }, { type = 8, leftText = "Ухо: 1/3" } } }) end save("guide-most")
     HG.DB("guide").goals = 3 world.target, world.targettarget = nil, nil TargetFrame:Hide() TargetFrameToT:Hide() W.Fire("PLAYER_TARGET_CHANGED") HG.DB("guide").quests = "under" ns.Guide.Soon() guide(2) save("guide-quests") HG.DB("guide").quests = "hide"
 end
-world.targettarget = world.player both()
+world.target, world.targettarget = BOAR, world.player both()
 W.Coin(1874) W.Loot(2589, 23) W.Run(20)
 world.player.cast = { "Свет небес", "Spell_Holy_HolyBolt", (GetTime() - 1.2) * 1000, (GetTime() + 1.6) * 1000 }
 W.Fire("UNIT_SPELLCAST_START", "player") save("solo")

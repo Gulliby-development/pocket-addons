@@ -44,7 +44,7 @@ function P.Box(key)
     local d, p, s = P.list[key], saved(key), P.Scale(key)
     local sw, sh, w, h = UIParent:GetWidth(), UIParent:GetHeight(), d.w * s, d.h * s
     if p then return between(p.x, 0, math.max(0, sw - w)), between(p.y, 0, math.max(0, sh - h)), w, h end
-    return there() and d.x or (sw - w) / 2, under(d), w, h
+    return there() and d.x and d.x + math.max(0, (sw - sh * 4 / 3) / 2) or (sw - w) / 2, under(d), w, h -- on a wide screen it goes with the middle
 end
 function P.Lay(key)
     local d = P.list[key]

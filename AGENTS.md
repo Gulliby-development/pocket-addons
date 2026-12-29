@@ -13,7 +13,8 @@ Addons for WoW Forever (Vanilla content on the Retail engine, `## Interface: 160
 | `PocketNeats` | `Neats-v<version>` | `/pn` | `PocketNeatsDB`, `PocketNeatsCharDB` |
 
 - Our addons are named `Pocket<Name>`: the folder, the TOC, the title ("Pocket Name") and the saved variables. A new one also gets `tests/<name>/`, its tag prefix here and in `release.yml`.
-- Each addon works alone. They talk only through public globals (`PocketGUI.XPBar()`, `.ChatFolded()`, `.Place()`), each call checked. `HandheldGUI` is the old name of Pocket GUI: `HandheldGUIDB` is read once to carry the settings over, and Pocket GUI steps back while the old folder is loaded.
+- Each addon works alone. They talk only through public globals (`PocketGUI.XPBar()`, `.ChatFolded()`, `.Place()`, `.Inset()`), each call checked. `HandheldGUI` is the old name of Pocket GUI: `HandheldGUIDB` is read once to carry the settings over, and Pocket GUI steps back while the old folder is loaded.
+- A default place is drawn once, on the 1024 by 768 board, and belongs to the middle or to an edge (`at`), so it holds on 4:3 and 16:9: a new `HG.Place` joins the list in the test "the middle stays in the middle". A plate of Helper or Neats with nothing to stand beside goes with the middle of the screen too.
 - Pocket GUI is made of parts (`HG.Part{...}`), one folder each with its own `load.xml`. `Core.lua`, `Style.lua` and `Places.lua` are the common ground; a part does not change them in passing.
 
 ## The game's limits

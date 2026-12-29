@@ -33,9 +33,9 @@ function M.Place()
         -- Folded, its tabs are gone too and the corner is free. Open, the chat stands there: then under it, and in a
         -- group beside the party's frames, which stand at the left edge.
         local r = not folded and PN.Rect(_G.ChatFrame1)
-        local high = UIParent:GetHeight()
-        if not r or r.l > 200 or high - r.t > 120 then return 12, 12 end
-        return PN.InGroup() and M.BESIDE or 12, math.floor(math.min(high - r.b, high / 2) + 6.5)
+        local high, edge = UIParent:GetHeight(), PN.Inset()
+        if not r or r.l > 200 + edge or high - r.t > 120 then return 12 + edge, 12 end
+        return edge + (PN.InGroup() and M.BESIDE or 12), math.floor(math.min(high - r.b, high / 2) + 6.5)
     end
     return 2, known and (PN.TabsBottom() or 29) + 5 or 205       -- without a chat that folds it stands under the chat
 end

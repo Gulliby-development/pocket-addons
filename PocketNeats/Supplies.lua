@@ -167,7 +167,7 @@ function S.Corner()
         return PN.db.stripX + S.HIGH * k, PN.db.stripY + S.HIGH * k
     end
     local bar = PN.XPBar()
-    return math.floor((bar and bar.l - S.GAP or UIParent:GetWidth() * .3) + .5), high - S.FOOT
+    return math.floor((bar and bar.l - S.GAP or PN.Side() + (UIParent:GetWidth() - 2 * PN.Side()) * .3) + .5), high - S.FOOT
 end
 -- The same place as the top left corner of the first icon, for the moving
 function S.Place()

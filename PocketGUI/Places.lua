@@ -1,13 +1,24 @@
--- Where our frames stand. A place is kept per screen shape, so 4:3 and 16:9 never spoil each other.
+-- Where our frames stand. A place is kept per layout, so 4:3 and 16:9 never spoil each other.
+-- A layout: "4x3" (a 4:3 screen), "16x9" (a wide one: what is in the middle stays there, what is at an edge stays at that edge)
+-- and "tight" (the 4:3 one on a wide screen, all of it in the middle). The player's own places lie on top of each.
 -- Only the scaffold's owner changes this file.
 local _, ns = ...
 local HG = ns.HG
 local list, byKey = {}, {}
 HG.W, HG.H = 1024, 768 -- the drawing board of every default place: the 4:3 screen in UI units
 
-function HG.Shape()
+function HG.Wide()
     local w, h = UIParent:GetWidth(), UIParent:GetHeight()
-    return h > 0 and w / h > 1.5 and "16x9" or "4x3"
+    return h > 0 and w / h > 1.5
+end
+function HG.Shape()
+    if not HG.Wide() then return "4x3" end
+    return HG.db and HG.db.tight == true and "tight" or "16x9"
+end
+-- How far the layout's edges stand from the screen's: only "tight" leaves room there
+function HG.Inset()
+    if HG.Shape() ~= "tight" then return 0 end
+    return math.floor((UIParent:GetWidth() - UIParent:GetHeight() * HG.W / HG.H) / 2 + .5)
 end
 
 -- A box on a screen, measured from the top left, as the nearest anchor and its offsets.
@@ -26,6 +37,13 @@ function HG.Anchor(x, y, w, h, sw, sh, at)
     local ox, oy = off(side, row)
     local point = row .. side
     return point == "" and "CENTER" or point, ox, oy
+end
+
+-- The default place of a box of the board in the layout of now
+function HG.Home(p)
+    local point, x, y = HG.Anchor(p.x, p.y, p.w, p.h, HG.W, HG.H, p.at)
+    local inset = point:find("LEFT") and HG.Inset() or point:find("RIGHT") and -HG.Inset() or 0
+    return point, x + inset, y
 end
 
 -- HG.Place{ key, title, part, frame, x, y, w, h, icon, at (the anchor, when the nearest one is wrong) }: x, y, w, h on the 1024 by 768 board, from its top left.
@@ -54,11 +72,11 @@ local POINTS = { CENTER = 1, TOP = 1, BOTTOM = 1, LEFT = 1, RIGHT = 1, TOPLEFT =
 function HG.PlaceOf(key)
     local p = byKey[key]
     if not p then return end
-    local s = saved()[key]
+    local s = HG.Custom() and saved()[key]
     if type(s) == "table" and POINTS[s.point] and HG.Num(s.x) and HG.Num(s.y) then
         return s.point, s.x, s.y, HG.Clamp(HG.Num(s.scale) or 1, .5, 2), true
     end
-    local point, x, y = HG.Anchor(p.x, p.y, p.w, p.h, HG.W, HG.H, p.at)
+    local point, x, y = HG.Home(p)
     return point, x, y, 1, false
 end
 
@@ -94,7 +112,7 @@ function HG.Right(key, point, x, scale)
     local r, a, b = m and m:IsVisible() and HG.Num(m:GetRight()), m and HG.Num(m:GetEffectiveScale()), HG.Num(UIParent:GetEffectiveScale())
     if not (wide and r and a and b and b > 0) then return x end
     r = r * a / b - wide
-    return r <= 0 and r > -60 and r or x
+    return r <= 0 and r > -60 - HG.Inset() and r or x
 end
 function HG.UnderMap(key, f, point, x, y, scale)
     f:SetPoint(point, UIParent, point, HG.Right(key, point, x, scale) / scale, HG.Low(key, point, y, scale) / scale)
@@ -151,5 +169,78 @@ function HG.GuestReset(key)
     if p then HG.AfterCombat("guest:" .. key, function() call(p, "reset") end) end
 end
 
+---------------------------------------------------------------------------
+-- The choice of a layout, and of the player's own places on top of it. "Without" hides them, nothing is lost.
+-- HG.db: shape (the layout of the last look), tight (the 4:3 layout on a wide screen), plain[layout] (without the own places), guests[layout][key] (own places of
+-- other addons' plates while their layout is not in use: those addons know only one place)
+function HG.Custom(shape) return not (type(HG.db.plain) == "table" and HG.db.plain[shape or HG.Shape()] == true) end
+local function kept(shape, make)
+    if type(HG.db.guests) ~= "table" then HG.db.guests = {} end
+    local t = HG.db.guests[shape]
+    if type(t) ~= "table" then t = {} if make then HG.db.guests[shape] = t end end
+    return t
+end
+-- How many own places a layout has (the game's frames are counted by Setup)
+function HG.OwnPlaces(shape)
+    local n, here = 0, shape == HG.Shape()
+    for _, p in pairs(type(HG.db.places[shape]) == "table" and HG.db.places[shape] or {}) do if type(p) == "table" then n = n + 1 end end
+    for key, p in pairs(kept(shape)) do if type(p) == "table" and not (here and guestBy[key] and select(6, HG.GuestBox(key))) then n = n + 1 end end
+    if here then for _, g in ipairs(guests) do if select(6, HG.GuestBox(g.key)) then n = n + 1 end end end
+    return n
+end
+-- Other addons' plates know one place only: what they had in a layout is noted and given back when that layout is again
+local function putAway(shape)
+    for _, g in ipairs(guests) do
+        local x, y, _, _, scale, moved = HG.GuestBox(g.key)
+        if x and moved then
+            kept(shape, true)[g.key] = { x = x, y = y, scale = scale }
+            HG.GuestReset(g.key)
+        end
+    end
+end
+local function takeOut(shape)
+    local t = kept(shape)
+    for _, g in ipairs(guests) do
+        local p = t[g.key]
+        if type(p) == "table" and HG.Num(p.x) and HG.Num(p.y) then
+            HG.GuestMove(g.key, p.x, p.y, HG.Num(p.scale))
+            t[g.key] = nil
+        end
+    end
+end
+-- tight: true, false or nil (as it is). own: with the player's places or without. Not in a fight.
+function HG.SetLayout(tight, own)
+    if HG.InCombat() then return false end
+    putAway(HG.Shape())
+    if tight ~= nil then HG.db.tight = tight and true or nil end
+    local shape = HG.Shape()
+    if type(HG.db.plain) ~= "table" then HG.db.plain = {} end
+    HG.db.plain[shape] = own == false or nil
+    if own ~= false then takeOut(shape) end
+    HG.db.shape = shape
+    HG.LayAll()
+    return true
+end
+-- The console went onto a big screen or came back: the plates of others follow like ours
+local function another()
+    if not HG.db then return end
+    HG.AfterCombat("places:shape", function()
+        local shape, old = HG.Shape(), HG.db.shape
+        HG.db.shape = shape
+        if type(old) ~= "string" or old == shape then return end
+        putAway(old)
+        if HG.Custom() then takeOut(shape) end
+    end)
+end
+-- Back to the layout as it was made: the own places are gone
+function HG.ResetLayout()
+    HG.ResetPlace()
+    for _, g in ipairs(guests) do if select(6, HG.GuestBox(g.key)) then HG.GuestReset(g.key) end end
+    kept(HG.Shape())
+    HG.db.guests[HG.Shape()] = nil
+    if type(HG.db.plain) == "table" then HG.db.plain[HG.Shape()] = nil end
+end
+
 HG.On("UI_SCALE_CHANGED", function() HG.LayAll() end)
-HG.On("DISPLAY_SIZE_CHANGED", function() HG.LayAll() end)
+HG.On("DISPLAY_SIZE_CHANGED", function() another() HG.LayAll() end)
+HG.On("PLAYER_ENTERING_WORLD", function() C_Timer.After(1, another) end) -- the others have joined by then

@@ -51,7 +51,7 @@ function Chat.Note(title, text)
         note:SetScript("OnClick", function() hideNote() Chat.Set(false) end)
     end
     note:ClearAllPoints()
-    note:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 272, -34) -- beside the damage counter, before the arrow
+    note:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 272 + HG.Inset(), -34) -- beside the damage counter, before the arrow
     note.title:SetText(title)
     note.text:SetText(text or "")
     note.till = GetTime() + NOTE

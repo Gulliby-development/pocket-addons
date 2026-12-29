@@ -129,6 +129,10 @@ function PN.GUI(name, ...)
     local ok, v = pcall(g[name], ...)
     if ok and not PN.Secret(v) then return v end
 end
+-- How much wider the screen is than 4:3, on each side: what has nothing to stand beside goes with the middle
+function PN.Side() return math.max(0, (UIParent:GetWidth() - UIParent:GetHeight() * 4 / 3) / 2) end
+-- The left edge of Pocket GUI's layout: its 4:3 one leaves room at the sides of a wide screen
+function PN.Inset() return PN.Num(PN.GUI("Inset")) or 0 end
 -- Pocket GUI's box of the player or the target, 200 by 62 in the middle of the game's frame: its left edge and its
 -- top from the bottom left of the screen, also while nobody is in it. nil without that addon. Only read.
 function PN.UnitBox(name)
