@@ -178,7 +178,7 @@ Minimap = stand("map", "Minimap") inks(Minimap, { .24, .34, .2, 1 })
 rawset(Minimap, "GetZoom", function() return 0 end)
 MinimapCluster, MinimapBackdrop = CreateFrame("Frame"), CreateFrame("Frame", nil, Minimap)
 MinimapCluster:SetSize(200, 200) MinimapCluster:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -HG.Inset(), 0) MinimapCluster.UpdateMinimapConfig = function() end
-for _, k in ipairs({ "ZoneTextButton", "Tracking", "DielFrame" }) do rawset(MinimapCluster, k, false) end rawset(MinimapBackdrop, "StaticOverlayTexture", false)
+for _, k in ipairs({ "ZoneTextButton", "Tracking", "DielFrame", "IndicatorFrame" }) do rawset(MinimapCluster, k, false) end rawset(MinimapBackdrop, "StaticOverlayTexture", false)
 for key, row in pairs({ buffs = { "BuffFrame", { "Spell_Holy_SealOfWisdom", "Spell_Holy_FistOfJustice", "INV_Potion_56", "INV_Potion_91", "Spell_Holy_SealOfMight", "Spell_Nature_Regeneration", "Spell_Holy_DevotionAura", "Spell_Nature_NullifyDisease", "Trade_Mining" } }, debuffs = { "DebuffFrame", { "Spell_Nature_CorrosiveBreath", "Spell_Shadow_ShadowWordPain" } } }) do
     local f = stand(key, row[1]) f.auraFrames = {}
     for i, icon in ipairs(row[2]) do

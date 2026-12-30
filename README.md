@@ -1,47 +1,114 @@
 # Pocket Add-ons
 
-Three World of Warcraft addons for WoW Forever on a handheld console with a gamepad. Each one works alone; together they make the whole screen fit a small display.
+**World of Warcraft on a handheld, with a screen made for it.** Three addons for WoW Forever, a small display and a gamepad. Each one works alone. Together they set up the whole screen.
 
-| Addon | What it does | Open it |
+| Addon | In one line | Open it |
 |---|---|---|
-| **Pocket GUI** | The screen itself: unit frames, bars, chat with counts of unread messages, map with a menu of addon buttons and online friends, quests, nameplates. You can move every part. | `/pg` |
-| **Pocket Helper** | The routine: puts on upgrades, sells junk, posts at the auction house, finds a dungeon group, takes quests. | `/ph` or the minimap button |
-| **Pocket Neats** | A combat meter, damage numbers with icons, a farm counter, a loot feed, gathering routes, a strip of consumables. | `/pn` or a tap on the counter |
+| [**Pocket GUI**](#pocket-gui) | The whole screen, clean and big enough to read | `/pg` or the **Setup** button |
+| [**Pocket Helper**](#pocket-helper) | Does the small chores for you | `/ph` or its minimap button |
+| [**Pocket Neats**](#pocket-neats) | Meter, farm counter, gathering routes, consumables | `/pn` or a tap on the farm counter |
 
-They are made on a 4:3 screen (1024x768) with the game's gamepad interface. Pocket GUI also has a 16:9 layout, which nobody has seen on a real 16:9 console yet. They are young: expect rough edges. They speak English, Deutsch, Español, Français, Polski, Português, Русский and 中文, and follow the language of the game.
+With the game's own gamepad interface, use the buttons and not the slash commands: a typed command can stop the pad's buttons until a `/reload`.
 
-## Install
+They speak English, Deutsch, Español, Français, Polski, Português, Русский and 中文, and follow the language of the game.
 
-1. Open [Releases](https://github.com/Gulliby-development/pocket-addons/releases) and download the zip of the addon you want.
-2. Unpack it into `World of Warcraft/_forever_/Interface/AddOns`.
-3. Start the game anew. A `/reload` does not see new files.
+> **They are young.** They are made on a 4:3 screen (1024x768). There is a 16:9 layout too, but nobody has seen it on a real 16:9 handheld yet. The pictures below are drawn from the addons' own code with made-up characters, outside the game: the plain ground is where the world would be.
 
-## Your own layout
+## Pocket GUI
 
-Open the setup of Pocket GUI with the **Setup** button at the left edge.
+![Pocket GUI: your whole screen, made for a handheld](docs/images/banner-gui.jpg)
 
-- **Layout**: 4:3 or 16:9. The right one is found by itself. On a wide screen you may also take 4:3, then everything stands closer to the middle.
-- **Move the frames**: the game stays in sight, drag any frame with a finger or push it with the D-pad. Frames of Pocket Helper and Pocket Neats move too. This makes the layout your own.
-- You can switch between the layout as it was made and your own at any time. **Reset** forgets your places.
+- **Every frame in one look:** you, your target, its target, your focus, your pet. Party and raid are the same small tiles.
+- **Chat that folds away.** Counts show what you have not read, and a whisper comes up as a card.
+- **A square map** with your quests under it, other addons' buttons in one menu, and your friends who are online.
+- **Nameplates** ready for solo, dungeons and large groups.
+- **Small things for the pad:** camera plus and minus, a short tooltip in the corner, red icons when you are out of range.
+- **Use what you like.** Every part has its own switch.
+
+![The screen in a party](docs/images/gui-party.jpg)
+
+| In a raid | The setup |
+|---|---|
+| ![The screen in a raid](docs/images/gui-raid.jpg) | ![The list of parts with their switches](docs/images/gui-setup.jpg) |
+
+### Your own layout
+
+Open the setup with the **Setup** button at the left edge.
+
+- **Layout:** 4:3 or 16:9. The right one is found by itself. On a wide screen you may also take 4:3, then everything stands closer to the middle.
+- **Move the frames:** the game stays in sight. Drag any frame with a finger or push it with the D-pad. Frames of the other two addons move too.
+- **Go back any time:** switch between the layout as it was made and your own. **Reset** forgets your places.
 
 The game's own frames (minimap, buffs, pad buttons, the places of the health bars) need one reload after a change. A line at the top of the screen offers it.
 
+## Pocket Helper
+
+![Pocket Helper](docs/images/banner-helper.jpg)
+
+- **Gear:** puts on upgrades from your bags, judged for your class and spec.
+- **Vendors, mail, trainers:** sells junk, repairs, buys supplies, empties the mailbox, learns new skills.
+- **Quests:** takes them and hands them in. With several rewards, the choice stays yours.
+- **Auction house:** posts what your bags hold, and finds pieces on sale that beat yours.
+- **Dungeons:** pick them, press Search, and fill your group.
+- **Full bags:** an icon tells you in time.
+
+Every action has its own switch, and one button pauses them all.
+
+| Upgrades at the auction house | Supplies for your class |
+|---|---|
+| ![Pieces on sale that beat yours](docs/images/helper-upgrades.jpg) | ![Potions, elixirs and food with their price](docs/images/helper-supplies.jpg) |
+
+![What it does by itself](docs/images/helper-auto.jpg)
+
+## Pocket Neats
+
+![Pocket Neats](docs/images/banner-neats.jpg)
+
+- **Combat meter:** damage, healing, damage taken, interrupts and deaths. Pick a player to see their abilities. It hides while the chat is open.
+- **Damage numbers with icons:** see which ability hit.
+- **Farm counter:** gold per hour, a feed of what you loot, and what each of your places brought.
+- **Herbs and ore:** pick a loop for skill or for gold and follow it on the map.
+- **Consumables:** a small strip of what your bags hold. Tap one to use it.
+
+| The meter | One player's abilities |
+|---|---|
+| ![Damage by player](docs/images/neats-damage.jpg) | ![Damage by ability](docs/images/neats-spells.jpg) |
+
+| What a farm brought | Gathering |
+|---|---|
+| ![Loot of a session with its worth](docs/images/neats-farm.jpg) | ![Loops of a zone](docs/images/neats-gather.jpg) |
+
+## Install
+
+There is no public release yet, so [Releases](https://github.com/Gulliby-development/pocket-addons/releases) is still empty. You can already try the newest state:
+
+1. Press **Code**, then **Download ZIP** on this page and unpack it.
+2. Copy `PocketGUI`, `PocketHelper` and `PocketNeats`, or only the ones you want, into `World of Warcraft/_forever_/Interface/AddOns`.
+3. Start the game anew. A `/reload` does not see new files.
+
 ## Questions
 
-**I had Handheld GUI.** Pocket GUI is the same addon under a new name. Do not run both: while the old one is on, Pocket GUI steps back. To keep your settings, copy `HandheldGUI.lua` to `PocketGUI.lua` in `WTF/Account/<account>/SavedVariables` while the game is closed, then remove the old folder.
+**Where do prices come from?** From the auction house itself. With a price addon such as Auctionator or Gulli Vendor Flip they also know items that nobody sells right now.
 
 **It does not show a part I expect.** A part steps back when another addon already does the same. The setup window says so.
+
+**Can it draw the way on the ground?** Yes, with the free data package [Gulli Gathering Ground](https://www.curseforge.com/wow/addons/gulli-gatheringground) 1.0.1 or newer (about 107 MB). Everything else works without it.
+
+**I had Handheld GUI.** Pocket GUI is the same addon under a new name. Do not run both: while the old one is on, Pocket GUI steps back. To keep your settings, close the game, copy `HandheldGUI.lua` to `PocketGUI.lua` in `WTF/Account/<account>/SavedVariables`, then remove the old folder.
 
 <details>
 <summary>For developers</summary>
 
-- One folder is one addon. The rules are in [AGENTS.md](AGENTS.md).
+- One folder is one addon. The rules are in [AGENTS.md](AGENTS.md), notes on each part of Pocket GUI in [docs/gui](docs/gui/README.md).
 - Tests: `sh tools/ci/check.sh` (needs Lua 5.1).
+- The pictures on this page: `sh tools/pictures/make.sh <a clone of gulli-toolkit>`.
 - Releases: the Release workflow, one addon at a time.
-- The way drawn on the ground needs a data package of about 107 MB. It is not in this repository. The folders `PocketNeats_Ground_*` or those of [Gulli Gathering Ground](https://www.curseforge.com/wow/addons/gulli-gatheringground) 1.0.1 or newer both work.
+- The ground data is not in this repository. The folders `PocketNeats_Ground_*` or those of Gulli Gathering Ground both work.
 
 </details>
 
 ## Licence
 
 [GPL-3.0](LICENSE). What comes from other projects is named in the `LICENSES.txt` of each addon, with its own licence.
+
+*A fan project, not affiliated with Blizzard Entertainment.*

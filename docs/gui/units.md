@@ -1,36 +1,25 @@
-# P1: рамки персонажей
+# units: you, target, focus, pet, party and raid
 
-Файлы: `PocketGUI/Units/` (`Units.lua` часть и события, `Box.lua` рамка, `Cast.lua` каст, `Auras.lua` эффекты, `Party.lua` группа), `tests/gui/parts/units.lua`, картинка `docs/gui/units.png`. Чужого кода нет.
+Files: `Units/Units.lua` (the part and its events), `Box.lua` (a frame), `Cast.lua`, `Auras.lua`, `Party.lua`; test `tests/gui/parts/units.lua`.
 
-## Как сделано
-- Рамки игры остаются на месте и принимают нажатия, меню и выбор с геймпада. Их рисунок прозрачный, поверх лежат наши рамки. Свои защищённые рамки не понадобились.
-- Наши рамки дети своего слоя на UIParent, а не рамок игры: навигация геймпада обходит детей рамок игры (`Blizzard_GamepadSmartNavigation`). В таблицы игры ничего не пишем, её методы обновления не зовём.
-- Что меняем у рамок игры: прозрачность; вне боя область нажатия (`SetHitRectInsets`) под нашу рамку, место и размер `TargetFrameToT`, масштаб полосок каста цели и фокуса (0.001: их выключатель `showTargetCastbar` в этом клиенте не работает, код принимает "0" за «да»). CVar: `showTargetOfTarget` 1, `showPartyPets` 0. Выключение части всё возвращает.
-- Эффекты рисует контейнер игры для аддонов (`CustomAuraContainerTemplate`), он работает и в бою. Цель: снизу до 6 своих дебафов и 4 баффа, выше чужие дебафы по 4 в ряд (всего 20), чтобы не лезть на цель цели. Фокус: свои, до 7. Группа и рейд: до 2 дебафов, которые ты можешь снять, в правом нижнем углу плитки.
-- Каст цели и фокуса под рамкой; серый, если нельзя прервать.
-- Группа и рейд: одинаковые плитки 90x44 вплотную друг под другом (имя, процент, мана). Лежат на рамках игры `CompactPartyFrame` и `CompactRaidGroup1..8`, следуют за их `unit`, нажатия и выбор остаются у игры. Группа из пяти это один столбик, в рейде каждая следующая группа встаёт справа. Золотой край: твоя цель; красный: на нём моб. Слишком яркие цвета классов темнее, чтобы белое имя читалось. Восемь групп шириной 720 заходят за середину экрана. Если в рейде отмечены главные танки, игра ставит их отдельным первым столбцом в своём виде.
-- На клиенте без рейдового вида группы остаётся старый вид: ты первой строкой (только картинка), под ней четыре рамки.
+- The game's frames stay where they are and take the clicks, the menu and the choice by pad. Their picture is transparent and ours lies over them, so we need no secure frames of our own.
+- Our frames are children of a layer on UIParent, not of the game's frames: the pad's navigation walks over the children of those (`Blizzard_GamepadSmartNavigation`). We write nothing into the game's tables and never call its update methods.
+- What we change on the game's frames: alpha; out of combat the click area (`SetHitRectInsets`), the place and size of `TargetFrameToT` and the scale of the cast bars of target and focus (0.001, since their switch `showTargetCastbar` does not work in this client). CVars: `showTargetOfTarget` 1, `showPartyPets` 0. Switching the part off brings everything back.
+- The game's aura container for addons (`CustomAuraContainerTemplate`) draws the auras, in a fight too. Target: up to six of your debuffs and four buffs below, others' debuffs above, four in a row, 20 in all. Focus: up to seven of yours. Party and raid: up to two debuffs you can remove, in the bottom right corner of the tile.
+- The cast of target and focus stands under the frame, grey when it cannot be interrupted.
+- Party and raid are the same tiles, 90 by 44 (name, percent, mana), one right under another. They lie on the game's `CompactPartyFrame` and `CompactRaidGroup1..8` and follow their `unit`. A party of five is one column; in a raid each further group stands to the right.
 
-## Что нужно от раскладки (P5)
-Наша рамка стоит по центру рамки игры и не зависит от её размера в Edit Mode. Размеры рамок игры: игрок, цель, фокус 232x100. Левый верхний угол на доске 1024x768:
-- игрок 87,487; цель 779,489; размер 100%.
-- фокус: для рамки 160x34 в точке x,y ставить x-36, y-33. Предложение: 700,320 (наша на 736,353). Включить «Крупная рамка фокуса» (UseLargerFrame).
-- питомец 120x49: 142,639 (наша на 151.5,651 под здоровьем игрока, значок настроения справа от неё).
-- группа: `PartyFrame` 49,178; рейд 51,178 (плитки встают на одно место, у рамки группы свой отступ 2). Рамка участника 90x44 у обеих, рейд группами вправо (`RaidGroupDisplayType` 0), без каймы. Верхние 14 это заголовок игры, он спрятан.
-- у цели и фокуса «Эффекты сверху» (BuffsOnTop) включить: прозрачные значки игры тогда лежат под нашими, а не ловят касания под рамкой.
-- Свои места части: `units.tot` (цель цели), `units.auras` (эффекты цели).
+## What the layout must give
 
-## Проверено
-Тесты `lua5.1 tests/gui/test.lua units`: бой и скрытые значения, выключение и повторное включение, сломанное сохранение, обе формы экрана, рядом EllesmereUI, клиент без контейнера эффектов. Картинка нарисована из настоящего кода на поддельном клиенте.
+Our frame stands in the middle of the game's and does not depend on its Edit Mode size. Player, target and focus of the game are 232 by 100. For a focus of 160 by 34 at x, y set x - 36, y - 33 and switch on the larger focus frame (`UseLargerFrame`). Party and raid tiles take one place; the raid grows to the right (`RaidGroupDisplayType` 0) without borders. Auras on top (`BuffsOnTop`) is on for target and focus, so the game's transparent icons lie under ours. Places of our own: `units.tot`, `units.auras`. The numbers are in `Setup/Layout.lua`.
 
-## НЕ проверено в игре, посмотреть на консоли
-1. Кнопки геймпада живы после: выбора цели в бою, смерти цели, входа в группу, сдачи задания, /reload. Если умирают, выключить часть (`/pg off units`) и повторить.
-2. Нажатие по рамке цели, цели цели, участника группы выбирает; меню по правой кнопке открывается.
-3. Прозрачный рисунок игры не проступает: в бою, при отдыхе, с питомцем в атаке, при угрозе.
-4. Эффекты цели в бою: свои снизу, чужие выше, подсказка по касанию.
-5. Каст врага: полоска идёт, серая у непрерываемых. Игровая полоска каста цели не видна.
-6. Портреты и круглое кольцо; значок настроения у питомца охотника.
-7. Рамка каста внизу цели не мешает ABXY.
+## Look at on a console
 
-## Не вошло
-Боссы, рейд, питомцы группы, цель фокуса. Полоска очков серии у разбойника и друида есть, но не смотрелась.
+1. The pad's buttons live after: a new target in a fight, the target's death, joining a group, a quest handed in, a `/reload`. If they die, switch the part off and try again.
+2. A press on the target, its target and a party member chooses them. The menu opens.
+3. The game's picture never shows through: in a fight, while resting, with a pet attacking, with threat.
+4. Auras of the target in a fight: yours below, others above, a tooltip by touch.
+5. An enemy's cast runs, grey when it cannot be interrupted. The game's own bar is not seen.
+6. Portraits, their ring and the mood of a hunter's pet.
+
+Not there: bosses, pets of the group, the target of the focus.

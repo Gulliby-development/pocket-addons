@@ -1,18 +1,19 @@
-# plates: полоски над врагами
+# plates: nameplates
 
-Сделано (`Plates/Plates.lua`, тест `tests/gui/parts/plates.lua`). Полоски остаются игровыми: пишем только настройки игры и кладём одну свою рамку на полоску цели. Чужого кода нет.
-- Три набора: `solo` (тонкие, 125%, стоит сначала), `dungeon` (заклинание крупно, 100%, угроза), `large` (современные, 140%, свои дебаффы 140%, угроза).
-- Своё: стиль, размер по пяти ступеням игры (75, 100, 125, 140, 160%), размер дебаффов 70-140%, подробности заклинания, угроза, дебаффы, цвет класса врага, дружественные, золотая метка цели.
-- Прежние значения игрока хранятся и возвращаются при выключении; то, что игрок сменил сам, остаётся. Составные настройки (заклинание, угроза, ауры) хранятся по одному переключателю в `db.bits`.
-- Уступает Plater, Platynator, EasyDefaultPlates, EllesmereUINameplates (имена первых двух из плана, их TOC не читались).
+File: `Plates/Plates.lua`; test `tests/gui/parts/plates.lua`. The nameplates stay the game's: we only write game settings and lay one frame of ours over the target's plate.
 
-Для окна настроек: `HG.Plates.PRESETS`, `STYLES`, `SIZES`, имена в `HG.Plates.TEXT[ключ]`; `HG.Plates.Preset(имя)`, `HG.Plates.Set(ключ, значение)`; значения в `HG.DB("plates")`: `preset` (`own` после своей правки), `style`, `size` (1-5), `auras`, `casts`, `threat`, `debuffs`, `class`, `friendly`, `mark`.
+- Three sets: `solo` (thin, 125%, the one at first), `dungeon` (big spell, 100%, threat), `large` (modern, 140%, own debuffs 140%, threat).
+- By hand: the style, one of the game's five sizes (75, 100, 125, 140, 160%), debuffs from 70 to 140%, details of the spell, threat, debuffs, class colour of enemies, friendly plates, the gold mark of the target.
+- The player's own values are kept and come back when the part goes off; what the player changed since stays. Settings made of several bits (spell, threat, auras) are kept bit by bit in `db.bits`.
+- The part steps back for Plater, Platynator, EasyDefaultPlates and EllesmereUINameplates.
 
-Не проверено в игре. Проверить на приставке:
-1. Каждый набор меняет полоски сразу, без /reload.
-2. Золотая метка лежит ровно на полоске цели, у всех четырёх стилей, и уходит вместе с целью.
-3. Дружественные полоски скрыты; с `friendly` вернулось то, что было.
-4. После выключения части настройки игры прежние, в том числе после перезахода.
-5. Ошибок и мёртвых кнопок в бою нет.
+For the setup window: `HG.Plates.PRESETS`, `STYLES`, `SIZES`; `HG.Plates.Preset(name)`, `HG.Plates.Set(key, value)`; values in `HG.DB("plates")`: `preset` (`own` after a change by hand), `style`, `size` (1 to 5), `auras`, `casts`, `threat`, `debuffs`, `class`, `friendly`, `mark`.
 
-Предел: если удалить аддон, не выключив часть, наши значения останутся в игре.
+Look at on a console:
+
+1. Each set changes the plates at once, without a `/reload`.
+2. The gold mark lies exactly on the target's plate in all four styles and goes with the target.
+3. Friendly plates are hidden; `friendly` brings back what was there.
+4. With the part off the game's settings are as before, after a new login too.
+
+Limit: when the addon is deleted without switching the part off, our values stay in the game.

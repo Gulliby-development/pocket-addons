@@ -1,20 +1,24 @@
-# bars: каст, опыт, стойки, скрытие обычных панелей
+# bars: cast, experience, stances, the ordinary bars
 
-Сделано (`Bars/Bars.lua`, `Cast.lua`, `XP.lua`, `Stances.lua`, тест `tests/gui/parts/bars.lua`):
-- Полосы каста, опыта (на последнем уровне выбранная репутация) и стоек это свои кадры. Место каждой через `HG.Place`.
-- Родные каст, опыт, стойки и обычные панели (MultiBar...) уходят под скрытый кадр сменой родителя, только вне боя. При выключении всё возвращается на свои места. Полей и методов кадров игры не трогаем.
-- Обычные панели прячутся только при управлении геймпадом (`B.OnPad()`): с клавиатурой они остаются у игры.
-- Кнопки стоек защищённые, в бою у них меняется только вид.
+Files: `Bars/Bars.lua`, `Cast.lua`, `XP.lua`, `Stances.lua`; test `tests/gui/parts/bars.lua`.
 
-Для других частей:
-- Кадры `PocketGUICast`, `PocketGUIXP` (ещё `HG.xpBar`), `PocketGUIStances`.
-- Настройки в `HG.DB("bars")`: `cast`, `xp`, `stances`, `hide`, `rep`. После смены при работающей части: `ns.Bars.Refresh()`.
-- В раскладке режима редактирования родные каст, опыт и стойки размещать не нужно.
-- Часть уступает EllesmereUIActionBars и EllesmereUIUnitFrames.
+- The cast bar, the experience bar (at the top level the watched reputation) and the stances are frames of ours. Each gets its place through `HG.Place`.
+- The game's own cast bar, experience bar, stances and ordinary bars (`MultiBar...`) go under a hidden frame by a change of parent, only out of combat. Switching the part off puts them back. We write no field or method on the game's frames.
+- The ordinary bars hide only while the pad is in use (`B.OnPad()`). With a keyboard they stay.
+- Stance buttons are secure: in a fight only their look changes.
 
-Не проверено в игре. Проверить на приставке:
-1. Кнопки геймпада живы после захода, боя, смены панели L2/R2 и /reload. Это главный риск: панели MultiBar меняют родителя.
-2. Каст, канал, прерывание: полоса идёт ровно, цвет и надпись верны; родной полосы нет.
-3. Полоса опыта растёт, отдых виден; касание стойки переключает ауру паладина, активная подсвечена.
-4. Переключение клавиатура/геймпад прячет и возвращает обычные панели.
-5. В окне профессии возможна вторая, родная полоса каста: это допустимо.
+For other parts:
+
+- Frames `PocketGUICast`, `PocketGUIXP` (also `HG.xpBar`), `PocketGUIStances`.
+- Settings in `HG.DB("bars")`: `cast`, `xp`, `stances`, `hide`, `rep`. After a change: `ns.Bars.Refresh()`.
+- The Edit Mode layout does not place the game's cast bar, experience bar or stances.
+- The part steps back for EllesmereUIActionBars and EllesmereUIUnitFrames.
+
+Look at on a console:
+
+1. The pad's buttons live after a login, a fight, L2/R2 and a `/reload`. This is the main risk, since the bars change their parent.
+2. Cast, channel, interrupt: the bar runs evenly with the right colour and text, and the game's bar is gone.
+3. The experience bar grows and shows rest. A tap on a stance changes it and lights it.
+4. A change between keyboard and pad hides the ordinary bars and brings them back.
+
+The profession window may show a second cast bar, the game's. That is accepted.

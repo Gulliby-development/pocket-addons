@@ -1,0 +1,120 @@
+"""Turns the invented Russian sample names of the previews (tests/*/shoot.lua) into English.
+
+python3 tools/pictures/english.py <file.html> ...   Fails when a Russian word is left.
+"""
+import re
+import sys
+
+NAMES = {
+    "Монастырь Алого ордена: Кладбище": "Scarlet Monastery: Graveyard",
+    "Убить Водоискатель из племени Иглогривых": "Razormane Water Seeker slain",
+    "Убить Терноплет из племени Иглогривых": "Razormane Thornweaver slain",
+    "Убить Охотник из племени Иглогривых": "Razormane Hunter slain",
+    "[Гром] шепчет: привет, есть места?": "[Garrick] whispers: hi, any room left?",
+    "[Гильдия] Тарн: собираемся в девять": "[Guild] Tarn: we meet at nine",
+    "[Общий] Лира: кто в Курганы?": "[General] Lyra: anyone for the Downs?",
+    "Есть места в Мёртвые копи?": "Any room for Deadmines?",
+    "Прочная кольчужная перчатка": "Sturdy Mail Glove",
+    "Лагерь Иглогривых": "The Razormane Camp",
+    "Курганы Иглошкурых": "Razorfen Downs",
+    "Мутанус Пожиратель": "Mutanus the Devourer",
+    "Аптекарь Хелбрим": "Apothecary Helbrim",
+    "Печать праведности": "Seal of Righteousness",
+    "Сломанный клык": "Broken Fang",
+    "Свирепый удар": "Savage Blow",
+    "Щит новобранца": "Recruit's Shield",
+    "Льняная ткань": "Linen Cloth",
+    "Тёмный жрец": "Dark Priest",
+    "Кабан-секач": "Tusked Boar",
+    "Лира Светлая": "Lyra Bright",
+    "Гром Ночной": "Garrick Night",
+    "Автоатака": "Auto Attack",
+    "Александрина": "Alexandra",
+    "Медная руда": "Copper Ore",
+    "Перекрёсток": "The Crossroads",
+    "Свет небес": "Holy Light",
+    "Удар Света": "Holy Strike",
+    "Серый волк": "Grey Wolf",
+    "Правосудие": "Judgement",
+    "Исцеление": "Heal",
+    "Гномреган": "Gnomeregan",
+    "Бронемир": "Bronwin",
+    "Дубовлад": "Oakward",
+    "Мракобес": "Murkin",
+    "Светомир": "Lumen",
+    "Тихострел": "Stillshot",
+    "Громобой": "Stormer",
+    "Огнелана": "Ember",
+    "Лесничий": "Forrester",
+    "Гильдия": "Guild",
+    "Малахит": "Malachite",
+    "Шустрик": "Swift",
+    "Тордек": "Tordek",
+    "Общий": "General",
+    "Степи": "The Barrens",
+    "Гулли": "Gulli",
+    "Бинт": "Bandage",
+    "Лира": "Lyra",
+    "Мира": "Mira",
+    "Тарн": "Tarn",
+    "Гром": "Garrick",
+    "Бой": "Combat",
+    "Принять «Управляющий пристанью Головокружилкинc»": "Accept \"Wharfmaster Dizzywig\"",
+    "Сдать «Образец для Хелбрима»": "Hand in \"Samples for Helbrim\"",
+    "Принять «Споры грибов»": "Accept \"Fungal Spores\"",
+    "Принять «Снабжение Перекрестка»": "Accept \"Supplies for the Crossroads\"",
+    "Послание вождя в Перекрёсток": "A Message to The Crossroads",
+    "Послание вождя в The Crossroads": "A Message to The Crossroads",
+    "Маленькое поручение": "A Small Errand",
+    "Проводи меня домой": "See Me Home",
+    "Угроза с равнин": "Plains Under Threat",
+    "Клык равнинного волка": "Plains Wolf Fang",
+    "Рог кодо": "Kodo Horn",
+    "Дуротар": "Durotar",
+    "Тернистая долина": "Stranglethorn Vale",
+    "Кираса ополчения воинов Западного края": "Militia Breastplate",
+    "Перчатки разбойника": "Rogue's Gloves",
+    "Чешуйчатые поножи": "Scale Leggings",
+    "Боевой топор": "Battle Axe",
+    "Бледнолист": "Fadeleaf",
+    "Златошип": "Goldthorn",
+    "Королевская кровь": "Kingsblood",
+    "Железная руда": "Iron Ore",
+    "Моховой агат": "Moss Agate",
+    "Слиток железа": "Iron Bar",
+    "Толстая кожа": "Heavy Leather",
+    "Нефрит": "Jade",
+    "Шерсть": "Wool Cloth",
+    "Дун Морог": "Dun Morogh",
+    "Западный край": "Westfall",
+    "Серебряный бор": "Silverpine Forest",
+    "Тельдрассил": "Teldrassil",
+    "Темные берега": "Darkshore",
+    "Элвиннский лес": "Elwynn Forest",
+    "Дикий кабан": "Wild Boar",
+    "Точило": "Sharpening Stone",
+    "Абель": "Abel",
+    "Деврак": "Devrak",
+    ": кабанолюды для NPC Торк": ": quilboars for Thork",
+    "Иглогривых и добыть...": "slain, and collect...",
+    "Клык кабана": "Quilboar Tusk",
+    "Копыто": "Hoof",
+    "Убить Водоискатель": "Water Seeker",
+    "из племени": "of the Razormane",
+    "Торк": "Thork",
+    " ур.": " lvl",
+}
+
+bad = 0
+for path in sys.argv[1:]:
+    text = open(path, encoding="utf-8").read()
+    for ru in sorted(NAMES, key=len, reverse=True):
+        text = text.replace(ru, NAMES[ru])
+    text = re.sub(r"(\d+) м<", r"\1 yd<" if "Helbrim" in text else r"\1 m<", text)
+    text = re.sub(r">(4|24|51) yd<", r">\1 m<", text)  # the time left on a buff
+    left = set(re.findall(r">([^<>]*[А-Яа-яЁё][^<>]*)<", text))
+    if left:
+        bad = 1
+        print(path, "still in Russian:", sorted(left), file=sys.stderr)
+    open(path, "w", encoding="utf-8").write(text)
+sys.exit(bad)

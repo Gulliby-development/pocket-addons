@@ -1,22 +1,25 @@
-# chat: сворачивание чата и кнопки для пальца
+# chat: folding the chat, buttons for a finger
 
-Сделано (`Chat/Chat.lua`, `Chat/Touch.lua`, тест `tests/gui/parts/chat.lua`):
-- Чат сворачивается только прозрачностью и отключением мыши: окна, вкладки, кнопки сбоку, строка ввода. Ничего не прячется и не двигается, наших полей на окнах игры нет, `FCFTab_UpdateAlpha` не вызывается. Разворачивание возвращает прежнюю прозрачность и мышь.
-- Пока игрок пишет, свёрнутый чат открыт и закрывается через 0,3 с после строки. Чат из кода не открывается.
-- Столбик 64x226, место `touch` (x 12, y 300): Чат, Слой, Хост, Reload (два касания за 3 с). «Слой» и «Хост» видны только с LayerAnarchy, без него Reload поднимается выше.
-- Шёпот при свёрнутом чате: счётчик на кнопке и карточка на 8 с, касание открывает чат. Скрытый игрой текст показывается как «Личное сообщение».
+Files: `Chat/Chat.lua`, `Chat/Touch.lua`; test `tests/gui/parts/chat.lua`.
 
-Для других частей:
-- `HG.chatFolded()` = true/false, nil пока часть не работает; `PocketGUI.ChatFolded()`; глобальная `ChatFold_IsFolded()` (её читает Pocket Neats). Пока игрок пишет, ответ false.
-- `HG.ToggleChat()` можно повесить на клавишу. `HG.Chat.Note(title, text)` показывает карточку у столбика.
-- Настройки в `HG.DB("chat")`: `folded`, `note`, `buttons.chat|swap|host|reload`; после смены `HG.Chat.Paint()`.
-- Часть уступает EllesmereUI и HandheldTakko_TouchBars.
+- The chat folds only by alpha and by switching the mouse off: windows, tabs, side buttons, the input line. Nothing is hidden or moved, we keep no fields on the game's windows and never call `FCFTab_UpdateAlpha`. Unfolding brings the old alpha and mouse back.
+- While the player types, a folded chat is open. It closes 0.3 s after the line. Our code never opens the input line.
+- The column of buttons is the place `touch`: Chat, Layer, Host, Reload (two taps within 3 s). Layer and Host show only with LayerAnarchy.
+- A whisper while the chat is folded: a count on the button and a card for 8 s, a tap opens the chat. Text the game hides shows as "Private message".
 
-Не проверено в игре. Проверить на приставке:
-1. Свернуть и развернуть, в бою тоже; вкладки не проступают сами.
-2. Свёрнутый чат не ловит касания на своём месте.
-3. Начать писать при свёрнутом чате: он открывается, после Enter или B прячется.
-4. Кнопки геймпада живы после десятка сворачиваний и сдачи задания.
-5. «Слой» и «Хост» с LayerAnarchy, двойное касание Reload, карточка шёпота.
+For other parts:
 
-Предел: перед режимом редактирования игры чат лучше развернуть, иначе его там не видно.
+- `HG.chatFolded()` is true or false, nil while the part does not run; the same as `PocketGUI.ChatFolded()` and the global `ChatFold_IsFolded()`, which Pocket Neats reads. False while the player types.
+- `HG.ToggleChat()` can go on a key. `HG.Chat.Note(title, text)` shows a card beside the column.
+- Settings in `HG.DB("chat")`: `folded`, `note`, `buttons.chat|swap|host|reload`. After a change: `HG.Chat.Paint()`.
+- The part steps back for EllesmereUI and HandheldTakko_TouchBars.
+
+Look at on a console:
+
+1. Fold and unfold, in a fight too. Tabs do not come back by themselves.
+2. A folded chat takes no taps at its place.
+3. Start typing with the chat folded: it opens, and after Enter or B it hides.
+4. The pad's buttons live after ten folds and a quest handed in.
+5. Layer and Host with LayerAnarchy, the double tap on Reload, the whisper card.
+
+Limit: unfold the chat before you open the game's Edit Mode, else you do not see it there.

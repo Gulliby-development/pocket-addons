@@ -1,47 +1,42 @@
-# P5: окно, расстановка, раскладка, первая настройка (папка Setup/)
+# setup: the window, moving frames, layouts, the first setup
 
-Проверено только тестами на поддельном клиенте (`tests/gui/parts/setup.lua`) и картинками (`tests/gui/setup-shoot.lua`). В игре не проверено ничего.
+Folder `Setup/`; test `tests/gui/parts/setup.lua`; pictures `tests/gui/setup-shoot.lua`.
 
-## Что есть
-- `/pg` или кнопка Setup: одна страница из четырёх строк. «Раскладка», «Подвинуть рамки», «Что включено» (части по группам, стрелка или X = настройки части), «Ещё» (экспорт, импорт, собрать раскладку игры заново, вернуть прежнюю, старые аддоны, первая настройка). Пятая строка появляется, только когда рамки игры стоят не там.
-- Раскладки (`HG.Shape()` в `Places.lua`): `4x3`, `16x9` и `tight` (4:3 на широком экране, всё собрано в середине). Места по умолчанию одни, нарисованы на доске 1024x768: рамка держится за середину или за край (`HG.Home`). Что к чему относится, перечислено в тесте «the middle stays in the middle»: новое место добавляется туда.
-- «Своя» = раскладка и места игрока поверх неё (`HG.db.places[раскладка]`, `setup.game[раскладка]`). Их можно убрать и вернуть (`HG.SetLayout(tight, own)`), сброс спрашивает.
-- Плашки других аддонов знают одно место. При смене раскладки их место записывается в `HG.db.guests` и возвращается вместе с раскладкой.
-- «Подвинуть рамки»: игра видна. Палец: тронуть и тащить. L1/R1 выбирают рамку, крестовина двигает (8, «точно» 1), X/Y меняют размер, B спрашивает, сохранить или вернуть. Рамка прилипает к середине экрана и к соседям в пределах 6 единиц. Начало боя закрывает режим, сдвинутое остаётся.
-- Свои рамки двигаются сразу (`HG.Move`). Рамки игры двигаются после «Сохранить и перезагрузить»: места пишутся в раскладку Edit Mode «Pocket GUI».
-- Полоска «Обновить места рамок» (`Strip.lua`): когда записанное в раскладке игры не совпадает с нужным (`Layout.State()`), вне боя и не поверх наших окон. Касание пишет раскладку и перезагружает.
-- Первая настройка: одна страница, одно нажатие, одна перезагрузка: старые интерфейсы выключены, раскладка записана. Открывается через 4 секунды после входа, пока не пройдена; бой её прячет и потом возвращает.
-- Экспорт: строка `HG1:`. Чужой код из неё не выполняется, незнакомые ключи и значения другого вида отбрасываются.
+- `/pg` or the Setup button opens one page of four rows: **Layout**, **Move the frames**, **What is on** (the parts in groups; the arrow or X opens a part's settings) and **More** (export, import, build the game's layout anew, bring the old one back, old addons, the first setup). A fifth row shows only while the game's frames stand elsewhere than they should.
+- Layouts (`HG.Shape()` in `Places.lua`): `4x3`, `16x9` and `tight` (4:3 on a wide screen, everything closer to the middle). There is one set of default places, drawn on the 1024 by 768 board: a frame holds to the middle or to an edge (`HG.Home`). The test "the middle stays in the middle" lists which is which, and a new place joins it.
+- "Own" is a layout with the player's places over it (`HG.db.places[layout]`, `setup.game[layout]`). They can be taken away and brought back (`HG.SetLayout(tight, own)`); a reset asks first.
+- Plates of other addons know one place. When the layout changes, it is noted in `HG.db.guests` and comes back with that layout.
+- **Move the frames**: the game stays in sight. A finger drags. L1/R1 choose a frame, the D-pad moves it (by 8, or 1 with "fine"), X/Y change the size, B asks whether to save. A frame snaps to the middle of the screen and to its neighbours within 6. A fight closes the mode and keeps what was moved.
+- Our own frames move at once (`HG.Move`). The game's frames move after "Save and reload": their places go into the Edit Mode layout "Pocket GUI".
+- The strip "Update the places" (`Strip.lua`) shows when the game's layout does not match (`Layout.State()`), out of combat and never over our windows. A tap writes the layout and reloads.
+- The first setup is one page, one press, one reload: old interfaces go off, the layout is written. It opens 4 seconds after the login until it is done. A fight hides it and gives it back.
+- Export is a line `HG1:`. Nothing in it is ever run as code; unknown keys and values of another kind are dropped.
 
-## Для остальных частей
-Настройки части в окне: поле `options` в `HG.Part`.
+## For other parts
+
+A part's settings in the window are the field `options` of `HG.Part`:
 
     options = {
-        { key = "cast", text = "...", desc = "..." },                       -- выключатель
+        { key = "cast", text = "...", desc = "..." },                       -- a switch
         { key = "size", text = "...", min = 1, max = 10, step = 1, unit = "%" },
-        { key = "a.b", text = "...", values = { { "x", "Икс" }, { "y", "Игрек" } } },
+        { key = "a.b", text = "...", values = { { "x", "..." }, { "y", "..." } } },
     },
-    -- у строки может быть set = fn(v): тогда значение ставит часть сама; other = "Своё" показывает значение не из списка
-    changed = function(db, key) end,  -- не обязательно; без него окно зовёт HG.Refresh(part)
+    -- set = fn(v): the part sets the value itself; other = "..." is shown for a value that is not in the list
+    changed = function(db, key) end,  -- optional; without it the window calls HG.Refresh(part)
 
-`key` это путь в `defaults`. У частей `bars`, `chat`, `map`, `plates`, `padhints` и `skillpop` настройки пока перечислены в `Setup/Window.lua` (`KNOWN`); свой `options` у части важнее.
-Рамка игры пропадает из расстановки, когда работающая часть даёт место с тем же ключом (`Setup/Layout.lua`, `Y.GAME`). Если у части есть выключатель с именем места (`bars.cast`) и он выключен, снова предлагается рамка игры.
+`key` is a path in `defaults`. The settings of `bars`, `chat`, `map`, `plates`, `padhints` and `skillpop` are listed in `Setup/Window.lua` (`KNOWN`); a part's own `options` win.
 
-Плашки других аддонов (`PocketGUI.Place`) видны в расстановке, двигаются сразу; «Отмена» возвращает прежнее место, а нетронутую плашку зовёт её же `reset`.
-Размер рамок игрока, цели, фокуса, питомца и группы не меняется, пока включена часть `units`: рамка игры там всегда 100 %.
+A frame of the game leaves the editor when a running part gives a place with the same key (`Setup/Layout.lua`, `Y.GAME`). When the part has a switch named like the place (`bars.cast`) and it is off, the game's frame is offered again. Plates of other addons (`PocketGUI.Place`) move at once; Cancel gives the old place back. The size of the game's unit frames stays 100% while the part `units` is on.
 
-## Проверить на консоли
-1. Полный перезапуск игры (новые файлы). Первая настройка открылась сама, крестовина и A в ней работают, персонаж при этом не ходит.
-2. «Поставить»: одна перезагрузка, старые интерфейсы выключены, после неё рамки игры на местах, в Edit Mode игры появилась «Pocket GUI», прежняя на месте.
-3. После этого несколько боёв, сдача заданий, торговец: не умирают ли кнопки геймпада (главный риск).
-4. «Подвинуть рамки»: двигать и менять размер крестовиной и пальцем, палец ловит полосу опыта, «Отмена» возвращает всё, кнопки в углах не мешают.
-   Полоска сверху: касание перезагружает, геймпад после этого жив, в бою её нет.
-5. Размеры: миникарта 90 %, рамки игрока и цели. Совпадают ли контуры с настоящими рамками.
-6. Экспорт на одном персонаже, импорт на другом.
-7. «Вернуть мою раскладку».
+## Look at on a console
 
-## Не сделано
-Перестановка групп крестовины и ABXY ждёт пробы P0 (`docs/gui/padbar.md`).
+1. After a full restart the first setup opens by itself. The D-pad and A work in it and the character does not walk.
+2. One press, one reload: old interfaces off, the game's frames at their places, "Pocket GUI" in the game's Edit Mode and the old layout still there.
+3. Several fights, quests handed in, a vendor: do the pad's buttons stay alive? This is the main risk.
+4. Moving and resizing by D-pad and by finger. Cancel brings everything back.
+5. Sizes: do the outlines match the real frames?
+6. Export on one character, import on another. Bringing the old layout back.
 
-## Источник кода
-Подход к раскладке в `Setup/Layout.lua` взят из Handheld Takko (GPL-3.0), автор назван в шапке файла. Нужна строка в `LICENSES.txt`.
+Not done: moving the D-pad and ABXY groups apart, see [padbar.md](padbar.md).
+
+The way `Setup/Layout.lua` writes a layout comes from Handheld Takko (GPL-3.0), named in the file's header.
