@@ -112,6 +112,69 @@ go("Место плашки сбора") W.Pad("PAD1") eq(PN.db.gatherWhere, "ba
 W.Fire("PLAYER_LOGOUT") W.Fire("PLAYER_ENTERING_WORLD", false, true) W.Run(3) ok(ns.Following() and plate(), "goes on after a loading screen") clean()
 W.addons["Gulli-Gathering"] = true H.Update() ok(not plate() and ns.paused, "steps back for Gulli Gathering") V.Open(V.GATHER) eq(#V.list, 0, "says why") ok(V.empty:find("Gulli Gathering"), "by name") W.Pad("PAD2") W.addons["Gulli-Gathering"] = nil
 H.Off() W.Run(3) eq(dots(), 0, "nothing drawn") ok(not plate(), "no plate") clean()
+-- what grows now: on from the start, reads the minimap under the pad's hidden cursor, rests in a fight, off by its row
+do
+    local M, db, dots = ns.LiveMap, ns.db, {}
+    eq(db.live, true, "on at first") eq(ns.DEFAULTS.live, true, "by default")
+    local cursor, size, drawn = { 512, 300 }, 140, nil
+    C_TooltipInfo = { GetMinimapMouseover = function()
+        W.reads = (W.reads or 0) + 1
+        if not drawn then return nil end
+        local yards = 233 / (drawn[3] / 2)
+        for _, p in ipairs(dots) do
+            local x, y = drawn[1] + (p.east - W.east) / yards, drawn[2] + (p.north - W.north) / yards
+            if math.abs(x - cursor[1]) <= 8 and math.abs(y - cursor[2]) <= 8 then return { type = 9, lines = { { leftText = W.Hide("x") } } } end
+        end
+    end }
+    InputUtil = { IsGamepadUIEnabled = function() return true end }
+    GetCursorPosition, IsMouselooking, IsMouseButtonDown, SpellIsTargeting = function() return cursor[1], cursor[2] end,
+        function() return true end, function() return false end, function() return false end
+    local reach = true
+    GetMouseFoci = function() return { reach and M.IsAway() and Minimap or WorldFrame } end
+    UnitOnTaxi = UnitOnTaxi or function() return false end
+    if not GameTooltip then GameTooltip = CreateFrame("Frame") end
+    GameTooltip.shown = false
+    local home = { "TOPRIGHT", UIParent, "TOPRIGHT", -20, -20 }
+    local at = home
+    for k, fn in pairs({ UpdateBlips = function() end, GetZoom = function() return 0 end, SetZoom = function() end,
+        GetSize = function(s) return s.w, s.h end, GetNumPoints = function() return 1 end,
+        GetPoint = function() return unpack(at) end, SetPoint = function(_, ...) at = { ... } end, ClearAllPoints = function() end,
+        GetCenter = function(s) if at[1] == "CENTER" then return at[4], at[5] end return 934, 678 end,
+        GetNumChildren = function() return 0 end, GetChildren = function() end, GetRegions = function() end,
+        GetFrameStrata = function() return "LOW" end, IsClampedToScreen = function() return true end,
+        IsMouseClickEnabled = function() return true end, IsMouseMotionEnabled = function() return true end,
+        IsMouseWheelEnabled = function() return true end, IsProtected = function() return false end,
+        IsMouseOver = function() return false end }) do rawset(Minimap, k, fn) end
+    rawset(UIParent, "GetChildren", function() end)
+    local kind
+    C_Minimap.GetNumTrackingTypes = function() return 1 end
+    C_Minimap.GetTrackingInfo = function() return { type = "spell", name = "x", active = kind ~= nil, spellID = ns.KINDS[kind or "herb"].find[1] } end
+    local function run(sec) for _ = 1, sec / .05 do
+        W.Run(.05)
+        drawn = at[1] == "CENTER" and at[4] > -5000 and { at[4], at[5], size } or nil
+        size = Minimap.w
+    end end
+    stand(route, 40) H.Follow(map, which, index) run(8) clean()
+    ok(H.LiveText():find("Ждёт"), "waits for a finder: " .. tostring(H.LiveText())) eq(W.reads, nil, "no reading")
+    -- something stands at a known place with nothing else near it
+    local here = ns.Routes.Places(map)
+    for _, p in ipairs(here) do
+        local d, only = math.sqrt((p.east - W.east) ^ 2 + (p.north - W.north) ^ 2), true
+        if d > 20 and d < 90 and ns.Shows(p.node) then
+            for _, q in ipairs(here) do if q ~= p and (q.east - p.east) ^ 2 + (q.north - p.north) ^ 2 < 900 then only = false end end
+            if only then dots[1] = p kind = ns.NODES[p.node][2] break end
+        end
+    end
+    ok(dots[1], "a place of its own") W.Fire("MINIMAP_UPDATE_TRACKING") run(12) clean()
+    eq(ns.tracking, kind, "the finder is known") eq(ns.LiveWaits(), nil, "looks") ok(W.reads > 0, "reads") ok(ns.Grows(dots[1]), "it stands") eq(#ns.Standing(), 1, "nothing else")
+    -- a fight: the map is at home before it and no reading in it
+    W.Fire("PLAYER_REGEN_DISABLED") W.combat = true local n = W.reads ok(not M.IsAway() and at[1] == "TOPRIGHT", "at home") run(3) eq(W.reads, n, "none in a fight")
+    W.combat = false W.Fire("PLAYER_REGEN_ENABLED") run(8) ok(W.reads > n, "goes on") clean()
+    -- the row switches it, and a cursor that reaches nothing ends it
+    V.Open(V.SETTINGS_TAB) go("Что растёт сейчас") W.Pad("PAD1") eq(db.live, false, "off") run(2) n = W.reads run(6) eq(W.reads, n, "quiet") eq(at[1], "TOPRIGHT", "at home")
+    reach = false W.Pad("PAD1") eq(db.live, true, "on again") V.win:Hide() run(30) eq(ns.LiveWaits(), "BROKEN", "gives up") eq(at[1], "TOPRIGHT", "at home") clean()
+    H.Off() run(1) C_TooltipInfo, InputUtil = nil, nil
+end
 W.map, W.east, W.north, W.way = 1413, nil, nil, nil
 
 -- the ground data: our own folder wins, else the public package, else none

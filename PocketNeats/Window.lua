@@ -114,6 +114,8 @@ V.SETTINGS = {
         return L.GROUND_D end },
     { L.PRICE, function() return yes(PN.Gather.db.price) end, function() GH.SetPrice(not PN.Gather.db.price) end,
         note = L.PRICE_D },
+    { L.LIVE, function() return yes(PN.Gather.db.live) end, function() GH.SetLive(not PN.Gather.db.live) end,
+        note = function() local now = GH.LiveText() return L.LIVE_D .. (now and ". " .. now or "") end },
     { L.HIGH, function() return yes(PN.Gather.db.high) end,
         function() PN.Gather.SetPref("high", not PN.Gather.db.high) GH.Stale() end, note = L.HIGH_D },
     { L.PINS, function() return yes(PN.Gather.db.pins) end,

@@ -1,5 +1,5 @@
 """Copies the routes, the marks and the drawing on the ground of Gulli Gathering into PocketNeats/Gather, with an own
-namespace and own saves. Left out: its window, panel, farm map, tracking swap, live scanner and the light on a node
+namespace and own saves. Left out: its window, panel, farm map, tracking swap and the light on a node
 (it changes the soft target settings the gamepad controls live on).
 
     python3 tools/neats/build_gather.py <gulli-toolkit> <PocketNeats>
@@ -52,7 +52,7 @@ def cut(text, first, last, extra=0):
 
 
 for name in ("Nodes", "Data", "Routes", "Yields", "Gold", "GroundKit", "GroundTrack", "GroundPath", "GroundRoute",
-             "GroundMarker"):
+             "GroundMarker", "LiveTiles", "LiveCover", "Live"):
     write(name + ".lua", read(name + ".lua"))
 
 # The texts, English under the game's own language; only these two take memory
@@ -90,7 +90,7 @@ end
 ground = swap(ground, "local name = DATA_ADDON[instance]\n\tif not name", "local name = dataAddon(instance)\n\tif not name", 2)
 write("Ground.lua", ground)
 
-for name in ("GroundDots", "Circle", "Pins"):
+for name in ("GroundDots", "Circle", "Pins", "LiveMap"):
     text = swap(read(name + ".lua"), "Interface\\\\AddOns\\\\Gulli-Gathering\\\\Art\\\\", ART)
     if name == "Circle":
         text = swap(text, '"GulliGatheringCircle"', '"PocketNeatsGatherCircle"')

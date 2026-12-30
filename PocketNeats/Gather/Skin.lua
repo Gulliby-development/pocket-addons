@@ -53,9 +53,4 @@ function S.LevelColor(level, mine)
         or d >= -8 and { .3, .8, .3 } or { .6, .6, .6 }
 end
 
--- The scanner "grows now" needs a mouse, so it is not here: nobody knows what stands at a place right now
-function ns.Grows() end
-function ns.StopGrows() end
-function ns.Standing() end
-ns.LiveMap = { IsAway = function() return false end }
 function ns.Text(key) return ns.L[key] end
