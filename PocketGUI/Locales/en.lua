@@ -66,7 +66,7 @@ ns.T.en = {
         LEVEL = "level %d", SENT = "Sent", LOCKED = "The game allows no messages right now.", TIP = "Tap: who is online", HOW = "Write and press Enter",
     },
     guide = {
-        TITLE = "Polestar guide", STEP = "Step %d / %d", LOOK = "looking ahead", THEN = "Then: %s", THEN_N = "Then: %s and %d more", MORE = "More goals: %d",
+        TITLE = "Polestar guide", LOOK = "looking ahead", THEN = "Then: %s", THEN_N = "Then: %s and %d more", MORE = "More goals: %d",
         PICK = "Pick a guide", PICK_D = "Polestar has no guide open", PAUSED = "The guide is paused", GO_ON = "Go on", ENDED = "This guide is done", ASKS = "Polestar has a question", ASK_GROUP = "This is for a group. Do it?", ASK_DUNGEON = "Dungeon: %s. Go?", YES = "Do it", NO = "Leave it",
         FOLD = "Back to the small guide", SKIP = "Skip", SURE = "Sure?", UNDO = "Undo", GUIDES = "Guides", FULL = "Polestar", DONE = "%d done",
         O_goals = "Goals at once", O_note = "The guide's tip", O_note_D = "Two lines; a tap on them shows all of it", O_next = "What comes next",

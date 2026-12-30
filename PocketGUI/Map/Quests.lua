@@ -9,6 +9,7 @@ local rows = {}
 local GAP = 6
 local beside -- while the guide leads (Guide/Guide.lua): { frame, w, h, used, list = the list stands under it,
 -- items = our quest item buttons stay too, else Polestar shows its own }
+local function under() if beside and beside.list then f:ClearAllPoints() f:SetPoint("TOPRIGHT", beside.frame, "BOTTOMRIGHT", 0, -GAP) end end
 
 ---------------------------------------------------------------------------
 -- The game's tracker: seen through at once, hidden once no fight runs
@@ -133,7 +134,7 @@ local function build()
         lay = function(point, x, y, scale)
             f:SetScale(scale) f:ClearAllPoints()
             HG.UnderMap("quests", f, point, x, y, scale)
-            if M.UnderGuide() then f:ClearAllPoints() f:SetPoint("TOPRIGHT", beside.frame, "BOTTOMRIGHT", 0, -GAP) end
+            under()
             local wide, high = W, H
             if beside then -- the items stand left of the guide's plate, anchored to the screen like before
                 point, x, y, scale = HG.PlaceOf("guide")
@@ -166,7 +167,6 @@ local function room() -- how tall the list may be
     if not beside then return H end
     return beside.list and math.min(H, beside.h - beside.used - GAP) or 0
 end
-function M.UnderGuide() return beside ~= nil and beside.list end
 function M.QuestDraw()
     asked = false
     if not f or mode ~= "list" then return end
@@ -207,6 +207,7 @@ function M.Beside(t)
     local same = (t ~= nil) == (beside ~= nil) and (not t or t.list == beside.list and t.items == beside.items and t.used == beside.used)
     beside = t
     if same or not f then return end
+    under() -- the list itself is not protected: in a fight only the items wait
     HG.Lay("quests")
     M.QuestDraw()
 end

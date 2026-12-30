@@ -23,6 +23,18 @@ function G.Ask(t, name, ...)
     if ok then return a, b, c end
 end
 
+-- The pause on our plate is Polestar's hide: the arrow, the line, the pins and its buttons go together, it follows the
+-- quests meanwhile, and a reload keeps it. Its own pause leaves things on the map and ends by itself after a while.
+function G.CanHide()
+    local P = G.P()
+    return P ~= nil and (type(P.SetHidden) == "function" or type(P.Bindings) == "table" and type(P.Bindings.Hide) == "function")
+end
+function G.Hide(hide)
+    local P = G.P()
+    if not P or (G.Ask(P, "Hidden") and true or false) == hide then return end
+    if type(P.SetHidden) == "function" then G.Ask(P, "SetHidden", hide) else G.Ask(P.Bindings, "Hide") end
+end
+
 -- The picture of a goal by its verb
 local I = "Interface\\Icons\\"
 local QUEST = "Interface\\GossipFrame\\"
@@ -58,14 +70,16 @@ local function asks(P)
     if G.Ask(E, "PendingRouteChoice") or G.Ask(E, "LostQuestion") then return { text = G.L.ASKS } end
 end
 
--- state: "none" (no Polestar), "away" (hidden by the player or its full window shows), "paused", "pick" (no guide),
+-- state: "none" (no Polestar), "hidden" (Polestar's own hide: no arrow, no line, no pins), "away" (its full window
+-- shows), "paused" (Polestar's own pause; again = it runs under the hide too), "pick" (no guide),
 -- "ended", "step". A step: at, total, live, title, place, goals = { { i, text, cur, max, pic, now, tick, ticked } }, more, done,
 -- note, next, others, share (0..1), undo, asks
 function G.View()
     local P = G.P()
     if not P then return { state = "none" } end
     local E, UI = P.Engine, P.UI
-    if G.Ask(P, "Hidden") or G.Ask(P, "Get", "ui.shown") then return { state = "away" } end
+    if G.Ask(P, "Hidden") then return { state = "hidden", again = G.Ask(P, "Paused") and true or nil } end
+    if G.Ask(P, "Get", "ui.shown") then return { state = "away" } end
     if G.Ask(P, "Paused") then return { state = "paused" } end
     local guide = G.Ask(E, "GetGuide")
     if type(guide) ~= "table" then return { state = "pick" } end

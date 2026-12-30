@@ -9,6 +9,7 @@ local function pole(steps)
     Polestar = { API = { version = 1, GetProgressSnapshot = function() return { schemaVersion = 1, state = "active", upcoming = { { index = 2, title = "Дальняя застава" } } } end },
         Get = function(k) return set[k] end, Set = function(k, v) set[k] = v for _, fn in ipairs(heard) do fn(k) end end, On = function(_, fn) heard[#heard + 1] = fn end,
         Hidden = function() return state.hidden end, Paused = function() return state.paused end,
+        SetHidden = function(v) state.hidden = v for _, fn in ipairs(heard) do fn("hidden") end end,
         Bindings = { Menu = call("Menu"), Pause = call("Pause") },
         UI = { PlainGoalText = function(g) return g.text end, StepNo = function(i) return i end, StepTotal = function() return 60 end, MapName = function() return "Дуротар" end },
         QoL = { Buttons = { SavedPos = function() return where end, SetPosition = function(p) if W.combat then W.blocked[#W.blocked + 1] = "buttons" end where = p end } },
@@ -70,10 +71,36 @@ end)
 test("guide: its full window and our plate take turns", function()
     local _, G = load()
     Polestar.Set("ui.shown", true) W.Run(.3) same(G.View().state, "away") same(PocketGUIGuide:IsShown(), true, "the button that folds it")
-    state.hidden = true Polestar.Set("x", 1) W.Run(.3) same(PocketGUIGuide:IsShown(), false, "Polestar hidden") state.hidden = nil
+    state.hidden = true Polestar.Set("x", 1) W.Run(.3) same(G.View().state, "hidden", "hidden from Polestar's own menu") same(PocketGUIGuide:IsShown(), true) state.hidden = nil
     Polestar.Set("ui.shown", false) state.none = true Polestar.Set("x", 1) W.Run(.3) same(G.View().state, "pick") same(PocketGUIGuide:IsShown(), true)
     state.none, state.paused = nil, true same(G.View().state, "paused") state.paused = nil
     state.steps = {} same(G.View().state, "ended") Polestar.Set("x", 1) W.Run(.3)
+    forget()
+end)
+test("guide: the two bars hide Polestar, and the plate stays to bring it back", function()
+    local _, G = load()
+    local f, HG = PocketGUIGuide, W.HG
+    local besides = {} local real = W.ns.Map.Beside W.ns.Map.Beside = function(t) besides[#besides + 1] = t or false real(t) end
+    same(f.pause:IsShown(), true) f.dots.scripts.OnClick() same(f.menu:IsShown(), true)
+    for _, fight in ipairs({ false, true }) do
+        if fight then W.Fire("PLAYER_REGEN_DISABLED") W.combat = true W.Run(.3) end
+        f.pause.scripts.OnClick() W.Run(.3)
+        same(state.hidden, true) same(G.View().state, "hidden") same(f:IsShown(), true, "the plate stays") same(f.wide:IsShown(), true)
+        same(f.title:GetText(), G.L.PAUSED) same(f.wide.text:GetText(), G.L.GO_ON) same(f.used < 80, true, "small")
+        for _, gone in ipairs({ "pause", "dots", "step", "prev", "next", "menu" }) do same(f[gone]:IsShown(), false, gone) end
+        same(besides[#besides].list, true, "the quest list comes back under it")
+        same(select(2, PocketGUIQuests:GetPoint()), f.back, "and never over it, in a fight too")
+        f.wide.scripts.OnClick() W.Run(.3)
+        same(state.hidden, false) same(G.View().state, "step") same(f.menu:IsShown(), false) same(besides[#besides].list, false)
+    end
+    W.combat = false W.Fire("PLAYER_REGEN_ENABLED") W.Run(.3)
+    same(#W.blocked, 0)
+    -- its own pause under the hide: one press ends both
+    state.hidden, state.paused = true, true Polestar.Set("x", 1) W.Run(.3) called = {} f.wide.scripts.OnClick() same(state.hidden, false) same(called[1][1], "Pause") state.paused = nil
+    -- a version with only the key binding, and one with neither
+    Polestar.SetHidden, Polestar.Bindings.Hide = nil, function() state.hidden = not state.hidden end
+    Polestar.Set("x", 1) W.Run(.3) f.pause.scripts.OnClick() same(state.hidden, true) G.Hide(true) same(state.hidden, true, "never turned round by a second press") W.Run(.3) f.wide.scripts.OnClick() same(state.hidden, false)
+    Polestar.Bindings.Hide = nil Polestar.Set("x", 1) W.Run(.3) same(f.pause:IsShown(), false) same(f.step:IsShown(), true)
     forget()
 end)
 test("guide: a group question is answered on the plate", function()

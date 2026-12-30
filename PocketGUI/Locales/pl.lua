@@ -66,7 +66,7 @@ ns.T.pl = {
         LEVEL = "poziom %d", SENT = "Wysłano", LOCKED = "Gra nie pozwala teraz pisać.", TIP = "Dotknij: kto jest online", HOW = "Napisz i naciśnij Enter",
     },
     guide = {
-        TITLE = "Poradnik Polestar", STEP = "Krok %d / %d", LOOK = "podgląd dalej", THEN = "Potem: %s", THEN_N = "Potem: %s i jeszcze %d", MORE = "Dalsze cele: %d",
+        TITLE = "Poradnik Polestar", LOOK = "podgląd dalej", THEN = "Potem: %s", THEN_N = "Potem: %s i jeszcze %d", MORE = "Dalsze cele: %d",
         PICK = "Wybierz poradnik", PICK_D = "W Polestar nie jest otwarty żaden poradnik", PAUSED = "Poradnik jest wstrzymany", GO_ON = "Kontynuuj", ENDED = "Ten poradnik jest ukończony", ASKS = "Polestar o coś pyta", ASK_GROUP = "To zadanie dla grupy. Robimy?", ASK_DUNGEON = "Loch: %s. Idziemy?", YES = "Robię", NO = "Pomiń",
         FOLD = "Wróć do małego poradnika", SKIP = "Pomiń", SURE = "Na pewno?", UNDO = "Cofnij", GUIDES = "Poradniki", FULL = "Polestar", DONE = "Gotowe: %d",
         O_goals = "Celów naraz", O_note = "Wskazówka poradnika", O_note_D = "Dwa wiersze, dotknięcie pokazuje całość", O_next = "Co będzie dalej",

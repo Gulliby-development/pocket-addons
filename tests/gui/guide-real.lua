@@ -29,7 +29,7 @@ print("tabs",P.Engine.GetTabs and #P.Engine.GetTabs() , "guide",P.Engine.GetGuid
 local HGROOT=arg[0]:match("^(.*)/tests/gui/[^/]*$").."/PocketGUI/"
 local ns={} local errs={}
 geterrorhandler=function() return function(e) errs[#errs+1]=tostring(e) print("ERR",e) end end
-for _,f in ipairs{"Locales/Locales", "Locales/en", "Locales/ru", "Core","Style","Places","Map/Map","Map/Auras","Map/Quests","Guide/Read","Guide/Guide"} do assert(loadfile(HGROOT..f..".lua"))("PocketGUI",ns) end
+for _,f in ipairs{"Locales/Locales", "Locales/en", "Locales/ru", "Core","Style","Places","Map/Map", "Map/Menu", "Map/Friends", "Map/Auras","Map/Quests","Guide/Read", "Guide/Arrow", "Guide/Guide"} do assert(loadfile(HGROOT..f..".lua"))("PocketGUI",ns) end
 PocketGUIDB=nil
 stub.fire("ADDON_LOADED","PocketGUI") stub.fire("PLAYER_LOGIN") stub.fire("PLAYER_ENTERING_WORLD") stub.advance(3)
 local HG,G=ns.HG,ns.Guide
@@ -42,9 +42,11 @@ P.Bindings.Next() stub.advance(1) txt(G.View())
 P.Engine.LookAt(P.Engine.GetLiveStep()) stub.advance(1)
 local w=stub.world
 for _,q in ipairs{6365,844,869} do w.accept(q,{{required=7,fulfilled=2}},"q"..q) stub.advance(1) txt(G.View()) end
-P.Engine.Skip() stub.advance(1) txt(G.View()) P.Engine.UndoSkip() stub.advance(1) txt(G.View())
+P.Engine.Skip() stub.advance(1) txt(G.View()) if P.Engine.UndoSkip then P.Engine.UndoSkip() end stub.advance(1) txt(G.View())
 for i=1,8 do P.Engine.Skip() stub.advance(.5) txt(G.View()) end
 for id in (arg[4] or ""):gmatch("[^,]+") do P.Engine.SetGuide(id) stub.advance(1) txt(G.View()) end
+PocketGUIGuide.pause:GetScript("OnClick")() stub.advance(1) print("hide",G.View().state,"plate",PocketGUIGuide:IsShown(),"arrow gone",P.ArrowHidden())
+PocketGUIGuide.wide:GetScript("OnClick")() stub.advance(1) print("unhide",G.View().state,"hidden",P.Hidden(),"arrow gone",P.ArrowHidden())
 P.Set("ui.shown",true) stub.advance(1) print(G.View().state,PocketGUIGuide:IsShown())
 HG.SetPart("guide",false) stub.advance(1) print("after off",P.Get("ui.shown"),stub.json(P.Get("nav.arrowPos")),stub.json(P.QoL.Buttons.SavedPos()),P.Get("qol.hideButtonsWithGuide"),P.Get("qol.targetSimple"),next(HG.DB("guide").kept))
 print("errors",#errs)
