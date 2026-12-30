@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.1 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.3.4 by tools/neats/build_gather.py. Do not edit by hand.
 -- The loops and the places of Data.lua in world yards: decoding, where along a loop a spot lies and what
 -- comes next. The path format, Locate and PointAt are taken from NodeRadar 3.25.1
 -- (Copyright (C) 2026 ThPi), used under the GNU General Public License v3 or later, the licence

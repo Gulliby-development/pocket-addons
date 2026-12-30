@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.1 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.3.4 by tools/neats/build_gather.py. Do not edit by hand.
 -- Following a loop: the stops, which one is next, what was gathered, the game's waypoint on the
 -- next stop. Where the player is on the loop and which way they walk it follows NodeRadar's
 -- Farm.lua by ThPi (GNU GPL v3 or later, the licence of this repository).
