@@ -470,6 +470,12 @@ test("setup: map, chat, quests and guide leave no gap at the edges, the group st
     for _, k in ipairs({ "map", "quests", "guide", "tracker" }) do if all[k] then same(all[k].x + all[k].w, 1024, k) end end
     same(all.map.y, 0) same(all.chat.x, 6, "the plate behind the chat is 6 wider") same(all.chat.y, 26, "and 26 higher")
     same(all.party.x, 49) same(all.raid.x, 49)
+    -- the pet: our 101x25 box in the middle of the game's frame, the mood mark right of it. Under his own health,
+    -- over two rows of supplies (692), clear of the pad's cross (370)
+    local pet, me = all.pet, all.player
+    local left, top = pet.x + (pet.w - 101) / 2, pet.y + (pet.h - 25) / 2
+    same(pet.at, me.at, "both go with the middle") same(math.abs(left - (me.x + (me.w - 200) / 2)) <= 1, true, "in line with the health")
+    same(top >= me.y + (me.h + 62) / 2, true, "under it") same(top + 25 <= 692, true, "over the supplies") same(left + 101 + 22 < 370, true, "left of the cross")
     same(all.buffs.x + all.buffs.w <= 1024 - all.map.w * all.map.start, true, "the buffs stay clear of the map")
 end)
 

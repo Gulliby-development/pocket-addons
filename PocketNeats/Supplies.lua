@@ -159,6 +159,12 @@ function S.List()
     return list
 end
 
+-- Icons in a row. Beside the XP bar never more than two rows: a third one would lie on the pet and the health over it.
+function S.Per(n)
+    if S.moving or PN.db.stripWhere == "own" then return PN.db.stripRow end
+    return math.max(PN.db.stripRow, math.ceil(n / 2))
+end
+
 -- The bottom right corner of the strip, from the top left corner of the screen
 function S.Corner()
     local high = UIParent:GetHeight()
@@ -286,7 +292,7 @@ function S.Draw()
         build()
     end
     local k = PN.db.stripSize / 100
-    local per = PN.db.stripRow
+    local per = S.Per(#list)
     f:SetShown(#list > 0)
     f:EnableMouse(S.moving and true or false)
     local ready

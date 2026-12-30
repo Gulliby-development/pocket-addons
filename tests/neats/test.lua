@@ -259,6 +259,9 @@ eq(b3.count.text, 3, "counts go on") eq(PN.S.list[2].on, true, "a buff not liste
 W.auras = { W.Hide({}) } W.Run(2) clean() W.combat = false W.Fire("PLAYER_REGEN_ENABLED") W.Run(1) ok(S.List()[3].id == 118, "hidden after it too: as before") W.auras = {} W.Run(1) eq(PocketNeatsNext.attrs.item, "item:2457", "really gone: first again") clean()
 -- a second row over the first; what this hero cannot use stays away
 put(1251, 6) put(2455, 1) W.uses[2455] = "Мана" eq(#S.List(), 5, "five") eq(PocketNeatsBuff4.point[5], 36, "the fourth above") eq(PocketNeatsBuff4.point[4], 0, "at the bar again")
+-- beside the bar never a third row: the pet stands over the strip
+eq(S.Per(6), 3, "two rows of three") eq(S.Per(7), 4, "wider, not higher") eq(S.Per(12), 6, "the most there is")
+PN.db.stripWhere = "own" eq(S.Per(12), 3, "a place of his own: as he set it") PN.db.stripWhere = "bar"
 W.items[900].sub = 4 ok(not keys():find("2862"), "a sharpening stone is not for a mace") W.weapon = nil W.Run(1) W.weapon = 900 W.items[900].sub = 7
 -- its settings and its place
 V.Open(V.SETTINGS_TAB) go("Полоска расходников") W.Pad("PAD1") ok(not S.f.shown, "off") W.Pad("PAD1") ok(S.f.shown, "on")

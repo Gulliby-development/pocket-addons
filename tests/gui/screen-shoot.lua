@@ -114,7 +114,8 @@ UnitChannelInfo = function() end
 UnitCastingDuration, UnitChannelDuration = function() return "cast" end, function() return "channel" end
 local FACE = { PALADIN = { .96, .55, .73 }, WARRIOR = { .78, .61, .43 }, PRIEST = { .9, .9, .95 }, MAGE = { .25, .78, .92 }, HUNTER = { .67, .83, .45 } }
 SetPortraitTexture = function(t, x) t:SetTexture(ROUND) local c = FACE[world[x] and world[x].class] or { .45, .36, .28 } t:SetVertexColor(c[1] * .5, c[2] * .5, c[3] * .5, 1) end
-HasPetUI, GetComboPoints = function() return false, false end, function() return 0 end
+C_PetInfo = { GetPetHappiness = function() return world.pet and 3 end }
+HasPetUI, GetComboPoints = function() return world.pet ~= nil, world.pet ~= nil end, function() return 0 end
 UnitXP, UnitXPMax, GetXPExhaustion = function() return 9400 end, function() return 21300 end, function() return 5200 end
 UnitThreatSituation = function() return 3 end
 GameRulesUtil = { IsPlayerAtEffectiveMaxLevel = function() return false end }
@@ -345,6 +346,7 @@ if Polestar then
     HG.DB("guide").goals = 3 world.target, world.targettarget = nil, nil TargetFrame:Hide() TargetFrameToT:Hide() W.Fire("PLAYER_TARGET_CHANGED") HG.DB("guide").quests = "under" ns.Guide.Soon() guide(2) save("guide-quests") HG.DB("guide").quests = "hide"
 end
 world.target, world.targettarget = BOAR, world.player both()
+world.pet = { name = "Серый волк", level = 20, hp = 610, max = 740, power = 100, pmax = 100 } PetFrame:Show() -- in every picture from here on
 W.Coin(1874) W.Loot(2589, 23) W.Run(20)
 world.player.cast = { "Свет небес", "Spell_Holy_HolyBolt", (GetTime() - 1.2) * 1000, (GetTime() + 1.6) * 1000 }
 W.Fire("UNIT_SPELLCAST_START", "player") save("solo")

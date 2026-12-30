@@ -6,7 +6,7 @@ local HG, U, L = ns.HG, ns.Setup, ns.Setup.L
 local Y = {}
 U.Layout = Y
 Y.NAME = "Pocket GUI"
-Y.V = 12 -- raise it when what we write into the layout changes: the player is then asked to put it on again
+Y.V = 13 -- raise it when what we write into the layout changes: the player is then asked to put it on again
 
 -- key, system and index of the game's Edit Mode, its box on the 1024 by 768 board (the frame's real size at 100%,
 -- which is bigger than what one sees of it), size = { setting, lowest, step, highest } in percent, set = other settings.
@@ -24,7 +24,8 @@ Y.GAME = {
     { key = "target", system = "UnitFrame", index = { UF, "Target" }, x = 658, y = 565, w = 232, h = 100, at = "BOTTOM", size = UNIT, set = { { US, "BuffsOnTop", 1 } } },
     { key = "focus", system = "UnitFrame", index = { UF, "Focus" }, x = 800, y = 375, w = 232, h = 100, at = "BOTTOM", size = UNIT,
         set = { { US, "UseLargerFrame", 1 }, { US, "BuffsOnTop", 1 } } },
-    { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 60, y = 676, w = 120, h = 49, at = "BOTTOM", size = UNIT },
+    -- under the player's health: our box (101 by 25) stands in the middle of the game's frame, its left edge on the health's
+    { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 142, y = 639, w = 120, h = 49, at = "BOTTOM", size = UNIT },
     { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 49, y = 192, w = 128, h = 280, size = UNIT,
         -- the gamepad interface draws a party as raid style frames whatever this says: so as big as our boxes (the sliders count
         -- in steps of 2 from 72 and 36), under each other, no rim
