@@ -35,6 +35,8 @@ ns.T.pt = {
     MY_PLACES = "meus lugares >", WHERE_FARMED = "Onde você farmou", SESSION = "Sessão, %s", PICK_TITLE = "O que coletar na rota", CHANGE = "Mudar", DETAILS = "Detalhes",
     BY_FIGHTS = "Por combate", ON_SCREEN = "Na tela", TO_SCREEN = "Pôr na tela", AT_AUCTION = "Leilão", AT_VENDOR = "Comerciante", BY_SUM = "Por total", BY_HOUR = "Por hora",
     GO_ON = "Continuar", PAUSE = "Pausa", SURE = "Certeza?", NEW_SESSION = "Nova sessão", SKILL_FIRST = "Perícia antes", GOLD_FIRST = "Ouro antes", ON_MAP = "No mapa", BACK = "Voltar",
+    FEED = "Lista de saque", FEED_SHOW = "Mostrar a lista de saque", FEED_NOTE = "O que acabou de ser saqueado, por alguns segundos", FEED_RIVAL = "%s mostra a própria lista", FEED_PLACE = "Lugar da lista", FEED_HERO = "sobre o herói", FEED_SIZE = "Tamanho da lista", FEED_MOVE = "Mover a lista",
+    MOVE_FEED = "Mova a lista de saque com o direcional ou o dedo", FEED_MONEY = "Dinheiro", FEED_QUEST = "Item de missão", FEED_SELL = "Nenhuma missão pede, venda", FEED_BETTER = "Melhor que o equipado", FEED_BAGS = "Nas bolsas: %d", FEED_JUNK = "Tralha", FEED_TOTAL = "Total",
     CLOSE = "Fechar", MOVE_FARM = "Mova o painel de farm com o direcional ou o dedo", MOVE_GATHER = "Mova o painel de coleta com o direcional ou o dedo",
     MOVE_STRIP = "Mova a faixa de consumíveis com o direcional ou o dedo", DAMAGE_METER = "Medidor de dano", KEY_TOGGLE = "Abrir o medidor de combate", KEY_FARM = "Abrir o farm",
     KEY_GATHER = "Coleta: seguir a rota ou parar", KEY_NEXT = "Próximo consumível", SLASH_SET = "opcoes", SLASH_FARM = "farmar", SLASH_GATHER = "coleta", SLASH_TEST = "exemplo",

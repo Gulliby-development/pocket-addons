@@ -59,6 +59,8 @@ end
 local function plate() P.Draw() end
 local S = PN.S
 local function strip() S.Draw() end
+local R = PN.R
+local function feed() R.Draw() end
 V.SETTINGS = {
     { L.COMBAT, head = true },
     { L.METER, function() return yes(PN.db.meter) end, flip("meter", function() V.Commands() redraw() end) },
@@ -98,6 +100,13 @@ V.SETTINGS = {
     farmRow(L.REPAIRS_OFF, "deductRepairs"),
     farmRow(L.CONS_OFF, "deductConsumables", L.CONS_OFF_D),
     farmRow(L.MAIL, "mail", L.MAIL_D),
+    { L.FEED, head = true },
+    { L.FEED_SHOW, function() return R.Rival() and L.YIELDS or yes(PN.db.feedOn) end, flip("feedOn", feed),
+        note = function() return R.Rival() and L.FEED_RIVAL:format("Gulli Loot") or L.FEED_NOTE end },
+    { L.FEED_PLACE, function() return PN.db.feedWhere == "own" and L.OWN_PLACE or L.FEED_HERO end,
+        function() PN.db.feedWhere = PN.db.feedWhere == "own" and "hero" or "own" feed() end },
+    { L.FEED_SIZE, function() return PN.db.feedSize .. "%" end, size("feedSize", feed) },
+    { L.FEED_MOVE, function() return "" end, function() V.StartMove("feed") end },
     { L.GATHER, head = true },
     { L.GROUND, GH.GroundText, function() GH.SetGround(not GH.Ground()) end, note = function()
         local st = PN.Gather.GroundState()
@@ -673,6 +682,8 @@ local MOVES = {
         text = L.MOVE_FARM, frame = function() return P.f end, place = P.Place, draw = P.Draw },
     gather = { x = "gatherX", y = "gatherY", where = "gatherWhere", auto = "bags", size = "gatherSize", wide = GP.WIDE, high = GP.HIGH,
         text = L.MOVE_GATHER, frame = function() return GP.f end, place = GP.Place, draw = GP.Draw },
+    feed = { x = "feedX", y = "feedY", where = "feedWhere", auto = "hero", size = "feedSize", wide = R.WIDE, high = R.HIGH,
+        text = L.MOVE_FEED, frame = function() return R.f end, place = R.Place, draw = R.Draw },
     strip = { x = "stripX", y = "stripY", where = "stripWhere", auto = "bar", size = "stripSize", wide = S.CELL, high = S.HIGH,
         text = L.MOVE_STRIP, frame = function() return S.f end, place = S.Place, draw = S.Draw,
         -- its place is that of the first icon, at the right end of the lowest row
@@ -684,6 +695,7 @@ function V.StartMove(kind)
     V.was = { PN.db[m.x], PN.db[m.y] }
     if PN.db[m.where] ~= "own" then PN.db[m.x], PN.db[m.y] = m.place() end
     V.moving, M.moving, P.moving, S.moving, GP.moving = m, kind == "meter" or nil, kind == "farm" or nil, kind == "strip" or nil, kind == "gather" or nil
+    R.moving = kind == "feed" or nil
     win.box:Hide()
     win.move.text:SetText(m.text)
     win.move:Show()
@@ -706,7 +718,7 @@ function V.StartMove(kind)
 end
 function V.EndMove(save)
     local m = V.moving
-    V.moving, M.moving, P.moving, S.moving, GP.moving = nil, nil, nil, nil, nil
+    V.moving, M.moving, P.moving, S.moving, GP.moving, R.moving = nil, nil, nil, nil, nil, nil
     if save then PN.db[m.where] = "own" else PN.db[m.x], PN.db[m.y] = V.was[1], V.was[2] end
     win.move:Hide()
     win.box:Show()
@@ -729,10 +741,11 @@ function V.Move(k)
     m.draw()
 end
 
--- The same four in Pocket GUI's editor, when it has one for others. The places stay ours, so they are the same without it.
+-- The same five in Pocket GUI's editor, when it has one for others. The places stay ours, so they are the same without it.
 local SHARED = {
     { "meter", L.DAMAGE_METER, "Interface\\Icons\\Ability_DualWield", "meter" },
     { "farm", L.FARM, F.GOLD_ICON, "farmOn" },
+    { "feed", L.FEED, "Interface\\Icons\\INV_Misc_Bag_10", "feedOn" },
     { "gather", L.GATHER, "Interface\\Icons\\INV_Misc_Herb_07", "gatherOn" },
     { "strip", L.SUPPLIES, "Interface\\Icons\\INV_Potion_60", "strip" },
 }

@@ -6,7 +6,7 @@ Three World of Warcraft addons for WoW Forever on a handheld console with a game
 |---|---|---|
 | **Pocket GUI** | The screen itself: unit frames, bars, chat with counts of unread messages, map with a menu of addon buttons and online friends, quests, nameplates. You can move every part. | `/pg` |
 | **Pocket Helper** | The routine: puts on upgrades, sells junk, posts at the auction house, finds a dungeon group, takes quests. | `/ph` or the minimap button |
-| **Pocket Neats** | A combat meter, damage numbers with icons, a farm counter, gathering routes, a strip of consumables. | `/pn` or a tap on the counter |
+| **Pocket Neats** | A combat meter, damage numbers with icons, a farm counter, a loot feed, gathering routes, a strip of consumables. | `/pn` or a tap on the counter |
 
 They are made on a 4:3 screen (1024x768) with the game's gamepad interface. Pocket GUI also has a 16:9 layout, which nobody has seen on a real 16:9 console yet. They are young: expect rough edges. They speak English, Deutsch, Español, Français, Polski, Português, Русский and 中文, and follow the language of the game.
 
