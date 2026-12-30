@@ -119,7 +119,8 @@ HasPetUI, GetComboPoints = function() return world.pet ~= nil, world.pet ~= nil 
 UnitXP, UnitXPMax, GetXPExhaustion = function() return 9400 end, function() return 21300 end, function() return 5200 end
 UnitThreatSituation = function(u) return (u == "player" and not (IsInGroup and IsInGroup()) or u == "party2" or u == "raid10" or u:find("^target")) and 3 or 0 end
 GameRulesUtil = { IsPlayerAtEffectiveMaxLevel = function() return false end }
-local forms = { { "Spell_Holy_DevotionAura", false }, { "Spell_Holy_AuraOfLight", true }, { "Spell_Holy_MindSooth", false } }
+local forms = { { "Spell_Holy_SealOfProtection", false }, { "Spell_Holy_AuraOfLight", true }, { "Spell_Holy_MindSooth", false },
+    { "Spell_Shadow_SealOfKings", false }, { "Spell_Frost_WizardMark", false }, { "Spell_Fire_SealOfFire", false } }
 GetNumShapeshiftForms = function() return #forms end
 GetShapeshiftFormInfo = function(i) local f = forms[i] if f then return I .. f[1], f[2], true, 100 + i end end
 GetShapeshiftFormCooldown = function() return 0, 0, 1 end
