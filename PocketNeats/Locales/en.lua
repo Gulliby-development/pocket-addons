@@ -17,6 +17,7 @@ ns.T.en = {
     MAIL = "Count mail and auction", MAIL_D = "Usually off: that is no loot", GROUND = "Draw on the ground", GROUND_NONE = "The height data is not installed, all else works",
     GROUND_D = "Off: only the plate, the minimap and the map, easier for the handheld", PRICE = "Price over the target",
     PRICE_D = "What a vein or an herb brings on average",
+    PING = "Flash beside a find", PING_D = "A blue flash and a sound when something from your list is near",
     HIGH = "Places above my skill", HIGH_D = "Also show what you cannot gather yet", PINS = "Rings on the minimap", GATHER_PLATE = "Gathering plate",
     GATHER_PLATE_D = "Shown only while gathering is on", GATHER_PLACE = "Place of the gathering plate", OVER_FARM = "over the farm plate", GATHER_SIZE = "Size of the gathering plate",
     GATHER_MOVE = "Move the gathering plate", SUPPLIES = "Consumables", STRIP = "Consumables strip", STRIP_D = "Left of the XP bar, a tap uses one", STRIP_WHAT = "What to show",

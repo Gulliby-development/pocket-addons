@@ -10,9 +10,11 @@ ns.Host = H
 local FAR = 600     -- yards off the loop in another zone: travelling, not gathering
 
 ns.paused = true
-for k, v in pairs({ mapLoop = false, near = false, swap = false, live = false, tellTrack = false, tellTrainer = false }) do
+for k, v in pairs({ mapLoop = false, near = false, swap = false, live = false, ping = true, tellTrack = false, tellTrainer = false }) do
     ns.DEFAULTS[k] = v
 end
+-- the gamepad interface has the game pick what is near by itself: the flash needs no setting of ours
+ns.PING_ALONE = true
 
 local function places(n) return L.NEAR_N:format(n) end
 
@@ -42,6 +44,7 @@ local function apply()
     if ns.paused and (H.away or not H.On()) then ns.GroundDone() end
     ns.GroundApply()
     ns.CircleApply()
+    ns.PingApply()
     ns.PinsChanged()
 end
 local ticker
@@ -378,7 +381,7 @@ end
 local function skills()
     H.Stale()
     ns.ForgetSkills()
-    if H.On() then ns.Changed(true) ns.GroundApply() ns.CircleApply() end
+    if H.On() then ns.Changed(true) ns.GroundApply() ns.CircleApply() ns.PingApply() end
 end
 PN.On("PLAYER_ENTERING_WORLD", function()
     if not ns.db then return end

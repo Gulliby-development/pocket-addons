@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.4.0 by tools/neats/build_gather.py. Do not edit by hand.
 local ns = select(2, ...).PN.Gather
 
 -- What a node gives, for the gold per hour of the zones (Gold.lua). By node key: how much of a place it

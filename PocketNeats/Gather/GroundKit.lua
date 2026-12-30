@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.4.0 by tools/neats/build_gather.py. Do not edit by hand.
 -- Drawing on the ground: what the files after this one ask of the rest of the module. They are taken from
 -- NodeRadar 3.25.1, Copyright (C) 2026 ThPi (GNU GPL v3 or later, the licence of this repository), and speak to the
 -- tables of that addon; here those questions get our answers: the loop followed (Loop.lua), the known places near

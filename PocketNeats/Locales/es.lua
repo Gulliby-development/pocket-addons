@@ -17,6 +17,7 @@ ns.T.es = {
     MAIL = "Contar correo y subasta", MAIL_D = "Normalmente apagado: no es botín", GROUND = "Dibujar en el suelo", GROUND_NONE = "Faltan los datos de altura, lo demás funciona",
     GROUND_D = "Apagado: solo placa, minimapa y mapa, más ligero para la consola", PRICE = "Precio sobre el destino",
     PRICE_D = "Lo que da de media una veta o una hierba",
+    PING = "Destello junto al hallazgo", PING_D = "Destello azul y sonido cuando algo de tu lista está cerca",
     HIGH = "Puntos por encima de mi habilidad", HIGH_D = "Muestra también lo que aún no puedes recoger", PINS = "Anillos en el minimapa", GATHER_PLATE = "Placa de recolección",
     GATHER_PLATE_D = "Se ve solo con la recolección activa", GATHER_PLACE = "Lugar de la placa de recolección", OVER_FARM = "sobre la de farmeo", GATHER_SIZE = "Tamaño de la placa de recolección",
     GATHER_MOVE = "Mover la placa de recolección", SUPPLIES = "Consumibles", STRIP = "Barra de consumibles", STRIP_D = "A la izquierda de la barra de PX, un toque lo usa", STRIP_WHAT = "Qué mostrar",

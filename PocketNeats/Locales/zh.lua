@@ -17,6 +17,7 @@ ns.T.zh = {
     MAIL = "计入邮件和拍卖", MAIL_D = "通常关闭：这不是战利品", GROUND = "在地面上绘制", GROUND_NONE = "缺少高度数据，其他功能正常",
     GROUND_D = "关闭：只有面板、小地图和地图，掌机更轻松", PRICE = "目标上的价格",
     PRICE_D = "矿脉或草药的平均收益",
+    PING = "发现时闪光", PING_D = "清单中的东西在附近时发出蓝光和提示音",
     HIGH = "超出我技能的采集点", HIGH_D = "也显示还不能采集的", PINS = "小地图上的圆环", GATHER_PLATE = "采集面板",
     GATHER_PLATE_D = "仅在采集开启时显示", GATHER_PLACE = "采集面板的位置", OVER_FARM = "在刷金面板上方", GATHER_SIZE = "采集面板的大小",
     GATHER_MOVE = "移动采集面板", SUPPLIES = "消耗品", STRIP = "消耗品栏", STRIP_D = "在经验条左侧，点击使用", STRIP_WHAT = "显示什么",
