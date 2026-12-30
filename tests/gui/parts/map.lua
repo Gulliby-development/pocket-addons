@@ -193,3 +193,17 @@ test("map: stands back for EllesmereUI", function()
     same(load().State("map"), "clash") same(ObjectiveTrackerFrame.alpha, 1) same(Minimap.mask, nil)
     W.addons.EllesmereUIQuestTracker = nil
 end)
+test("map: into the corner of the screen, and back", function()
+    local at = { "BOTTOM", "container", "BOTTOM", 3, 4 }
+    local function start(db)
+        return W.Load({ parts = { map = db } }, function() game() Minimap.point = at end)
+    end
+    local function stands() return table.concat({ tostring(Minimap.point[1]), tostring(Minimap.point[2] == MinimapCluster), tostring(Minimap.point[4]), tostring(Minimap.point[5]) }, " ") end
+    local HG = start({ header = false })
+    same(stands(), "TOPRIGHT true 0 0")
+    HG.DB("map").header = true HG.Refresh("map") same(stands(), "BOTTOM false 3 4", "the game's line over the map needs its room")
+    HG.DB("map").header = false HG.Refresh("map") same(stands(), "TOPRIGHT true 0 0")
+    HG.SetPart("map", false) same(stands(), "BOTTOM false 3 4", "given back")
+    W.combat = true HG.SetPart("map", true) MinimapCluster.UpdateMinimapConfig() same(stands(), "BOTTOM false 3 4", "nothing moves in a fight")
+    W.combat = false W.Fire("PLAYER_REGEN_ENABLED") same(stands(), "TOPRIGHT true 0 0", "after it")
+end)

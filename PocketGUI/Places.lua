@@ -103,7 +103,7 @@ function HG.Low(key, point, y, scale)
     if not (top and foot and a and b and b > 0) then return y end
     foot = foot * a / b
     if foot < top * .55 then return y end -- the map stands somewhere else
-    return foot - top - 20
+    return foot - top - 16
 end
 -- and its right edge is the map's right edge
 function HG.Right(key, point, x, scale)

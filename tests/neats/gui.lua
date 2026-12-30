@@ -31,14 +31,14 @@ local folded, shows, places = true, true, {}
 local own = W.Place("PocketGUIXP", 300, 16, 398, 18)
 PocketGUI = { api = 1, ChatFolded = function() return folded end, XPBar = function() if shows then return own end end,
     Place = function(p) places[#places + 1] = p end }
-eq(chat(), "truetruetrue", "its chat") local x, y = M.Place() eq(x, 12, "in the chat's corner") eq(y, 12, "at the very top") ok(M.Visible(), "shows")
+eq(chat(), "truetruetrue", "its chat") local x, y = M.Place() eq(x, 0, "in the chat's corner") eq(y, 0, "at the very top") ok(M.Visible(), "shows")
 -- open, it hides the counter, whichever of its windows is up (the first one goes when another tab is chosen)
 local cf = ChatFrame1
 folded = false
 for i, at in ipairs({ 622, 40, false }) do
     ChatFrame1 = at and W.Place("ChatFrame1", 12, at, 380, 112) or nil
     W.Run(.5) ok(not M.Visible() and not M.f:IsShown(), "its chat is open: no counter, case " .. i)
-    x, y = M.Place() eq(x + y, 24, "and its place stays the corner, case " .. i)
+    x, y = M.Place() eq(x + y, 0, "and its place stays the corner, case " .. i)
 end
 db.where = "own" ok(M.Visible(), "at a place of its own it stays") db.where = "chat"
 ChatFrame1 = cf folded = true
@@ -65,9 +65,9 @@ do
     UIParent.GetWidth = function() return w + 340 end
     eq(P.Place(), near + 170, "farm beside the middle") eq(S.Corner(), far + 170, "strip too")
     PocketGUI.State = function(k) return k == "units" and "on" or "off" end
-    eq(M.Place(), 12, "the counter at the very edge") eq(GP.Place(), 88, "gathering too")
-    PocketGUI.Inset = function() return 170 end eq(M.Place(), 182, "or at the layout's edge") eq(GP.Place(), 258, "gathering too")
-    PocketGUI.Inset = function() return W.Hide(5) end eq(M.Place(), 12, "an odd answer is none")
+    eq(M.Place(), 0, "the counter at the very edge") eq(GP.Place(), 88, "gathering too")
+    PocketGUI.Inset = function() return 170 end eq(M.Place(), 170, "or at the layout's edge") eq(GP.Place(), 258, "gathering too")
+    PocketGUI.Inset = function() return W.Hide(5) end eq(M.Place(), 0, "an odd answer is none")
     PocketGUI.Inset, PocketGUI.State, UIParent.GetWidth, shows = nil, nil, wide, true clean()
 end
 

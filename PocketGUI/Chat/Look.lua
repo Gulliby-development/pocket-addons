@@ -27,6 +27,27 @@ local SIDE = { "ChatFrameMenuButton", "ChatFrameChannelButton", "QuickJoinToastB
 local bright, fonts = setmetatable({}, { __mode = "k" }), {}
 local mouse = {} -- side button -> it took touches
 
+-- The game keeps its chat 32 from the left edge and 60 from the top, for its own buttons and tabs: ours goes into the corner
+local clamp, ourClamp = nil, false -- the insets the game asked for
+local corner
+function corner(want)
+    local f = ChatFrame1
+    if not (f.SetClampRectInsets and f.GetClampRectInsets) then return end
+    if clamp == nil then
+        clamp = { f:GetClampRectInsets() }
+        hooksecurefunc(f, "SetClampRectInsets", function(_, ...)
+            if ourClamp then return end
+            clamp = { ... }
+            if on then corner(true) end
+        end)
+    end
+    local l, r, t, b = 0, 0, 0, 0
+    if not want then
+        l, r, t, b = unpack(clamp, 1, 4)
+        l, r, t, b = HG.Num(l) or 0, HG.Num(r) or 0, HG.Num(t) or 0, HG.Num(b) or 0
+    end
+    ourClamp = true f:SetClampRectInsets(l, r, t, b) ourClamp = false
+end
 local function strip()
     for i = 1, HG.Num(NUM_CHAT_WINDOWS) or 10 do
         local name = "ChatFrame" .. i
@@ -94,6 +115,7 @@ function Chat.Look()
     if not plate then build() hooksecurefunc(ChatFrame1, "AddMessage", wake) end
     on = true
     wake()
+    corner(true)
     strip()
     Chat.LookFollow()
 end
@@ -105,6 +127,7 @@ end
 function Chat.LookOff() on = false end -- before the chat is given back, so its tabs get their own alpha
 function Chat.Plain()
     on = false
+    if clamp then corner(false) end
     for r, a in pairs(was) do was[r] = nil r:SetAlpha(a) end
     for b, took in pairs(mouse) do mouse[b] = nil b:EnableMouse(took) end
     for f, was in pairs(fonts) do fonts[f] = nil if was[1] then f:SetFont(was[1], was[2] or 14, was[3] or "") end end

@@ -201,8 +201,26 @@ local function shape(square)
     if lib and lib.SetButtonRadius then pcall(lib.SetButtonRadius, lib, lib.radius or 5) end
 end
 
+-- The map stands in the middle of a bigger frame of the game, which leaves a gap to the edges of the screen: it goes into
+-- the frame's corner. Not with the game's line over the map, which needs that room.
+local stood -- where the game had it
+local function corner(want)
+    local c = MinimapCluster
+    if not (c and Minimap.GetPoint) or want == (stood ~= nil) then return end
+    HG.AfterCombat("map:corner", function()
+        want = on and M.db ~= nil and not M.db.header
+        if want == (stood ~= nil) then return end
+        local at = stood or { "TOPRIGHT", c, "TOPRIGHT", 0, 0 }
+        stood = want and { Minimap:GetPoint(1) } or nil
+        if want and not stood[1] then stood = nil return end
+        Minimap:ClearAllPoints()
+        Minimap:SetPoint(unpack(at, 1, 5))
+        HG.Lay("guide") HG.Lay("quests") -- they stand under the map
+    end)
+end
 local function look()
-    if not on then return end
+    if not (on and M.db) then return end
+    corner(not M.db.header)
     Minimap:SetMaskTexture(S.FLAT)
     each(round(), 4, fade)
     if M.db.header then each(header(), 6, back) else each(header(), 6, fade, true) end
@@ -231,6 +249,7 @@ local function square(want)
         M.Friends.Button(over, false)
         M.Close()
         for r in pairs(faded) do back(r) end
+        corner(false)
         over:Hide()
     end
 end

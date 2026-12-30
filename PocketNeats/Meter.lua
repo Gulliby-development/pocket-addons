@@ -28,7 +28,7 @@ end
 function M.Place()
     if PN.db.where == "own" or M.moving then return PN.db.x, PN.db.y end
     local _, known, gui = PN.ChatFolded()
-    if gui then return 12 + PN.Inset(), 12 end                   -- its tabs fold too: the corner is free
+    if gui then return PN.Inset(), 0 end                         -- its tabs fold too: the corner is free
     return 2, known and (PN.TabsBottom() or 29) + 5 or 205       -- without a chat that folds it stands under the chat
 end
 

@@ -101,12 +101,12 @@ test("setup: our layout is made from the gamepad preset and the former one comes
     same(p.anchorInfo.relativeTo, "UIParent") same(p.isInDefaultPosition, false) same(p.anchorInfo.point, "BOTTOM")
     same(p.anchorInfo.offsetX, 135 + 116 - 512) same(p.anchorInfo.offsetY, 768 - 565 - 100)
     local c = system(l, 8) if c and setting(c, 0) then same(setting(c, 0) * 100 + setting(c, 1), 380, "the width of the chat") end
-    same(setting(p, 0), 1) same(setting(system(l, 2), 2), 3) -- the map at 80%
+    same(setting(p, 0), 1) same(setting(system(l, 2), 2), 4) -- the map at 90%
     local d = system(l, 6, 2)
     same(d.anchorInfo.point, "BOTTOM") same(setting(d, 2), 0, "from the middle to the left") same(setting(d, 1), 1) same(setting(d, 4), 5)
     local b = system(l, 6, 1)
-    same(b.anchorInfo.point, "TOPRIGHT") same(b.anchorInfo.offsetX, -174) same(setting(b, 3), 7, "seven a row, the next row under it") same(setting(b, 1), 0) same(setting(b, 2), 0)
-    local g = system(l, 3, 4) same(g.anchorInfo.point .. g.anchorInfo.offsetX, "LEFT39", "the party stands off the edge")
+    same(b.anchorInfo.point, "TOPRIGHT") same(b.anchorInfo.offsetX, -179) same(setting(b, 3), 7, "seven a row, the next row under it") same(setting(b, 1), 0) same(setting(b, 2), 0)
+    local g = system(l, 3, 4) same(g.anchorInfo.point .. g.anchorInfo.offsetX, "LEFT49", "the party stands off the edge")
     same(system(l, 13).anchorInfo.relativeTo, "Other") -- the micro menu stays as the game has it
     for _, s in ipairs(l.systems) do if s.system == 30 then same(setting(s, 0), 1) same(setting(s, 2), 1, "only the pad's active set") l.pad = true end end
     same(l.pad, true)
@@ -459,6 +459,18 @@ test("setup: one line at the top when the game's frames are not where they shoul
     f.close:GetScript("OnClick")(f.close) same(f:IsShown(), false) U.Strip() same(f:IsShown(), false, "away until the next login")
     W.Fire("DISPLAY_SIZE_CHANGED") W.Run(.5) same(f:IsShown(), true, "but not for a new screen")
     forget()
+end)
+
+test("setup: map, chat, quests and guide leave no gap at the edges, the group stands away", function()
+    editMode()
+    local HG, U = load()
+    local all = {}
+    for _, p in ipairs(HG.PlaceList()) do all[p.key] = p end
+    for _, g in ipairs(U.Layout.GAME) do all[g.key] = all[g.key] or g end
+    for _, k in ipairs({ "map", "quests", "guide", "tracker" }) do if all[k] then same(all[k].x + all[k].w, 1024, k) end end
+    same(all.map.y, 0) same(all.chat.x, 6, "the plate behind the chat is 6 wider") same(all.chat.y, 26, "and 26 higher")
+    same(all.party.x, 49) same(all.raid.x, 49)
+    same(all.buffs.x + all.buffs.w <= 1024 - all.map.w * all.map.start, true, "the buffs stay clear of the map")
 end)
 
 test("setup: the middle stays in the middle and the edges at the edges on a wide screen", function()

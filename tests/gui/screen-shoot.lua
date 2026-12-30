@@ -155,7 +155,7 @@ PocketGUIDB = db db.tight = WIDE == "tight" or nil
 HG.db = { v = 1, tight = db.tight, parts = {}, places = {}, cvars = {} }
 local Y, stands = ns.Setup.Layout, {}
 local oldDB = ns.Setup.DB ns.Setup.DB = function() return { game = {} } end
-for _, g in ipairs(Y.GAME) do local point, x, y, s = Y.PlaceOf(g.key) if g.shift then x, y = -11 - HG.Inset(), -11 end stands[g.key] = { point, x, y, g.w * s, g.h * s } end
+for _, g in ipairs(Y.GAME) do local point, x, y, s = Y.PlaceOf(g.key) stands[g.key] = { point, x, y, g.w * s, g.h * s } end
 ns.Setup.DB = oldDB HG.db = nil
 local function stand(key, name, w, h)
     local s = stands[key]
@@ -176,7 +176,7 @@ for i = 1, 4 do rawset(PartyFrame, "MemberFrame" .. i, false) end
 Minimap = stand("map", "Minimap") inks(Minimap, { .24, .34, .2, 1 })
 rawset(Minimap, "GetZoom", function() return 0 end)
 MinimapCluster, MinimapBackdrop = CreateFrame("Frame"), CreateFrame("Frame", nil, Minimap)
-MinimapCluster.UpdateMinimapConfig = function() end
+MinimapCluster:SetSize(200, 200) MinimapCluster:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -HG.Inset(), 0) MinimapCluster.UpdateMinimapConfig = function() end
 for _, k in ipairs({ "ZoneTextButton", "Tracking", "DielFrame" }) do rawset(MinimapCluster, k, false) end rawset(MinimapBackdrop, "StaticOverlayTexture", false)
 for key, row in pairs({ buffs = { "BuffFrame", { "Spell_Holy_SealOfWisdom", "Spell_Holy_FistOfJustice", "INV_Potion_56", "INV_Potion_91", "Spell_Holy_SealOfMight", "Spell_Nature_Regeneration", "Spell_Holy_DevotionAura", "Spell_Nature_NullifyDisease", "Trade_Mining" } }, debuffs = { "DebuffFrame", { "Spell_Nature_CorrosiveBreath", "Spell_Shadow_ShadowWordPain" } } }) do
     local f = stand(key, row[1]) f.auraFrames = {}
