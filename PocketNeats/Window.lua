@@ -114,8 +114,6 @@ V.SETTINGS = {
         return L.GROUND_D end },
     { L.PRICE, function() return yes(PN.Gather.db.price) end, function() GH.SetPrice(not PN.Gather.db.price) end,
         note = L.PRICE_D },
-    { L.LIVE, function() return yes(PN.Gather.db.live) end, function() GH.SetLive(not PN.Gather.db.live) end,
-        note = function() local now = GH.LiveText() return L.LIVE_D .. (now and ". " .. now or "") end },
     { L.HIGH, function() return yes(PN.Gather.db.high) end,
         function() PN.Gather.SetPref("high", not PN.Gather.db.high) GH.Stale() end, note = L.HIGH_D },
     { L.PINS, function() return yes(PN.Gather.db.pins) end,
@@ -347,6 +345,16 @@ local HINTS = { "a", "x", "y", "b" }
 
 function V.Build()
     if win then return end
+    V.texts = {}
+    PN.making = V.texts
+    PN.Safe(V.Make)
+    PN.making = nil
+    -- the first look after a reload: the font may come a moment later than the texts
+    for _, wait in ipairs({ .05, .3, 1, 3 }) do
+        C_Timer.After(wait, function() if win:IsShown() then PN.Safe(PN.Again, V.texts) end end)
+    end
+end
+function V.Make()
     win = CreateFrame("Frame", "PocketNeatsWindow", UIParent)
     V.win = win
     win:Hide()

@@ -202,8 +202,32 @@ function PN.Text(parent, size, justify, color, bold)
     t:SetShadowColor(0, 0, 0, .9)
     color = color or PN.TEXT
     t:SetTextColor(color[1], color[2], color[3])
+    if PN.making then PN.making[#PN.making + 1] = { t, size, bold } end
     return t
 end
+-- After a reload the game reads our font files only when a shown text first asks for them, and a text set before that
+-- can stay empty until it changes. So both are asked for at login, and a window opened early has its texts set again.
+function PN.Again(made)
+    for _, m in ipairs(made) do
+        local text = m[1]:GetText()
+        PN.Font(m[1], m[2], m[3])
+        m[1]:SetText("")
+        m[1]:SetText(text)
+    end
+end
+PN.On("PLAYER_LOGIN", function()
+    if ns.lang == "zh" then return end
+    local warm = CreateFrame("Frame", nil, UIParent)
+    warm:SetSize(8, 8)
+    warm:SetPoint("TOPLEFT")
+    warm:SetAlpha(.02)
+    for _, bold in ipairs({ false, true }) do
+        local t = PN.Text(warm, 14, "LEFT", nil, bold)
+        t:SetPoint("TOPLEFT")
+        t:SetText("Ag")
+    end
+    C_Timer.After(20, function() warm:Hide() end)
+end)
 -- What lies over the game: 12 at least and then bold, 14 to read, and a little more on a taller screen
 function PN.Grow() return math.max(1, math.min(1.1, (PN.Num(UIParent:GetHeight()) or 768) / 768)) end
 function PN.Hud(size) return math.floor(math.max(12, size) * PN.Grow() + .5) end
