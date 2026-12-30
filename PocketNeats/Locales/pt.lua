@@ -17,6 +17,7 @@ ns.T.pt = {
     MAIL = "Contar correio e leilão", MAIL_D = "Normalmente desligado: não é saque", GROUND = "Desenhar no chão", GROUND_NONE = "Faltam os dados de altura, o resto funciona",
     GROUND_D = "Desligado: só painel, minimapa e mapa, mais leve para o portátil", PRICE = "Preço sobre o destino",
     PRICE_D = "Quanto rende em média um veio ou uma erva",
+    PING = "Clarão perto do achado", PING_D = "Clarão azul e som quando algo da sua lista está perto",
     HIGH = "Pontos acima da minha perícia", HIGH_D = "Mostra também o que você ainda não coleta", PINS = "Anéis no minimapa", GATHER_PLATE = "Painel de coleta",
     GATHER_PLATE_D = "Aparece só com a coleta ligada", GATHER_PLACE = "Lugar do painel de coleta", OVER_FARM = "acima do farm", GATHER_SIZE = "Tamanho do painel de coleta",
     GATHER_MOVE = "Mover o painel de coleta", SUPPLIES = "Consumíveis", STRIP = "Faixa de consumíveis", STRIP_D = "À esquerda da barra de XP, um toque usa", STRIP_WHAT = "O que mostrar",

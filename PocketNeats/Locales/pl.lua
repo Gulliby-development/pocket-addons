@@ -17,6 +17,7 @@ ns.T.pl = {
     MAIL = "Licz pocztę i aukcje", MAIL_D = "Zwykle wyłączone: to nie łup", GROUND = "Rysuj na ziemi", GROUND_NONE = "Brakuje danych o wysokości, reszta działa",
     GROUND_D = "Wyłączone: tylko tabliczka, minimapa i mapa, lżej dla konsoli", PRICE = "Cena nad celem",
     PRICE_D = "Ile średnio daje żyła lub zioło",
+    PING = "Błysk przy znalezisku", PING_D = "Niebieski błysk i dźwięk, gdy coś z twojej listy jest blisko",
     HIGH = "Miejsca ponad moją umiejętność", HIGH_D = "Pokazuj też to, czego jeszcze nie zbierzesz", PINS = "Kółka na minimapie", GATHER_PLATE = "Tabliczka zbierania",
     GATHER_PLATE_D = "Widoczna tylko podczas zbierania", GATHER_PLACE = "Miejsce tabliczki zbierania", OVER_FARM = "nad farmieniem", GATHER_SIZE = "Rozmiar tabliczki zbierania",
     GATHER_MOVE = "Przesuń tabliczkę zbierania", SUPPLIES = "Zużywalne", STRIP = "Pasek zużywalnych", STRIP_D = "Na lewo od paska PD, dotknięcie używa", STRIP_WHAT = "Co pokazywać",

@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.4.0 by tools/neats/build_gather.py. Do not edit by hand.
 -- Gulli Gathering: herbs, ore and skins. The rules (what a place is worth now, which zone and which
 -- loop is best), the settings, the character's skills and the events. The window is in UI.lua.
 --
@@ -42,6 +42,7 @@ ns.DEFAULTS = {
     groundLoop = true, groundRings = true, groundPath = true, groundPrice = true,
     live = false,                        -- look which places have something standing now (Live.lua moves the minimap)
     near = true,                         -- light up the herb or vein in front of the player, with its key (Near.lua)
+    ping = false,                        -- a blue flash and a sound when one of what is gathered comes into reach (Ping.lua)
     circle = true,                       -- directions round the feet where the ground cannot be drawn (Circle.lua)
     swap = false, swapEvery = 5,         -- Find Herbs and Find Minerals in turn
     tellTrack = true, tellTrainer = true,
@@ -621,6 +622,7 @@ function ns.SetPref(key, value)
     if key:sub(1, 6) == "ground" and ns.GroundApply then ns.GroundApply() end
     if key == "live" and ns.LiveApply then ns.LiveApply() end
     if key == "near" and ns.NearApply then ns.NearApply() end
+    if (key == "ping" or key == "near") and ns.PingApply then ns.PingApply() end
     if key == "circle" and ns.CircleApply then ns.CircleApply() end
     if key == "swap" or key == "swapEvery" then ns.ApplySwap() end
     if key:sub(1, 4) == "farm" and ns.FarmChanged then ns.FarmChanged(key) end
@@ -647,6 +649,7 @@ function ns.Reset()
     if ns.GroundApply then ns.GroundApply() end
     if ns.LiveApply then ns.LiveApply() end
     if ns.NearApply then ns.NearApply() end
+    if ns.PingApply then ns.PingApply() end
     if ns.CircleApply then ns.CircleApply() end
     ns.Changed(true)
 end

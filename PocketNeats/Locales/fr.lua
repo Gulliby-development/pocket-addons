@@ -17,6 +17,7 @@ ns.T.fr = {
     MAIL = "Compter courrier et enchères", MAIL_D = "D'habitude coupé : ce n'est pas du butin", GROUND = "Dessiner au sol", GROUND_NONE = "Il manque les données de relief, le reste marche",
     GROUND_D = "Coupé : seulement panneau, minicarte et carte, plus léger pour la console", PRICE = "Prix au-dessus de la cible",
     PRICE_D = "Ce que rapporte en moyenne un filon ou une plante",
+    PING = "Éclair près d'une trouvaille", PING_D = "Éclair bleu et son quand quelque chose de ta liste est proche",
     HIGH = "Lieux au-dessus de ma compétence", HIGH_D = "Montre aussi ce que tu ne peux pas encore récolter", PINS = "Anneaux sur la minicarte", GATHER_PLATE = "Panneau de récolte",
     GATHER_PLATE_D = "Visible seulement pendant la récolte", GATHER_PLACE = "Place du panneau de récolte", OVER_FARM = "au-dessus du farm", GATHER_SIZE = "Taille du panneau de récolte",
     GATHER_MOVE = "Déplacer le panneau de récolte", SUPPLIES = "Consommables", STRIP = "Bande de consommables", STRIP_D = "À gauche de la barre d'XP, un toucher l'utilise", STRIP_WHAT = "Que montrer",

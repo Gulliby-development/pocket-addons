@@ -90,7 +90,7 @@ end
 ground = swap(ground, "local name = DATA_ADDON[instance]\n\tif not name", "local name = dataAddon(instance)\n\tif not name", 2)
 write("Ground.lua", ground)
 
-for name in ("GroundDots", "Circle", "Pins"):
+for name in ("GroundDots", "Circle", "Pins", "Ping"):
     text = swap(read(name + ".lua"), "Interface\\\\AddOns\\\\Gulli-Gathering\\\\Art\\\\", ART)
     if name == "Circle":
         text = swap(text, '"GulliGatheringCircle"', '"PocketNeatsGatherCircle"')

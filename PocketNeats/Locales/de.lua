@@ -17,6 +17,7 @@ ns.T.de = {
     MAIL = "Post und Auktionen mitzählen", MAIL_D = "Meist aus: das ist keine Beute", GROUND = "Auf den Boden zeichnen", GROUND_NONE = "Die Höhendaten fehlen, alles andere läuft",
     GROUND_D = "Aus: nur Anzeige, Minikarte und Karte, leichter für den Handheld", PRICE = "Preis über dem Ziel",
     PRICE_D = "Was eine Ader oder ein Kraut im Schnitt bringt",
+    PING = "Blitz am Fund", PING_D = "Blauer Blitz und Ton, wenn etwas von deiner Liste nah ist",
     HIGH = "Stellen über meiner Fertigkeit", HIGH_D = "Zeigt auch, was du noch nicht sammeln kannst", PINS = "Ringe auf der Minikarte", GATHER_PLATE = "Sammelanzeige",
     GATHER_PLATE_D = "Nur sichtbar, solange das Sammeln läuft", GATHER_PLACE = "Platz der Sammelanzeige", OVER_FARM = "über der Farmanzeige", GATHER_SIZE = "Größe der Sammelanzeige",
     GATHER_MOVE = "Sammelanzeige verschieben", SUPPLIES = "Verbrauchsgüter", STRIP = "Leiste der Verbrauchsgüter", STRIP_D = "Links der EP-Leiste, Tippen benutzt", STRIP_WHAT = "Was gezeigt wird",

@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.4.0 by tools/neats/build_gather.py. Do not edit by hand.
 -- The marks on the maps: the loop as a line with its stops and the other places as dots, on the world
 -- map and at the minimap, and the tooltips of nodes and creatures. It only shows what Core.lua and
 -- Loop.lua hold. The world map's frames and pins are never touched: ours lie on a layer over its canvas.

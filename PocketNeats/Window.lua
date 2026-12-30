@@ -114,6 +114,8 @@ V.SETTINGS = {
         return L.GROUND_D end },
     { L.PRICE, function() return yes(PN.Gather.db.price) end, function() GH.SetPrice(not PN.Gather.db.price) end,
         note = L.PRICE_D },
+    { L.PING, function() return yes(PN.Gather.db.ping) end,
+        function() PN.Gather.SetPref("ping", not PN.Gather.db.ping) end, note = L.PING_D },
     { L.HIGH, function() return yes(PN.Gather.db.high) end,
         function() PN.Gather.SetPref("high", not PN.Gather.db.high) GH.Stale() end, note = L.HIGH_D },
     { L.PINS, function() return yes(PN.Gather.db.pins) end,

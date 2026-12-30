@@ -112,6 +112,24 @@ go("Место плашки сбора") W.Pad("PAD1") eq(PN.db.gatherWhere, "ba
 W.Fire("PLAYER_LOGOUT") W.Fire("PLAYER_ENTERING_WORLD", false, true) W.Run(3) ok(ns.Following() and plate(), "goes on after a loading screen") clean()
 W.addons["Gulli-Gathering"] = true H.Update() ok(not plate() and ns.paused, "steps back for Gulli Gathering") V.Open(V.GATHER) eq(#V.list, 0, "says why") ok(V.empty:find("Gulli Gathering"), "by name") W.Pad("PAD2") W.addons["Gulli-Gathering"] = nil
 H.Off() W.Run(3) eq(dots(), 0, "nothing drawn") ok(not plate(), "no plate") clean()
+-- the flash beside a find: on from the start, one sound for each node, only what is on the list, off by its row
+do
+    local front, rang, exists, guid = nil, 0, UnitExists, UnitGUID
+    local play, kit = PlaySound, SOUNDKIT
+    PlaySound, SOUNDKIT = function() rang = rang + 1 end, { MAP_PING = 7 }
+    UnitGUID = function(u) if u == "softinteract" then return front end return guid and guid(u) end
+    stand(route, 40) H.Follow(map, which, index) W.Run(2)
+    eq(ns.db.ping, true, "on by default") eq(ns.PingWanted(), true, "looks")
+    local on = ns.Loop().next.place.node
+    local id for object, node in pairs(ns.NODE_OF) do if node == on then id = object end end
+    local function find(n) front = "GameObject-0-1-1-1-" .. id .. "-" .. n W.Run(1) end
+    find(1) eq(rang, 1, "rings") local now, f = ns.PingState() ok(f:IsShown() and now.node == on, "marked") W.Run(3) eq(rang, 1, "once") find(2) eq(rang, 2, "another one")
+    front = nil W.Run(2) ok(not f:IsShown(), "gone with it")
+    ns.LoopNode(on, false) find(3) eq(rang, 2, "left out: quiet") ns.LoopNode(on, true) W.Run(1) eq(rang, 3, "back on the list")
+    W.Fire("PLAYER_REGEN_DISABLED") W.combat = true ok(not f:IsShown(), "not in a fight") W.combat = false W.Fire("PLAYER_REGEN_ENABLED") W.Run(2)
+    V.Open(V.SETTINGS_TAB) go("Вспышка рядом с находкой") W.Pad("PAD1") eq(ns.db.ping, false, "off") find(4) eq(rang, 3, "quiet") W.Pad("PAD1") eq(ns.db.ping, true, "on") W.Pad("PAD2")
+    H.Off() W.Run(1) ok(not f:IsShown(), "without the guide nothing") UnitGUID, PlaySound, SOUNDKIT = guid, play, kit clean()
+end
 W.map, W.east, W.north, W.way = 1413, nil, nil, nil
 
 -- the ground data: our own folder wins, else the public package, else none
