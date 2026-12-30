@@ -686,7 +686,7 @@ for _, gui in ipairs({ false, true }) do
     for key, set in pairs(eui) do if A.by[key] then EllesmereUIDB = set ok(not ns.Does(key) and A.Who(key) == "EllesmereUI", key .. ": EllesmereUI's," .. tag) end end
     EllesmereUIDB, W.addons.EllesmereUIQoL = nil, nil
     local x, y, w, h = ns.Places.Box("search") ok(near(x, 394) and y == (gui and 82 or 52) and w == 236 and h == 44, "the search button's place" .. tag)
-    x, y, w, h = ns.Places.Box("room") ok(x == 924 and y == 678 and w == 36 and h == 36, "the bag icon's" .. tag)
+    x, y, w, h = ns.Places.Box("room") ok(x == 924 and y == 612 and w == 36 and h == 36, "the bag icon's" .. tag)
 end
 for _, g in ipairs({ 5, {}, { api = "x", Place = function() error("asked") end }, { api = 1, Place = 7 }, { api = 1, Place = function() error("no") end } }) do
     fresh({ places = { search = 5, room = { x = "a", y = 0 / 0 } } }) PocketGUI = g ns = W.Load() ns.Places.Share()
@@ -731,7 +731,7 @@ Polestar = nil
 -- its arrow, under Pocket GUI
 for _, t in ipairs({ { false, false, 52 }, { true, false, 82 }, { false, true, 52 }, { true, true, 142 } }) do
     fresh() PocketGUI, W.addons.Polestar = t[1] and { api = 1 } or nil, t[2] or nil ns = W.Load()
-    ok(select(2, ns.Places.Box("search")) == t[3] and select(2, ns.Places.Box("room")) == 678, "places " .. tostring(t[1]) .. tostring(t[2]))
+    ok(select(2, ns.Places.Box("search")) == t[3] and select(2, ns.Places.Box("room")) == 612, "places " .. tostring(t[1]) .. tostring(t[2]))
 end
 ns.Places.Move("room", 10, 300) ok(select(2, ns.Places.Box("room")) == 300, "his own place wins") PocketGUI, W.addons.Polestar = nil, nil
 -- the game's gamepad interface: no command, own phrases without it

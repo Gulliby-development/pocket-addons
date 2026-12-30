@@ -465,7 +465,7 @@ test("setup: the middle stays in the middle and the edges at the edges on a wide
     editMode()
     local HG, U = load()
     -- the one list of what belongs where: a new place joins it
-    local SIDE = { xp = "", cast = "", stances = "", craft = "", quiet = "", skillpop = "", tip = "", ["units.tot"] = "", ["units.auras"] = "",
+    local SIDE = { xp = "", cast = "", stances = "", craft = "", quiet = "", skillpop = "", tip = "RIGHT", zoom = "RIGHT", ["units.tot"] = "", ["units.auras"] = "",
         player = "", target = "", focus = "", pet = "", pad = "", petbar = "", debuffs = "",
         touch = "LEFT", party = "LEFT", raid = "LEFT", chat = "LEFT", map = "RIGHT", buffs = "RIGHT", tooltip = "RIGHT", tracker = "RIGHT", quests = "RIGHT", guide = "RIGHT" }
     local all = {}

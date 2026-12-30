@@ -99,4 +99,7 @@ ns.T.en = {
     tip = {
         TITLE = "Short creature tooltip",
     },
+    zoom = {
+        TITLE = "Camera: plus and minus",
+    },
 }

@@ -228,13 +228,13 @@ end
 
 ---------------------------------------------------------------------------
 -- The arrow and the buttons of Polestar: put where our screen has room, and moved in our own arranging mode
-local ARROW, BUTTONS = { x = 412, y = 8, w = 200, h = 100 }, { x = 900, y = 652 }
+local ARROW, BUTTONS = { x = 412, y = 8, w = 200, h = 100 }, { x = 900, y = 636 }
 local function arrowPos(x, y) return { point = "TOPLEFT", relPoint = "TOPLEFT", x = x, y = -y } end
 local function arrowHome() return UIParent:GetWidth() / 2 - ARROW.w / 2, ARROW.y end
 local function buttonsPos(x, y) -- the middle of the quest item button, from the screen's middle
     return { "CENTER", "CENTER", x - UIParent:GetWidth() / 2, UIParent:GetHeight() / 2 - y }
 end
-local function buttonsHome() return UIParent:GetWidth() / 2 + BUTTONS.x - HG.W / 2, UIParent:GetHeight() - (HG.H - BUTTONS.y) end -- under the target
+local function buttonsHome() return UIParent:GetWidth() / 2 + BUTTONS.x - HG.W / 2, UIParent:GetHeight() - (HG.H - BUTTONS.y) end -- under the target, over the zoom buttons' left
 local function pole() local P = G.P() return P and P.QoL and P.QoL.Buttons end
 local function settle(db)
     if db.arrow then

@@ -7,4 +7,5 @@
 	<Script file="Touches.lua"/>
 	<Script file="Tempo.lua"/>
 	<Script file="Tip.lua"/>
+	<Script file="Zoom.lua"/>
 </Ui>

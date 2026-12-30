@@ -99,4 +99,7 @@ ns.T.pt = {
     tip = {
         TITLE = "Dica curta das criaturas",
     },
+    zoom = {
+        TITLE = "Câmera: mais e menos",
+    },
 }

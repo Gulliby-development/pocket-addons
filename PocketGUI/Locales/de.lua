@@ -101,4 +101,7 @@ ns.T.de = {
     tip = {
         TITLE = "Kurzer Kreaturen-Tooltip",
     },
+    zoom = {
+        TITLE = "Kamera: Plus und Minus",
+    },
 }

@@ -6,6 +6,7 @@ local HG = ns.HG
 local S = HG.S
 local L = HG.Texts("tip")
 local W, MOST, ROW = 200, 2, 17
+local LEAST = 120 -- how narrow the farm counter beside it may make it
 local LINGER, LOOK = .3, 1 -- seconds: a short gap between two fillings is no end; how often we ask whether a creature is still there
 local f, on, hooked, gone, look = nil, false, false, nil, 0
 
@@ -59,8 +60,21 @@ local function build()
         look = now + LOOK
         if not there() then leave() end -- the game took its tooltip away without a word
     end)
--- under the target's health, over the farm counter and left of the console's own zoom buttons; it grows up from there
-    HG.Place{ key = "tip", title = L.TITLE, part = "tip", frame = f, x = 674, y = 670, w = W, h = 56, at = "BOTTOM", icon = "Interface\\Icons\\INV_Misc_Note_01" }
+    -- right in the lower right corner (owner: no gap to the edges), beside the farm counter; it grows up from there, at most to the zoom buttons (Zoom.lua)
+    HG.Place{ key = "tip", title = L.TITLE, part = "tip", frame = f, x = 824, y = 709, w = W, h = 59, at = "BOTTOMRIGHT", icon = "Interface\\Icons\\INV_Misc_Note_01" }
+end
+-- The farm counter of Pocket Neats stands left of the corner: the plate leaves it its room, on a narrow screen by being narrower
+local function edges(frame)
+    local l, r, t, b, s = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom(), frame:GetEffectiveScale()
+    if HG.Num(l) and HG.Num(r) and HG.Num(t) and HG.Num(b) and HG.Num(s) then return l * s, r * s, t * s, b * s, s end
+end
+local function width(high)
+    local farm, point = PocketNeatsFarm, f:GetPoint(1)
+    if type(farm) ~= "table" or not farm.IsVisible or not farm:IsVisible() or not (HG.Str(point) or ""):find("RIGHT") then return W end
+    local _, right, _, low, s = edges(f)
+    local l, r, t, b = edges(farm)
+    if not (right and l) or l >= right or r <= right - W * s or b >= low + high * s or t <= low then return W end
+    return math.max(LEAST, math.min(W, math.floor((right - r) / s - 2)))
 end
 local function unit(tip, data)
     if not on or tip ~= GameTooltip or tip:IsForbidden() then return end
@@ -79,12 +93,14 @@ local function unit(tip, data)
     end
     f.level:SetText(level)
     local want = HG.QuestLines(data)
+    local high = 6 + ROW * (1 + math.min(MOST, #want)) + 2
+    local w = width(high)
     for i, t in ipairs(f.line) do
         t:SetText(want[i] or "") t:SetShown(want[i] ~= nil)
-        t:SetWidth(W - 12 - (i == MOST and #want > MOST and 26 or 0))
+        t:SetWidth(w - 12 - (i == MOST and #want > MOST and 26 or 0))
     end
     f.more:SetText(#want > MOST and "+" .. #want - MOST or "")
-    f:SetHeight(6 + ROW * (1 + math.min(MOST, #want)) + 2)
+    f:SetSize(w, high)
     f:Show()
     gone, look = nil, GetTime() + LOOK
     return true
