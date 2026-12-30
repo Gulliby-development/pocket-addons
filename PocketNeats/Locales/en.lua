@@ -35,6 +35,8 @@ ns.T.en = {
     MY_PLACES = "my places >", WHERE_FARMED = "Where you farmed", SESSION = "Session, %s", PICK_TITLE = "What to gather on the loop", CHANGE = "Change", DETAILS = "Details",
     BY_FIGHTS = "By fights", ON_SCREEN = "On the screen", TO_SCREEN = "To the screen", AT_AUCTION = "At auction", AT_VENDOR = "At vendor", BY_SUM = "By total", BY_HOUR = "By hour",
     GO_ON = "Go on", PAUSE = "Pause", SURE = "Sure?", NEW_SESSION = "New session", SKILL_FIRST = "Skill first", GOLD_FIRST = "Gold first", ON_MAP = "On the map", BACK = "Back",
+    FEED = "Loot feed", FEED_SHOW = "Show the loot feed", FEED_NOTE = "What was just looted, for a few seconds", FEED_RIVAL = "%s shows its own feed", FEED_PLACE = "Place of the feed", FEED_HERO = "over your hero", FEED_SIZE = "Size of the feed", FEED_MOVE = "Move the feed",
+    MOVE_FEED = "Move the loot feed with the cross or a finger", FEED_MONEY = "Money", FEED_QUEST = "Quest item", FEED_SELL = "No quest needs it, can be sold", FEED_BETTER = "Better than what you wear", FEED_BAGS = "In bags: %d", FEED_JUNK = "Junk", FEED_TOTAL = "Total",
     CLOSE = "Close", MOVE_FARM = "Move the farm plate with the cross or a finger", MOVE_GATHER = "Move the gathering plate with the cross or a finger",
     MOVE_STRIP = "Move the consumables strip with the cross or a finger", DAMAGE_METER = "Damage meter", KEY_TOGGLE = "Open the combat meter", KEY_FARM = "Open the farm",
     KEY_GATHER = "Gathering: follow a loop or stop", KEY_NEXT = "Next consumable", SLASH_SET = "settings", SLASH_FARM = "farming", SLASH_GATHER = "gathering", SLASH_TEST = "sample",

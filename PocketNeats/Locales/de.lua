@@ -35,6 +35,8 @@ ns.T.de = {
     MY_PLACES = "meine Orte >", WHERE_FARMED = "Wo du gefarmt hast", SESSION = "Sitzung, %s", PICK_TITLE = "Was auf der Runde sammeln", CHANGE = "Ändern", DETAILS = "Details",
     BY_FIGHTS = "Je Kampf", ON_SCREEN = "Auf Schirm", TO_SCREEN = "Zum Schirm", AT_AUCTION = "Auktion", AT_VENDOR = "Händler", BY_SUM = "Nach Summe", BY_HOUR = "Nach Stunde",
     GO_ON = "Weiter", PAUSE = "Pause", SURE = "Sicher?", NEW_SESSION = "Neue Sitzung", SKILL_FIRST = "Fertigkeit", GOLD_FIRST = "Gold zuerst", ON_MAP = "Auf Karte", BACK = "Zurück",
+    FEED = "Beuteliste", FEED_SHOW = "Beuteliste zeigen", FEED_NOTE = "Was gerade erbeutet wurde, einige Sekunden lang", FEED_RIVAL = "%s zeigt eine eigene Liste", FEED_PLACE = "Platz der Liste", FEED_HERO = "über dem Helden", FEED_SIZE = "Größe der Liste", FEED_MOVE = "Liste verschieben",
+    MOVE_FEED = "Verschiebe die Beuteliste mit Steuerkreuz oder Finger", FEED_MONEY = "Geld", FEED_QUEST = "Questgegenstand", FEED_SELL = "Für keine Quest, verkaufbar", FEED_BETTER = "Besser als angelegt", FEED_BAGS = "In Taschen: %d", FEED_JUNK = "Plunder", FEED_TOTAL = "Gesamt",
     CLOSE = "Schließen", MOVE_FARM = "Verschiebe die Farmanzeige mit Steuerkreuz oder Finger", MOVE_GATHER = "Verschiebe die Sammelanzeige mit Steuerkreuz oder Finger",
     MOVE_STRIP = "Verschiebe die Leiste der Verbrauchsgüter mit Steuerkreuz oder Finger", DAMAGE_METER = "Schadenszähler", KEY_TOGGLE = "Kampfzähler öffnen", KEY_FARM = "Farmen öffnen",
     KEY_GATHER = "Sammeln: Runde folgen oder beenden", KEY_NEXT = "Nächstes Verbrauchsgut", SLASH_SET = "optionen", SLASH_FARM = "farmen", SLASH_GATHER = "sammeln", SLASH_TEST = "beispiel",

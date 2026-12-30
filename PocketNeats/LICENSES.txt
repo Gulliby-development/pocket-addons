@@ -26,7 +26,7 @@ SOFTWARE.
 Fonts/ holds Fira Sans under the SIL Open Font License 1.1, see Fonts/OFL.txt.
 
 ----------------------------------------------------------------
-Farm/ is the counting of our own Gulli Farm Tracker.
+Farm/ is the counting of our own Gulli Farm Tracker. LootFeed.lua follows the loot feed of our own Gulli Loot.
 Its pause, places and runs (Farm/Places.lua) come from HIVE Farm.
 
 MIT License

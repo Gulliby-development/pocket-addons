@@ -348,8 +348,19 @@ end
 world.target, world.targettarget = BOAR, world.player both()
 world.pet = { name = "Серый волк", level = 20, hp = 610, max = 740, power = 100, pmax = 100 } PetFrame:Show() -- in every picture from here on
 W.Coin(1874) W.Loot(2589, 23) W.Run(20)
+-- What the loot feed of Pocket Neats shows: just looted, before a picture is taken
+LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %s.", "You receive loot: %sx%d."
+local function looted()
+    W.Coin(1874)
+    for _, t in ipairs({ { 9201, 0, 35, 15, "INV_Misc_Bone_01", "Broken Fang", "Сломанный клык" }, { 9202, 2, 2140, 4, "INV_Belt_03", "Outrunner's Cord", "Пояс Предвестника" },
+        { 2589, 1, 13, 7, "INV_Fabric_Linen_01", "Linen Cloth", "Льняная ткань", 3 }, { 9203, 1, 0, 12, "INV_Misc_MonsterClaw_01", "Wolf Paw", "Волчья лапа" } }) do
+        local name = GetLocale() == "ruRU" and t[7] or t[6]
+        W.items[t[1]] = { name = name, quality = t[2], ilvl = 20, sell = t[3], class = t[4], sub = 5, bind = 0, icon = I .. t[5] }
+        W.Fire("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:" .. t[1] .. "::|h[" .. name .. "]|h|r" .. (t[8] and "x" .. t[8] or "") .. ".")
+    end
+end
 world.player.cast = { "Свет небес", "Spell_Holy_HolyBolt", (GetTime() - 1.2) * 1000, (GetTime() + 1.6) * 1000 }
-W.Fire("UNIT_SPELLCAST_START", "player") save("solo")
+W.Fire("UNIT_SPELLCAST_START", "player") looted() save("solo")
 local s = { id = 1, name = "Кабан-секач", sec = 21, [0] = { { guid = "Player-1", name = "Гулли", class = "PALADIN", amount = 1077, spells = { { 6603, 412 }, { 2495, 361 }, { 20154, 190 }, { 20271, 114 } } } } }
 world.player.cast = nil W.Fire("UNIT_SPELLCAST_STOP", "player") W.Run(1)
 
@@ -367,7 +378,7 @@ IsInGroup, IsInRaid = function() return true end, function() return false end
 world.focus = { name = "Тёмный жрец", class = "PRIEST", level = 22, hp = 77, max = 100, power = 80, pmax = 100, reaction = 2, cast = { "Исцеление", "Spell_Holy_Heal", 0, 1 } } FocusFrame:Show()
 FocusFrameToT:Hide()
 W.Fire("GROUP_ROSTER_UPDATE") W.Fire("PLAYER_FOCUS_CHANGED") W.Run(.3)
-W.Fire("PLAYER_REGEN_DISABLED") W.Run(4) save("party") W.Fire("PLAYER_REGEN_ENABLED")
+W.Fire("PLAYER_REGEN_DISABLED") W.Run(4) looted() save("party") W.Fire("PLAYER_REGEN_ENABLED")
 FocusFrame:Hide() HG.ToggleChat() W.Run(1) save("chat")
 -- unread messages on the folded chat's button, the two menus beside the map
 if not HG.DB("chat").folded then HG.ToggleChat() end

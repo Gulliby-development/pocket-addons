@@ -35,6 +35,8 @@ ns.T.fr = {
     MY_PLACES = "mes lieux >", WHERE_FARMED = "Où tu as farmé", SESSION = "Session, %s", PICK_TITLE = "Que récolter sur la boucle", CHANGE = "Modifier", DETAILS = "Détails",
     BY_FIGHTS = "Par combat", ON_SCREEN = "À l'écran", TO_SCREEN = "Vers l'écran", AT_AUCTION = "Enchères", AT_VENDOR = "Marchand", BY_SUM = "Par total", BY_HOUR = "Par heure",
     GO_ON = "Continuer", PAUSE = "Pause", SURE = "Sûr ?", NEW_SESSION = "Nouvelle", SKILL_FIRST = "Compétence", GOLD_FIRST = "L'or d'abord", ON_MAP = "Sur la carte", BACK = "Retour",
+    FEED = "Fil du butin", FEED_SHOW = "Montrer le fil du butin", FEED_NOTE = "Le butin tout juste ramassé, quelques secondes", FEED_RIVAL = "%s montre son propre fil", FEED_PLACE = "Place du fil", FEED_HERO = "au-dessus du héros", FEED_SIZE = "Taille du fil", FEED_MOVE = "Déplacer le fil",
+    MOVE_FEED = "Déplacez le fil du butin avec la croix ou un doigt", FEED_MONEY = "Argent", FEED_QUEST = "Objet de quête", FEED_SELL = "Aucune quête, vendable", FEED_BETTER = "Mieux que l'équipé", FEED_BAGS = "Dans les sacs : %d", FEED_JUNK = "Camelote", FEED_TOTAL = "Total",
     CLOSE = "Fermer", MOVE_FARM = "Déplace le panneau de farm avec la croix ou le doigt", MOVE_GATHER = "Déplace le panneau de récolte avec la croix ou le doigt",
     MOVE_STRIP = "Déplace la bande de consommables avec la croix ou le doigt", DAMAGE_METER = "Compteur de dégâts", KEY_TOGGLE = "Ouvrir le compteur de combat", KEY_FARM = "Ouvrir le farm",
     KEY_GATHER = "Récolte : suivre une boucle ou arrêter", KEY_NEXT = "Consommable suivant", SLASH_SET = "reglages", SLASH_FARM = "ferme", SLASH_GATHER = "recolte", SLASH_TEST = "exemple",

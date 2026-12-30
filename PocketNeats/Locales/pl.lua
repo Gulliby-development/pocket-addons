@@ -35,6 +35,8 @@ ns.T.pl = {
     MY_PLACES = "moje miejsca >", WHERE_FARMED = "Gdzie farmisz", SESSION = "Sesja, %s", PICK_TITLE = "Co zbierać na pętli", CHANGE = "Zmień", DETAILS = "Szczegóły",
     BY_FIGHTS = "Walkami", ON_SCREEN = "Na ekranie", TO_SCREEN = "Na ekran", AT_AUCTION = "Z aukcji", AT_VENDOR = "Handlarz", BY_SUM = "Po sumie", BY_HOUR = "Po godzinie",
     GO_ON = "Wznów", PAUSE = "Pauza", SURE = "Na pewno?", NEW_SESSION = "Nowa sesja", SKILL_FIRST = "Umiejętność", GOLD_FIRST = "Złoto", ON_MAP = "Na mapie", BACK = "Wstecz",
+    FEED = "Lista łupu", FEED_SHOW = "Pokazuj listę łupu", FEED_NOTE = "Świeży łup, przez kilka sekund", FEED_RIVAL = "%s pokazuje własną listę", FEED_PLACE = "Miejsce listy", FEED_HERO = "nad bohaterem", FEED_SIZE = "Rozmiar listy", FEED_MOVE = "Przesuń listę",
+    MOVE_FEED = "Przesuń listę łupu krzyżakiem lub palcem", FEED_MONEY = "Pieniądze", FEED_QUEST = "Przedmiot zadania", FEED_SELL = "Zbędny w zadaniach, sprzedaj", FEED_BETTER = "Lepsze niż założone", FEED_BAGS = "W torbach: %d", FEED_JUNK = "Śmieci", FEED_TOTAL = "Razem",
     CLOSE = "Zamknij", MOVE_FARM = "Przesuwaj tabliczkę farmienia krzyżakiem lub palcem", MOVE_GATHER = "Przesuwaj tabliczkę zbierania krzyżakiem lub palcem",
     MOVE_STRIP = "Przesuwaj pasek zużywalnych krzyżakiem lub palcem", DAMAGE_METER = "Licznik obrażeń", KEY_TOGGLE = "Otwórz licznik walki", KEY_FARM = "Otwórz farmienie",
     KEY_GATHER = "Zbieranie: prowadź po pętli lub zakończ", KEY_NEXT = "Następna rzecz zużywalna", SLASH_SET = "opcje", SLASH_FARM = "farmienie", SLASH_GATHER = "zbieranie", SLASH_TEST = "test",
