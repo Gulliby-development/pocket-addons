@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.1 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.3.4 by tools/neats/build_gather.py. Do not edit by hand.
 -- Gulli Gathering: herbs, ore and skins. The rules (what a place is worth now, which zone and which
 -- loop is best), the settings, the character's skills and the events. The window is in UI.lua.
 --
