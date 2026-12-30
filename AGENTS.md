@@ -53,7 +53,8 @@ This repository is public. No real names, e-mail addresses, character names, scr
 - Work on a branch, open a pull request to `main`, merge with green CI. Never push to `main` directly.
 - A bug fix brings a test that fails without it.
 - Raise `## Version` of each addon you changed in the same pull request.
-- Update `README.md` when what players see changes.
+- **The docs move with the code.** A pull request that changes something players or contributors rely on (a window, a frame, a setting, a command, how an addon is installed or released) also brings, in the same pull request: the text of `README.md`, the note in `docs/gui/` and every other `.md` that describes it, this file when a rule or a path changed, and new pictures of what looks different.
+- `sh tools/pictures/make.sh <a clone of gulli-toolkit>` draws the pictures of `README.md` again from the addons' own code. A new picture is a row in `tools/pictures/cut.py`; a new Russian sample name in a scene is a row in `tools/pictures/english.py`. Look at each picture before you commit it: English, no cut text, only made-up names. They are drawn outside the game and `README.md` says so; never call one a screenshot of the game.
 - Say in the pull request what was not tried in the game. The fake clients of `tests/` cannot show that.
 - Code, comments, commits and pull requests are in English.
 

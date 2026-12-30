@@ -1,11 +1,15 @@
-# Часть guide: гайд Polestar (P8, 0.2.0)
-Polestar 0.5.1, GPL-3.0, отдельный аддон: его код мы не берём, только спрашиваем. Файлы: `Guide/Read.lua` (что говорит Polestar), `Guide/Guide.lua` (плашка).
-- Плашка 232 на 284 самое большее, место 780,140 под миникартой. Один человек или место за раз, до 3 целей (1-5), счётчик, кто дальше, две строки подсказки. В бою только текущая цель.
-- Касание цели: стрелка к ней. `<` `>` смотрят шаги, касание номера возвращает к текущему. `...`: Пропустить (два касания, потом «Вернуть»), Гайды, полное окно Polestar. Вопрос про группу или подземелье: ответ прямо на плашке.
-- Настройки Polestar, которые меняем (`G.Put`): ui.shown, nav.arrowPos, qol.hideButtonsWithGuide, qol.targetSimple и место кнопок. Прежние хранятся в `kept` и `buttonsWas`, возвращаются при выключении части.
-- Стрелка и кнопки Polestar двигаются в нашей расстановке как гости.
-- Наш список заданий прячется или встаёт под плашку (`ns.Map.Beside`).
-- Документированный вызов один: Polestar.API.GetProgressSnapshot. Слова и группы шага берём из Engine.GetStepView и UI.PlainGoalText, под защитой: в новой версии могут измениться, тогда плашка теряет строки, а не ломается. После обновления Polestar гонять `tests/gui/guide-real.lua <checkout>`.
-- С геймпадным интерфейсом игры команд со слэшем у нас нет (как у Polestar: они блокируют кнопки), окно открывает кнопка «Экран» в колонке слева.
-Проверено: тесты и настоящий Polestar 0.5.1 с гайдами Орды на его поддельном клиенте. В игре не проверено: живы ли кнопки геймпада с Polestar, стрелка и кнопки на местах, русские тексты (у Polestar часть подсказок и мест по-английски).
-Высота (0.2.1): плашка не выше 284, цели берут только то, что осталось после кнопок и вопроса, остальное одной строкой «Ещё целей». `tests/gui/guide-sweep.lua <checkout> ru|en` рисует все 8157 шагов 205 гайдов в трёх видах и печатает самую большую высоту; гонять после обновления Polestar и правки плашки.
+# guide: the step of a Polestar guide
+
+Polestar (GPL-3.0) is an addon of its own: we take none of its code, we only ask it. Files: `Guide/Read.lua` (what Polestar says), `Guide/Guide.lua` (the plate).
+
+- The plate stands under the minimap and is at most 284 high. It shows one person or place at a time, up to three goals, a counter, who comes next and two lines of help. In a fight only the current goal. Goals that do not fit become one line, "more goals".
+- A tap on a goal points the arrow at it. `<` and `>` look at other steps, a tap on the number goes back to the current one. `...` has Skip (two taps, then Undo), Guides and Polestar's full window. A question about a group or a dungeon is answered on the plate.
+- Polestar settings we change (`G.Put`): `ui.shown`, `nav.arrowPos`, `qol.hideButtonsWithGuide`, `qol.targetSimple` and the place of its buttons. The old values are kept in `kept` and `buttonsWas` and come back when the part goes off.
+- Polestar's arrow and buttons move in our editor as guests.
+- Our quest list hides or stands under the plate (`ns.Map.Beside`).
+- The one documented call is `Polestar.API.GetProgressSnapshot`. Words and groups of a step come from `Engine.GetStepView` and `UI.PlainGoalText`, guarded: when a new version changes them, the plate loses lines and does not break.
+- With the game's pad interface we give no slash command, since one can kill the pad's buttons. The Setup button in the left column opens the window.
+
+After an update of Polestar or a change to the plate, run `tests/gui/guide-real.lua <checkout>` (the real Polestar on its own fake client) and `tests/gui/guide-sweep.lua <checkout> ru|en` (draws every step of every guide in three looks and prints the greatest height).
+
+Look at on a console: the pad's buttons live with Polestar on, its arrow and buttons are at their places.
