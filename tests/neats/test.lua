@@ -229,6 +229,13 @@ V.Open(V.SETTINGS_TAB) go("Плашка фарма") W.Pad("PAD1") ok(not pf.sho
 go("Подвинуть плашку") W.Pad("PAD1") ok(P.moving and not M.moving, "moves") W.Pad("PADDLEFT") W.Pad("PADDUP") W.Pad("PAD1")
 eq(PN.db.farmWhere, "own", "own place") eq(PN.db.farmX, 711, "ten to the left") eq(PN.db.where, "own", "the counter stays")
 go("Всё по цене торговца") W.Pad("PAD1") eq(F.db.vendorOnly, true, "vendor only") W.Pad("PAD1") W.Pad("PAD2")
+-- after a reload the font can come after the texts: they are set again, each as it was
+do
+    local t = V.win.tabs[V.FARM].text local set, was = {}, t:GetText()
+    rawset(t, "SetText", function(s, v) set[#set + 1] = v s.text = v end)
+    PN.Again(V.texts) eq(#set, 2, "set again") eq(set[1], "", "emptied first") eq(t:GetText(), was, "the same text") rawset(t, "SetText", nil)
+    ok(#V.texts > 40 and PN.making == nil, "the texts of the window, and only those")
+end
 SlashCmdList.POCKETNEATS("farm") eq(V.tab, V.FARM, "/pn farm") PocketNeats_Farm() ok(not V.win.shown, "and away") clean()
 -- the strip of consumables: what was bought, from the XP bar to the left
 local S = PN.S

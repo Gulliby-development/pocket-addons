@@ -53,4 +53,10 @@ function S.LevelColor(level, mine)
         or d >= -8 and { .3, .8, .3 } or { .6, .6, .6 }
 end
 
+-- The scanner "grows now" needs a cursor that reaches the minimap. In gamepad mode the game keeps it in
+-- mouselook, where it touches no frame, and an addon can not end that (tried on the console, 2026-12-30). So it is not here.
+function ns.Grows() end
+function ns.StopGrows() end
+function ns.Standing() end
+ns.LiveMap = { IsAway = function() return false end }
 function ns.Text(key) return ns.L[key] end

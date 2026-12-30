@@ -10,13 +10,9 @@ ns.Host = H
 local FAR = 600     -- yards off the loop in another zone: travelling, not gathering
 
 ns.paused = true
-for k, v in pairs({ mapLoop = false, near = false, swap = false, live = true, tellTrack = false, tellTrainer = false }) do
+for k, v in pairs({ mapLoop = false, near = false, swap = false, live = false, tellTrack = false, tellTrainer = false }) do
     ns.DEFAULTS[k] = v
 end
-
--- "Grows now" (Live.lua) reads the minimap under the cursor, which the gamepad interface keeps hidden in the middle of
--- the screen; Gulli Gathering itself waits there.
-ns.LIVE_PAD = true
 
 local function places(n) return L.NEAR_N:format(n) end
 
@@ -40,25 +36,7 @@ local function away()
     -- on the way to a loop not reached yet it leads on, however far that is
     return loop.reached == true and map ~= loop.map and (not yards or yards > FAR)
 end
--- Which finder is on: the dots on the minimap are of its kind
-local FIND = {}
-for kind, k in pairs(ns.KINDS) do for _, id in ipairs(k.find or {}) do FIND[id] = kind end end
-local function finder()
-    local kind
-    for i = 1, C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetNumTrackingTypes() or 0 do
-        local info = C_Minimap.GetTrackingInfo(i)
-        if type(info) == "table" and G.Readable(info.spellID) and G.Readable(info.active) and info.active then
-            kind = FIND[info.spellID] or kind
-        end
-    end
-    if kind ~= ns.tracking then
-        ns.tracking = kind
-        ns.LiveFinder()
-    end
-end
 local function apply()
-    finder()
-    ns.LiveApply()
     ns.LoopPin()
     -- the player's own waypoint comes back when the guide is off or they left; a fight only pauses it
     if ns.paused and (H.away or not H.On()) then ns.GroundDone() end
@@ -364,15 +342,6 @@ function H.GroundText()
     if s == "none" or s == "off" then return L.NO_DATA end
     return ns.db.groundLoop and L.ON or L.OFF
 end
-function H.SetLive(on)
-    ns.liveBroken = nil
-    ns.SetPref("live", on)
-end
--- What the scanner does now, or nil while the guide is off
-function H.LiveText()
-    if ns.paused or not ns.db.live then return nil end
-    return ns.Text("LIVE_" .. (ns.LiveWaits() or "ON"))
-end
 function H.SetPrice(on)
     ns.db.price = on
     ns.SetPref("groundPrice", on and ns.db.groundLoop)
@@ -387,9 +356,8 @@ PN.On("ADDON_LOADED", function(name)
     end
     local db, cdb, S = PocketNeatsDB.gather, PocketNeatsCharDB.gather, ns.Skin
     S.SavedTables(db, "taken", "found")
-    S.SavedTables(cdb, "loop", "trainer", "ground", "without", "last", "trackingOff")
-    -- up to 1.12 the scanner was not here and its switch was saved as off: nobody chose that
-    if not db.liveHere then db.live, db.liveHere = nil, true end
+    S.SavedTables(cdb, "loop", "trainer", "ground", "without", "last")
+    db.live, db.liveHere = nil, nil -- the switch of the scanner of 1.13.0, gone since
     ns.DEFAULTS.price = true
     S.FillDefaults(db, ns.DEFAULTS)
     ns.db, ns.cdb = db, cdb
@@ -415,7 +383,6 @@ end
 PN.On("PLAYER_ENTERING_WORLD", function()
     if not ns.db then return end
     H.fight = InCombatLockdown() and true or false
-    ns.LiveEvent("PLAYER_ENTERING_WORLD")
     ns.ForgetSkills()
     if H.On() then ns.GroundEnter() end
     soon("enter", 2, function()
@@ -425,8 +392,7 @@ PN.On("PLAYER_ENTERING_WORLD", function()
         H.Update()
     end)
 end)
-PN.On("PLAYER_LOGOUT", function() if ns.db then ns.LiveEvent("PLAYER_LOGOUT") ns.GroundLeave() end end)
-PN.On("MINIMAP_UPDATE_TRACKING", function() if ns.db and not ns.paused then finder() end end)
+PN.On("PLAYER_LOGOUT", function() if ns.db then ns.GroundLeave() end end)
 PN.On("LOOT_READY", function() if ns.db then ns.OnLoot() end end)
 PN.On("LOOT_CLOSED", function() ns.lastLoot = nil end)
 PN.On("TRAIT_CONFIG_UPDATED", function() if ns.db then H.Stale() ns.GoldChanged() if H.On() then ns.Changed() end end end)
@@ -435,11 +401,7 @@ for _, e in ipairs({ "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "LEARNED_SPELL_IN
 end
 PN.On("ZONE_CHANGED_NEW_AREA", function() if ns.entered then if H.On() then ns.Changed() end H.Update() end end)
 PN.On("PLAYER_MOUNT_DISPLAY_CHANGED", function() if ns.entered then soon("ride", 1, ns.NoteRide) end end)
-PN.On("PLAYER_REGEN_DISABLED", function()
-    ns.LiveEvent("PLAYER_REGEN_DISABLED")
-    H.fight = true
-    H.Update()
-end)
+PN.On("PLAYER_REGEN_DISABLED", function() H.fight = true H.Update() end)
 PN.On("PLAYER_REGEN_ENABLED", function() H.fight = false H.Update() end)
 for _, e in ipairs({ "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
     PN.On(e, function() if ns.db and ns.entered and not ns.paused then ns.LoopPin() end end)
