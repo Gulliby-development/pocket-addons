@@ -21,6 +21,7 @@ local function game()
     MinimapCluster = box("MinimapCluster")
     MinimapCluster.ZoneTextButton, MinimapCluster.Tracking, MinimapCluster.DielFrame = box(), box(), box()
     MinimapCluster.Tracking.Button = box()
+    MinimapCluster.IndicatorFrame = box() MinimapCluster.IndicatorFrame.MailFrame = box()
     MinimapCluster.UpdateMinimapConfig = function() Minimap.mask = "round" MinimapCompassTexture.alpha = 1 end
     TimeManagerClockButton, GameTimeFrame, AddonCompartmentFrame = box(), box(), nil
     icons = { box("LibDBIcon10_Questie", 31, 31, true), box("MyAddonButton", 32, 32, true), box("QuestieFrame12", 16, 16, true), box("BigThing", 200, 200, true), box(nil, 20, 20, true) }
@@ -140,6 +141,19 @@ test("friends: who is online, an invitation, a message", function()
     BNGetNumFriends, C_BattleNet, C_FriendList, C_PartyInfo, WOW_PROJECT_ID = nil
     C_ChatInfo.SendChatMessage = before
     PocketGUIMinimapFriends = nil load() same(PocketGUIMinimapFriends.n:GetText(), "0", "a client without friends")
+end)
+test("map: the game's letter under the map goes, ours stands on it", function()
+    local mail = true
+    HasNewMail = function() return mail end
+    PocketGUIMinimapMail = nil
+    local HG = load()
+    local theirs, ours = MinimapCluster.IndicatorFrame, PocketGUIMinimapMail
+    same(theirs.alpha, 0) same(theirs.MailFrame.mouse, false) same(ours:IsShown(), true) same(ours.point[1], "BOTTOMLEFT", "inside the map")
+    mail = false W.Fire("UPDATE_PENDING_MAIL") same(ours:IsShown(), false)
+    mail = true W.Fire("UPDATE_PENDING_MAIL") same(ours:IsShown(), true)
+    HG.DB("map").header = true HG.Refresh("map") same(theirs.alpha, 1) same(theirs.MailFrame.mouse, true) same(ours:IsShown(), false, "with the game's line the game's letter")
+    HG.DB("map").header = false HG.Refresh("map") HG.SetPart("map", false) same(theirs.alpha, 1) W.Fire("UPDATE_PENDING_MAIL")
+    HasNewMail = nil
 end)
 test("auras: cropped with our font, then as they were", function()
     local HG = load()
