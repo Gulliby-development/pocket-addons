@@ -5,7 +5,7 @@ Files: `Bars/Bars.lua`, `Cast.lua`, `XP.lua`, `Stances.lua`; test `tests/gui/par
 - The cast bar, the experience bar (at the top level the watched reputation) and the stances are frames of ours. Each gets its place through `HG.Place`.
 - The game's own cast bar, experience bar, stances and ordinary bars (`MultiBar...`) go under a hidden frame by a change of parent, only out of combat. Switching the part off puts them back. We write no field or method on the game's frames.
 - The ordinary bars hide only while the pad is in use (`B.OnPad()`). With a keyboard they stay.
-- Stance buttons are secure: in a fight only their look changes.
+- Stance buttons are secure: in a fight only their look changes. They are round, 28 wide and 1 apart; the active one has a wide gold ring and a smaller icon, so it shows by its shape and not only by colour. Six fit in the 176 of their place.
 
 For other parts:
 

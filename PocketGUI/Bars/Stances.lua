@@ -2,13 +2,23 @@
 local _, ns = ...
 local HG, B = ns.HG, ns.Bars
 local S = HG.S
-local SIZE, GAP, MOST = 28, 9, 10
+local SIZE, GAP, MOST = 28, 1, 10
+local ICON, LIT = 26, 22 -- the active one is smaller inside a wide gold ring, so it shows by its shape too
+local ROUND = S.MEDIA .. "Round"
 local f, buttons = nil, {}
 
 local function tip(b)
     if GameTooltip:IsForbidden() then return end
     GameTooltip:SetOwner(b, "ANCHOR_TOPLEFT")
     GameTooltip:SetShapeshift(b.at)
+end
+local function disc(b, size, sub, color)
+    local t = b:CreateTexture(nil, "BACKGROUND", nil, sub)
+    t:SetTexture(ROUND)
+    t:SetSize(size, size)
+    t:SetPoint("CENTER")
+    t:SetVertexColor(color[1], color[2], color[3], 1)
+    return t
 end
 local function button(i)
     local b = CreateFrame("Button", "PocketGUIStance" .. i, f, "SecureActionButtonTemplate")
@@ -17,17 +27,21 @@ local function button(i)
     b:SetPoint("LEFT", (i - 1) * (SIZE + GAP), 0)
     b:RegisterForClicks("AnyUp")
     b:SetAttribute("useOnKeyDown", false)
-    b.box = S.Plate(b)
-    b.icon = S.Icon(b, SIZE - 2)
+    b.rim = disc(b, SIZE, 0, S.BACK)
+    b.mark = disc(b, SIZE, 1, S.GOLD)
+    b.inner = disc(b, LIT + 2, 2, S.BACK)
+    b.mark:Hide() b.inner:Hide()
+    b.icon = S.Icon(b, ICON)
     b.icon:SetPoint("CENTER")
-    b.mark = b:CreateTexture(nil, "OVERLAY")
-    b.mark:SetPoint("BOTTOMLEFT", 1, 1)
-    b.mark:SetPoint("BOTTOMRIGHT", -1, 1)
-    b.mark:SetHeight(3)
-    b.mark:SetColorTexture(S.GOLD[1], S.GOLD[2], S.GOLD[3])
+    b.mask = b:CreateMaskTexture()
+    b.mask:SetTexture(ROUND, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    b.mask:SetAllPoints(b.icon)
+    b.icon:AddMaskTexture(b.mask)
     b.cool = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
-    b.cool:SetPoint("TOPLEFT", 1, -1)
-    b.cool:SetPoint("BOTTOMRIGHT", -1, 1)
+    b.cool:SetAllPoints(b.icon)
+    if b.cool.SetSwipeTexture then b.cool:SetSwipeTexture(ROUND, 0, 0, 0, .7) end
+    if b.cool.SetDrawEdge then b.cool:SetDrawEdge(false) end
+    if b.cool.SetDrawBling then b.cool:SetDrawBling(false) end -- the flash is square
     b:SetScript("OnEnter", tip)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return b
@@ -41,8 +55,9 @@ function B.StanceLook()
         if type(icon) ~= "nil" then b.icon:SetTexture(icon) end
         if type(active) ~= "nil" and not HG.Secret(active) then
             b.on = active and true or false
-            b.box.Edge(b.on and S.GOLD or S.EDGE)
             b.mark:SetShown(b.on)
+            b.inner:SetShown(b.on)
+            b.icon:SetSize(b.on and LIT or ICON, b.on and LIT or ICON)
         end
         if type(castable) ~= "nil" and not HG.Secret(castable) then b.icon:SetVertexColor(castable and 1 or .4, castable and 1 or .4, castable and 1 or .4) end
         local from, long = B.Ask("GetShapeshiftFormCooldown", i)

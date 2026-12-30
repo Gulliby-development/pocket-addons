@@ -22,7 +22,7 @@ local function region()
         SetSize = function(s, w, h) s.w, s.h = w, h end, SetWidth = function(s, w) s.w = w end, SetHeight = function(s, h) s.h = h end,
         GetWidth = function(s) return s.w end, GetHeight = function(s) return s.h end, GetStringWidth = function() return 40 end,
         SetPoint = function(s, ...) s.point = { ... } end, GetPoint = function(s) return unpack(s.point or {}) end,
-        SetTexture = function(s, t) s.texture = t end, GetTexture = function(s) return s.texture end,
+        AddMaskTexture = function(s, m) s.masked = m end, SetTexture = function(s, t) s.texture = t end, GetTexture = function(s) return s.texture end,
         SetScript = function(s, k, fn) s.scripts[k] = fn end, GetScript = function(s, k) return s.scripts[k] end,
         HookScript = function(s, k, fn) local o = s.scripts[k] s.scripts[k] = function(...) if o then o(...) end fn(...) end end,
         SetValue = function(s, v) s.value = v end, SetMinMaxValues = function(s, a, b) s.min, s.max = a, b end,
