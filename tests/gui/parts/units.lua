@@ -330,3 +330,29 @@ test("units: with the pad the game draws the party as raid frames: our boxes lie
     same(U.units.party2[1].game, CompactPartyFrame.memberUnitFrames[1], "sorted anew")
     CompactPartyFrame = nil
 end)
+
+test("units: a raid is the same tiles, one column per group, growing to the right", function()
+    local U = load()
+    local names = {}
+    for i = 1, 7 do world["raid" .. i] = { name = "Друг " .. i, class = "MAGE", player = true, level = 20, hp = 50, max = 100, power = 5, pmax = 10 } end
+    local function group(n, units)
+        local g = CreateFrame("Frame", "CompactRaidGroup" .. n, UIParent) g.shown, g.memberUnitFrames = true, {}
+        for i = 1, 5 do local f = CreateFrame("Button", nil, g) f.unit, f.shown = units[i], units[i] ~= nil g.memberUnitFrames[i] = f end
+        _G["CompactRaidGroup" .. n] = g names[#names + 1] = "CompactRaidGroup" .. n
+        return g
+    end
+    local one, two = group(1, { "raid1", "raid2", "raid3", "raid4", "raid5" }), group(2, { "raid6" })
+    W.raid = true W.Fire("GROUP_ROSTER_UPDATE") W.Run(.3)
+    for i = 1, 6 do same(#U.units["raid" .. i], 1, "raid" .. i) end
+    local a, b = U.units.raid1[1], U.units.raid6[1]
+    same(a.game, one.memberUnitFrames[1]) same(b.game, two.memberUnitFrames[1]) same(U.units.raid7, nil, "an empty place has no tile")
+    same(a:GetWidth(), 90) same(a:GetHeight(), 44)
+    world.raid2.class = "PRIEST" U.Name(U.units.raid2[1]) local c = U.units.raid2[1].health.color
+    same(.3 * c[1] + .59 * c[2] + .11 * c[3] < .51, true, "a white name reads on a priest's bar")
+    -- somebody joins, two change places
+    two.memberUnitFrames[2].unit, two.memberUnitFrames[2].shown = "raid7", true
+    one.memberUnitFrames[1].unit, two.memberUnitFrames[1].unit = "raid6", "raid1"
+    W.Fire("GROUP_ROSTER_UPDATE") W.Run(.3)
+    same(U.units.raid7[1].game, two.memberUnitFrames[2]) same(U.units.raid6[1], a, "the tile follows its place") same(U.units.raid1[1], b)
+    W.raid = nil for _, n in ipairs(names) do _G[n] = nil end
+end)

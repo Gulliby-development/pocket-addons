@@ -170,7 +170,7 @@ HG.Part{ key = KEY, title = U.L.TITLE,
         if not U.built then build() end
         HG.CVar(KEY, "showTargetOfTarget", 1)
         HG.CVar(KEY, "showPartyPets", 0)
-        HG.CVar(KEY, "raidFramesDisplayClassColor", 1) -- the game's own frames, in a raid
+        HG.CVar(KEY, "raidFramesDisplayClassColor", 1) -- the raid frames we have no tile over (pets, main tanks)
         HG.CVar(KEY, "raidFramesDisplayPowerBars", 1)
         paint()
         U.layer:Show()
@@ -205,7 +205,7 @@ of("UNIT_HAPPINESS", "Mood")
 function U.All(unit)
     for _, b in ipairs(unit and U.units[unit] or U.boxes) do if b.game and U.on then U.Follow(b) end end
 end
-HG.On("PLAYER_TARGET_CHANGED", function() U.All("target") U.All("targettarget") end, KEY)
+HG.On("PLAYER_TARGET_CHANGED", function() U.All("target") U.All("targettarget") U.Marks() end, KEY)
 HG.On("UNIT_TARGET", function(unit) if HG.Str(unit) == "target" then U.All("targettarget") end end, KEY)
 HG.On("PLAYER_FOCUS_CHANGED", function() U.All("focus") end, KEY)
 HG.On("UNIT_PET", function(unit) if HG.Str(unit) == "player" then U.All("pet") end end, KEY)
@@ -219,5 +219,13 @@ end
 HG.On("READY_CHECK_FINISHED", function() U.Marks() C_Timer.After(5, function() U.Marks(true) end) end, KEY)
 HG.On("PLAYER_REGEN_DISABLED", function() U.fight = true U.Marks() end, KEY)
 HG.On("PLAYER_REGEN_ENABLED", function() U.fight = false U.Marks() end, KEY)
-for _, e in ipairs({ "UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE" }) do HG.On(e, function() U.Marks() end, KEY) end
+-- in a raid these come in swarms, so all of a moment make one look
+local soon
+local function threat()
+    if not IsInRaid() then return U.Marks() end
+    if soon then return end
+    soon = true
+    C_Timer.After(.1, function() soon = nil if U.on then U.Marks() end end)
+end
+for _, e in ipairs({ "UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE" }) do HG.On(e, threat, KEY) end
 HG.On("COMBO_TARGET_CHANGED", function() U.Combo() end, KEY)

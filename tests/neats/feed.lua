@@ -41,7 +41,7 @@ C_QuestLog = oldlog loot(9002, "Волчья лапа") eq(R.Line(R.lines[1]).no
 -- never more than its box, and less in a raid
 for i = 1, 30 do W.items[9100 + i] = { name = "Вещь " .. i, quality = 0, ilvl = 1, sell = i, class = 15, sub = 0, bind = 0, icon = 1 } loot(9100 + i, "Вещь " .. i) end
 eq(#R.lines, R.KEEP, "not without end") ok(R.f.sheet:GetHeight() <= R.HIGH, "inside its box") ok(R.shown >= 3, "three lines at least")
-local raid = IsInRaid IsInRaid = function() return true end R.Draw() ok(R.f.sheet:GetHeight() <= 86, "low in a raid") ok(R.shown >= 1, "but there") IsInRaid = raid
+local raid = IsInRaid IsInRaid = function() return true end R.Draw() ok(R.f.sheet:GetHeight() <= 72, "low in a raid: its tiles end at 412, our foot is at 487") ok(R.shown >= 1, "but there") IsInRaid = raid
 local x, y = R.Place() eq(x, 186, "its place") eq(y + R.HIGH, 506, "its foot") db.feedSize = 150 x, y = R.Place() eq(math.floor(y + R.HIGH * 1.5 + .5), 506, "bigger grows up") db.feedSize = 100
 
 -- over the next place of a gathering loop while that leads

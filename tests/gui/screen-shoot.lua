@@ -117,7 +117,7 @@ SetPortraitTexture = function(t, x) t:SetTexture(ROUND) local c = FACE[world[x] 
 C_PetInfo = { GetPetHappiness = function() return world.pet and 3 end }
 HasPetUI, GetComboPoints = function() return world.pet ~= nil, world.pet ~= nil end, function() return 0 end
 UnitXP, UnitXPMax, GetXPExhaustion = function() return 9400 end, function() return 21300 end, function() return 5200 end
-UnitThreatSituation = function() return 3 end
+UnitThreatSituation = function(u) return (u == "player" and not (IsInGroup and IsInGroup()) or u == "party2" or u == "raid10" or u:find("^target")) and 3 or 0 end
 GameRulesUtil = { IsPlayerAtEffectiveMaxLevel = function() return false end }
 local forms = { { "Spell_Holy_DevotionAura", false }, { "Spell_Holy_AuraOfLight", true }, { "Spell_Holy_MindSooth", false } }
 GetNumShapeshiftForms = function() return #forms end
@@ -371,7 +371,7 @@ for i, m in ipairs({ { "Мира", "PRIEST", 21, 72, true }, { "Тордек", "
 end
 CompactPartyFrame = CreateFrame("Frame", "CompactPartyFrame", UIParent) rawset(CompactPartyFrame, "memberUnitFrames", {}) for _, k in ipairs({ "title", "borderFrame" }) do rawset(CompactPartyFrame, k, false) end
 for i = 1, 5 do
-    local f = CreateFrame("Button", nil, CompactPartyFrame) f:SetSize(128, 56) f:SetPoint("TOPLEFT", PartyFrame, "TOPLEFT", 0, -(i - 1) * 56) rawset(f, "unit", i == 1 and "player" or "party" .. (i - 1)) CompactPartyFrame.memberUnitFrames[i] = f
+    local f = CreateFrame("Button", nil, CompactPartyFrame) f:SetSize(90, 44) f:SetPoint("TOPLEFT", PartyFrame, "TOPLEFT", 2, -14 - (i - 1) * 44) rawset(f, "unit", i == 1 and "player" or "party" .. (i - 1)) CompactPartyFrame.memberUnitFrames[i] = f
 end
 W.party = 5 PartyFrame:Show()
 IsInGroup, IsInRaid = function() return true end, function() return false end
@@ -379,6 +379,21 @@ world.focus = { name = "Тёмный жрец", class = "PRIEST", level = 22, hp
 FocusFrameToT:Hide()
 W.Fire("GROUP_ROSTER_UPDATE") W.Fire("PLAYER_FOCUS_CHANGED") W.Run(.3)
 W.Fire("PLAYER_REGEN_DISABLED") W.Run(4) looted() save("party") W.Fire("PLAYER_REGEN_ENABLED")
+do -- a raid of five groups: the same tiles, a column more for each group
+    local CLASSES, NAMES = { "WARRIOR", "PRIEST", "MAGE", "ROGUE", "PALADIN", "HUNTER", "DRUID", "WARLOCK", "SHAMAN" }, { "Тордек", "Мира", "Огнелана", "Шустрик", "Светомир", "Лесничий", "Дубовлад", "Мракобес", "Громобой", "Александрина" }
+    PartyFrame:Hide() CompactPartyFrame:Hide() IsInRaid = function() return true end
+    for g = 1, 5 do
+        local c = CreateFrame("Frame", "CompactRaidGroup" .. g, UIParent) rawset(c, "memberUnitFrames", {}) for _, k in ipairs({ "title", "borderFrame" }) do rawset(c, k, false) end
+        _G["CompactRaidGroup" .. g] = c
+        for i = 1, 5 do
+            local n = (g - 1) * 5 + i
+            world["raid" .. n] = { name = NAMES[(n * 3) % 10 + 1], class = CLASSES[(n * 5) % 9 + 1], player = true, level = 60, hp = n == 7 and 18 or 100 - (n * 13) % 50, max = 100, power = 60, pmax = 100, leader = n == 1 }
+            local f = CreateFrame("Button", nil, c) f:SetSize(90, 44) f:SetPoint("TOPLEFT", PartyFrame, "TOPLEFT", 2 + (g - 1) * 90, -14 - (i - 1) * 44) rawset(f, "unit", "raid" .. n) c.memberUnitFrames[i] = f
+        end
+    end
+    W.Fire("GROUP_ROSTER_UPDATE") W.Run(.3) save("raid")
+    for g = 1, 5 do _G["CompactRaidGroup" .. g]:Hide() end PartyFrame:Show() CompactPartyFrame:Show() IsInRaid = function() return false end W.Fire("GROUP_ROSTER_UPDATE") W.Run(.3)
+end
 FocusFrame:Hide() HG.ToggleChat() W.Run(1) save("chat")
 -- unread messages on the folded chat's button, the two menus beside the map
 if not HG.DB("chat").folded then HG.ToggleChat() end

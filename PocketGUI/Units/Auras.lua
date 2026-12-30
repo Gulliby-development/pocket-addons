@@ -76,11 +76,13 @@ function U.FocusAuras(b)
     b.after = function(show) if show then c:UpdateAllAuras() end end
 end
 
--- What you can take off a group member, right of the box
+-- What you can take off a group member: right of the box, in a tile in its lower right corner
 function U.PartyAuras(b, unit)
-    local c = container(b, unit, 70, { { "off", "HARMFUL|RAID", 20, 3 } })
+    local tile = b.o.tile
+    local c = container(b, unit, tile and 44 or 70, { { "off", "HARMFUL|RAID", 20, tile and 2 or 3, space = tile and 1 or nil } })
     if not c then return end
-    c:SetPoint("BOTTOMLEFT", b, "BOTTOMRIGHT", 4, 2)
+    if tile then c:SetPoint("BOTTOMLEFT", b, "BOTTOMRIGHT", -44, b.o.power + 1)
+    else c:SetPoint("BOTTOMLEFT", b, "BOTTOMRIGHT", 4, 2) end
     b.auraBox = c
     b.after = function(show) if show then c:UpdateAllAuras() end end
 end

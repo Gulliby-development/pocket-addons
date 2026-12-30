@@ -6,7 +6,7 @@ local HG, U, L = ns.HG, ns.Setup, ns.Setup.L
 local Y = {}
 U.Layout = Y
 Y.NAME = "Pocket GUI"
-Y.V = 13 -- raise it when what we write into the layout changes: the player is then asked to put it on again
+Y.V = 14 -- raise it when what we write into the layout changes: the player is then asked to put it on again
 
 -- key, system and index of the game's Edit Mode, its box on the 1024 by 768 board (the frame's real size at 100%,
 -- which is bigger than what one sees of it), size = { setting, lowest, step, highest } in percent, set = other settings.
@@ -26,13 +26,14 @@ Y.GAME = {
         set = { { US, "UseLargerFrame", 1 }, { US, "BuffsOnTop", 1 } } },
     -- under the player's health: our box (101 by 25) stands in the middle of the game's frame, its left edge on the health's
     { key = "pet", system = "UnitFrame", index = { UF, "Pet" }, x = 142, y = 639, w = 120, h = 49, at = "BOTTOM", size = UNIT },
-    { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 49, y = 192, w = 128, h = 280, size = UNIT,
-        -- the gamepad interface draws a party as raid style frames whatever this says: so as big as our boxes (the sliders count
-        -- in steps of 2 from 72 and 36), under each other, no rim
+    { key = "party", system = "UnitFrame", index = { UF, "Party" }, x = 49, y = 178, w = 90, h = 234, size = UNIT,
+        -- the gamepad interface draws a party as raid style frames whatever this says: so as big as our tiles, 90 by 44
+        -- (the sliders count in steps of 2 from 72 and 36), under each other, no rim. Its first 14 are the title we hide
         set = { { US, "UseRaidStylePartyFrames", 1 }, { US, "ShowPartyFrameBackground", 0 }, { US, "UseHorizontalGroups", 0 }, { US, "DisplayBorder", 0 },
-            { US, "FrameWidth", 28 }, { US, "FrameHeight", 10 } } },
-    { key = "raid", system = "UnitFrame", index = { UF, "Raid" }, x = 49, y = 192, w = 420, h = 230,
-        set = { { US, "FrameWidth", 6 }, { US, "FrameHeight", 4 }, { US, "DisplayBorder", 0 } } },
+            { US, "FrameWidth", 9 }, { US, "FrameHeight", 4 } } },
+    -- the same tiles at the same place: the first group stands where the party stood, each further one to its right
+    { key = "raid", system = "UnitFrame", index = { UF, "Raid" }, x = 51, y = 178, w = 450, h = 234,
+        set = { { US, "RaidGroupDisplayType", 0 }, { US, "FrameWidth", 9 }, { US, "FrameHeight", 4 }, { US, "DisplayBorder", 0 } } },
     -- Compact: one set of buttons, the one the held trigger chooses. The game's preset shows all three pages at once.
     { key = "pad", system = "GamepadMainActionBar", x = 184, y = 486, w = 656, h = 202,
         set = { { PAD, "Compact", 1 }, { PAD, "ShowEmptyBars", 1 }, { PAD, "ShowButtonPrompts", 1 }, { PAD, "ShowHighlight", 1 }, { PAD, "ShouldExpand", 1 } },

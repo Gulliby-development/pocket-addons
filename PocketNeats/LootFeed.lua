@@ -9,7 +9,7 @@ local F = PN.Farm
 local R = { WIDE = 230, HIGH = 150, ROWS = 5, KEEP = 20, SECONDS = 6, FADE = 1.5, MONEY_WAIT = 2, lines = {} }
 PN.R = R
 local ONE, TWO, FOOT, PAD, ICON = 22, 36, 18, 4, 18
-local RAID = 86          -- in a raid its boxes stand right over us
+local RAID = 72          -- in a raid its boxes stand right over us
 local ABOVE, RIGHT = 96, 35   -- from the hero's box: over its debuffs, clear of the group
 local SOURCE = {
     vendor = "Interface\\Icons\\INV_Misc_Coin_02",
