@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.4 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
 local ns = select(2, ...).PN.Gather
 local K = ns.Kit
 
@@ -439,9 +439,10 @@ local function label(i)
 	return t
 end
 
--- What a node there would bring, or nil without a price or with the setting off.
+-- What a node there would bring, or nil without a price or with the setting off. Only over the place the player is led
+-- to: over every ring the prices lay on each other.
 local function priceText(e)
-	return K.PriceOn() and K.PriceText(e) or nil
+	return K.PriceOn() and K.IsAim(e) and K.PriceText(e) or nil
 end
 
 local function ring(i)
@@ -674,10 +675,10 @@ end
 -- line in WAY.color from the player's spot on it to the place, from points at whole multiples of WAY.step yards
 -- counted from the way's start, so it lies still on the ground while the player walks along (the part behind the
 -- player is left out); it breaks where the ground is not known exactly. A way is looked for anew when the player
--- strays WAY.leave yards from it.
+-- strays WAY.leave yards from it, and the old one stays until the new one is found, up to WAY.lost yards off.
 -- line: yards wide, pixels at least and at most
-local WAY = { near = 15, leave = 12, step = 2, maxLines = 400, samples = {}, keep = {},
-	color = { 0.45, 0.85, 1 }, lineWidth = 0.3, lineMin = 2, lineMax = 6, lines = {} }
+local WAY = { near = 15, leave = 12, lost = 40, step = 2, maxLines = 400, samples = {}, keep = {},
+	color = K.AIM, lineWidth = 0.3, lineMin = 2, lineMax = 6, lines = {} }
 linesUsed = 0
 function WAY.lineAt(i)
 	local l = WAY.lines[i]
@@ -770,7 +771,7 @@ drawPath = function(instance, px, py, pz)
 		local away, leg, share = math.huge, 1, 0
 		if points then away, leg, share = Path.Nearest(points, px, py) end
 		Path.Want(instance, key, px, py, pz, tx, ty, tz, away > WAY.leave)
-		if points and away <= WAY.leave then
+		if points and away <= WAY.lost then
 			local along = 0
 			for i = 1, leg - 1 do
 				along = along + sqrt((points[i + 1][1] - points[i][1]) ^ 2 + (points[i + 1][2] - points[i][2]) ^ 2)
@@ -998,6 +999,7 @@ local function draw()
 		t:Show()
 	end
 	if p.route then Dots.Ground(instance, px, py, show) end
+	if rings and not K.PathOn() then K.WayTo() end -- the way chooses the place, also where it is not drawn
 	if rings then drawRings(instance, px, py, pz, yaw, pitch) end
 	if K.PathOn() then drawPath(instance, px, py, pz) end
 	if n == 0 and ringsUsed == 0 then Dots.why = NONE_AHEAD end

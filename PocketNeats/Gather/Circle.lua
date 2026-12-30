@@ -1,4 +1,4 @@
--- From Gulli Gathering 1.3.4 by tools/neats/build_gather.py. Do not edit by hand.
+-- From Gulli Gathering 1.3.5 by tools/neats/build_gather.py. Do not edit by hand.
 local ns = select(2, ...).PN.Gather
 
 -- Where nothing can be drawn on the ground (a cave, a floor the height data does not know), a thin circle round the
@@ -165,7 +165,8 @@ function ns.CircleStep(elapsed)
     if no == true then missing, back = missing + elapsed, 0
     elseif no == false then
         back = back + elapsed
-        if back >= GO then missing = 0 end
+        -- a circle not out yet starts over: short misses one after another are no cave
+        if back >= GO or missing < COME then missing = 0 end
     end
     if missing < COME then return hide() end
     show()
