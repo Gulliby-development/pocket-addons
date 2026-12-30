@@ -15,14 +15,14 @@ local function disc(parent, size, layer, sub)
 end
 
 -- o: w, h, pad, name and health and power (heights), face (its size, none without), level (without a face), and what else it shows:
--- state (rest and fight), threat, combo, count (the health as a number), mood, ready, leader, range, poll (seconds between looks)
+-- tile (one block without a gap to its neighbours: the bar fills it, name and percent lie in it), state (rest and fight), threat, combo, count (the health as a number), mood, ready, leader, range, poll (seconds between looks)
 function U.Box(unit, o)
     local b = CreateFrame("Frame", nil, U.layer)
     b.unit, b.o = unit, o
     b:SetSize(o.w, o.h)
     b:SetFrameLevel(520)
     b.health = S.Bar(b)
-    b.box = S.Plate(b, b.health)
+    b.box = not o.tile and S.Plate(b, b.health) or nil
     local x = o.pad
     if o.face then
         b.ring = disc(b, o.face, "ARTWORK", 0)
@@ -42,7 +42,7 @@ function U.Box(unit, o)
     -- the rows stand in the middle of the box
     local tall = o.name + 2 + o.health + (o.power > 0 and o.power + 3 or 0)
     local y = -math.floor((o.h - tall) / 2)
-    b.name = S.Text(o.single and b.health or b, 14, S.TEXT)
+    b.name = S.Text((o.single or o.tile) and b.health or b, 14, S.TEXT)
     S.Font(b.name, o.name >= 14 and 14 or 12, false, "OUTLINE")
     b.name:SetPoint("TOPLEFT", x, y)
     b.name:SetSize(wide, o.name)
@@ -69,7 +69,12 @@ function U.Box(unit, o)
             b.name:SetPoint("TOPLEFT", x + 24, y) b.name:SetWidth(wide - 24)
         end
     end
-    if o.single then -- one bar, the name lies in it
+    if o.tile then
+        b.health:SetPoint("TOPLEFT")
+        b.name:ClearAllPoints() b.name:SetPoint("TOPLEFT", 4, -3) b.name:SetSize(wide - 8, o.name)
+        b.pct:ClearAllPoints() b.pct:SetPoint("TOPLEFT", 4, -5 - o.name)
+        S.Font(b.pct, 14, true, "OUTLINE")
+    elseif o.single then -- one bar, the name lies in it
         b.name:ClearAllPoints() b.name:SetPoint("LEFT", 6, 0) b.name:SetSize(wide - 12, 16)
         b.health:SetPoint("TOPLEFT", x, -math.floor((o.h - o.health) / 2))
         if b.pct then b.pct:Hide() end
@@ -83,12 +88,13 @@ function U.Box(unit, o)
     end
     if o.power > 0 then
         b.power = S.Bar(b)
-        b.power:SetPoint("TOPLEFT", b.health, "BOTTOMLEFT", 0, -2)
+        b.power:SetPoint("TOPLEFT", b.health, "BOTTOMLEFT", 0, o.tile and 0 or -2)
         b.power:SetSize(wide, o.power)
     end
-    -- small signs over the box's upper edge, from the right
+    -- small signs over the box's upper edge, from the right; in a tile they lie inside, see `signs`
     local top = CreateFrame("Frame", nil, b)
     top:SetAllPoints() top:SetFrameLevel(530)
+    if o.tile then b.box = S.Plate(top) end -- the edge lies over the neighbours, so it is whole
     b.signs = {}
     for i, key in ipairs({ "mark", "lead", "ready", "rest" }) do
         local t = top:CreateTexture(nil, "OVERLAY")
@@ -172,7 +178,7 @@ function U.Power(b)
     local u = b.unit
     local all = UnitPowerMax(u)
     b.power:SetShown(HG.Num(all) ~= 0)
-    b.health:SetHeight(HG.Num(all) == 0 and b.o.health + b.o.power + 2 or b.o.health) -- a creature without mana has no bar; a hidden number keeps it
+    b.health:SetHeight(HG.Num(all) == 0 and b.o.health + b.o.power + (b.o.tile and 0 or 2) or b.o.health) -- a creature without mana has no bar; a hidden number keeps it
     b.power:SetMinMaxValues(0, all)
     b.power:SetValue(UnitPower(u))
     local _, token = UnitPowerType(u)
@@ -196,8 +202,10 @@ function U.Name(b)
     local u = b.unit
     b.name:SetText((UnitName(u)))
     local r, g, bl = color(u)
-    b.health:SetStatusBarColor(r * .8, g * .8, bl * .8) -- the bar says who it is, the name stays bright
-    if b.o.single then b.name:SetTextColor(unpack(S.TEXT)) else b.name:SetTextColor(r, g, bl) end
+    -- in a tile the name lies on the bar, so a priest's white or a rogue's yellow gets darker until it reads
+    local k = b.o.tile and math.min(.8, .5 / math.max(.3 * r + .59 * g + .11 * bl, .01)) or .8
+    b.health:SetStatusBarColor(r * k, g * k, bl * k) -- the bar says who it is, the name stays bright
+    if b.o.single or b.o.tile then b.name:SetTextColor(unpack(S.TEXT)) else b.name:SetTextColor(r, g, bl) end
     if b.o.own then b.name:SetShown(IsInGroup() and true or false) end -- alone you know who you are
     if not (b.ring or b.level) then return end
     local class = HG.Str(UnitClassification(u))
@@ -256,6 +264,18 @@ end
 
 -- The raid sign, the leader, the ready check, rest, and the edge: a fight for you, threat for the target
 local READY = { ready = "Ready", notready = "NotReady", waiting = "Waiting" }
+-- In a tile the signs that show stand side by side in its upper right corner, and the name ends before them
+local function signs(b)
+    local n = 0
+    for _, key in ipairs({ "mark", "lead", "ready" }) do
+        local t = b.signs[key]
+        if t:IsShown() then
+            t:SetSize(14, 14) t:ClearAllPoints() t:SetPoint("TOPRIGHT", b, -3 - n * 15, -3)
+            n = n + 1
+        end
+    end
+    b.name:SetWidth(b.o.w - 8 - n * 15)
+end
 local function marks(b, checked)
     local u, s = b.unit, b.signs
     local i = GetRaidTargetIndex and GetRaidTargetIndex(u)
@@ -274,6 +294,11 @@ local function marks(b, checked)
     if b.o.threat and UnitThreatSituation and IsInGroup() then
         local t = HG.Num(UnitThreatSituation("player", u))
         if t and t >= 2 then edge = S.BAD elseif t == 1 then edge = S.WARN end
+    end
+    if b.o.tile then -- the game's own marks lie under the tile: gold is your target, red has a creature on it
+        signs(b)
+        local t = UnitThreatSituation and HG.Num(UnitThreatSituation(u))
+        edge = ask(UnitIsUnit, u, "target") and S.GOLD or t and t >= 2 and S.BAD or edge
     end
     b.box.Edge(edge)
 end

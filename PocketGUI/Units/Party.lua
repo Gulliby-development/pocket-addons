@@ -1,4 +1,5 @@
--- The party: you first, then the game's four member frames under our boxes. Alone or in a raid nothing shows.
+-- The party and the raid. On a client without the raid style party: you first, then the game's four member frames under
+-- our boxes, and nothing of these alone or in a raid.
 -- The game's party frame has no place for you, so your row is only a picture over its first member; to target
 -- yourself, press your own frame.
 local _, ns = ...
@@ -23,9 +24,11 @@ end
 
 ---------------------------------------------------------------------------
 -- With the gamepad interface the game always draws a party as raid style frames (EditModeManager.lua,
--- UseRaidStylePartyFrames): five of them, you among them, each telling its unit in `unit`. They take the presses and the
--- pad's targeting, so they stay; our boxes lie over them and follow whom each one stands for.
-local five = {}
+-- UseRaidStylePartyFrames): five of them, you among them, each telling its unit in `unit`. A raid is up to eight such
+-- columns side by side (CompactRaidGroup1 to 8, five members each). They take the presses and the pad's targeting, so
+-- they stay; our tiles lie over them, one look for a party and a raid, and follow whom each one stands for.
+-- The size is the one Setup/Layout.lua gives the game's frames, so the tiles stand without a gap.
+local TILE = { tile = true, w = 90, h = 44, pad = 0, name = 16, health = 39, power = 5, leader = true, ready = true, range = true }
 local DRAWN = { "healthBar", "powerBar", "centerStatusIcon", "readyCheckIcon", "background", "horizDivider", "horizTopBorder", "horizBottomBorder", "vertLeftBorder", "vertRightBorder", "name", "statusText", "roleIcon", "overAbsorbGlow", "overHealAbsorbGlow", "totalAbsorb", "totalAbsorbOverlay", "myHealPrediction", "otherHealPrediction", "myHealAbsorb" }
 local LISTS = { "buffFrames", "debuffFrames", "dispelDebuffFrames" }
 local function bare(f) -- what the game draws of a member, but not the marks of the pad's targeting
@@ -35,34 +38,41 @@ local function bare(f) -- what the game draws of a member, but not the marks of 
     end
     for _, k in ipairs(LISTS) do for _, r in ipairs(type(f[k]) == "table" and f[k] or {}) do U.Hide(r) end end
 end
+local columns = {} -- the game's group frame -> its tiles
+local function members(g) return type(g) == "table" and type(g.memberUnitFrames) == "table" and g.memberUnitFrames or nil end
 local function compact()
     local g = _G.CompactPartyFrame
-    return g and g:IsShown() and type(g.memberUnitFrames) == "table" and g.memberUnitFrames or nil
+    return g and g:IsShown() and members(g) or nil
 end
-local function paintFive()
-    local list = _G.CompactPartyFrame and _G.CompactPartyFrame.memberUnitFrames
-    if type(list) ~= "table" or not U.layer then return end
-    local g = _G.CompactPartyFrame
+local function column(g)
+    local list = members(g)
+    if not list or not U.layer then return end
     for _, r in ipairs({ g.title or false, g.borderFrame or false }) do if r then U.Hide(r) end end
+    columns[g] = columns[g] or {}
     for i, f in ipairs(list) do
-        local b = five[i]
-        if not b then
-            b = U.Box("none", spec{ range = true, w = 124, h = 52, health = 24 })
+        local b, unit = columns[g][i], HG.Str(f.unit)
+        if not b and unit then -- an empty place gets its tile when somebody takes it
+            b = U.Box("none", TILE)
             U.PartyAuras(b, "none")
-            five[i] = b
+            columns[g][i] = b
             U.Attach(b, f)
         end
         bare(f)
-        b:ClearAllPoints() b:SetPoint("CENTER", f)
-        local unit = HG.Str(f.unit)
-        if unit and unit ~= b.unit then U.Retarget(b, unit) end
+        if b then
+            b:ClearAllPoints() b:SetPoint("CENTER", f)
+            if unit and unit ~= b.unit then U.Retarget(b, unit) end
+        end
     end
+end
+local function paintTiles()
+    column(_G.CompactPartyFrame)
+    for i = 1, 8 do column(_G["CompactRaidGroup" .. i]) end
 end
 
 -- The game makes its member frames when a party first shows, and may deal them out anew
 function U.PaintParty()
     if not PartyFrame or not U.on then return end
-    paintFive()
+    paintTiles()
     for i = 1, 4 do
         local f = PartyFrame["MemberFrame" .. i]
         if f then
@@ -83,9 +93,9 @@ end
 
 function U.FollowParty()
     if not U.on or not PartyFrame then return end
+    for _, tiles in pairs(columns) do for _, b in pairs(tiles) do U.Follow(b) end end
     if compact() then
         if rows.me then rows.me:Hide() if rows.me.after then rows.me.after(false) end end
-        for _, b in ipairs(five) do U.Follow(b) end
         return
     end
     local show = IsInGroup() and not IsInRaid() and PartyFrame:IsVisible() and PartyFrame.MemberFrame1 ~= nil and PartyFrame.MemberFrame1:IsVisible()

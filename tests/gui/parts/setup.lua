@@ -469,7 +469,10 @@ test("setup: map, chat, quests and guide leave no gap at the edges, the group st
     for _, g in ipairs(U.Layout.GAME) do all[g.key] = all[g.key] or g end
     for _, k in ipairs({ "map", "quests", "guide", "tracker" }) do if all[k] then same(all[k].x + all[k].w, 1024, k) end end
     same(all.map.y, 0) same(all.chat.x, 6, "the plate behind the chat is 6 wider") same(all.chat.y, 26, "and 26 higher")
-    same(all.party.x, 49) same(all.raid.x, 49)
+    same(all.party.x, 49) same(all.raid.x, 51, "the game puts its party frames 2 inside theirs: the first group stands where the party stood")
+    local function set(g, k) for _, x in ipairs(g.set) do if x[2] == k then return x[3] end end end
+    same(all.raid.y, all.party.y) same(set(all.raid, "RaidGroupDisplayType"), 0, "a column per group, side by side")
+    for _, g in ipairs({ all.party, all.raid }) do same(set(g, "FrameWidth") * 2 + 72, 90) same(set(g, "FrameHeight") * 2 + 36, 44) end
     -- the pet: our 101x25 box in the middle of the game's frame, the mood mark right of it. Under his own health,
     -- over two rows of supplies (692), clear of the pad's cross (370)
     local pet, me = all.pet, all.player
