@@ -104,7 +104,7 @@ local function build()
     f.ask.text = S.Text(f.ask, 12, S.WARN) f.ask.text:SetPoint("TOPLEFT", PAD, 0) f.ask.text:SetWidth(W - 2 * PAD) f.ask.text:SetJustifyH("LEFT") f.ask.text:SetMaxLines(3)
     f.ask.yes = button(f.ask, half, 34, L.YES, function() if view and view.asks then view.asks.answer(true) end G.Soon() end) f.ask.yes:SetPoint("BOTTOMLEFT", 4, 0) f.ask.yes.box.Edge(S.GOLD)
     f.ask.no = button(f.ask, half, 34, L.NO, function() if view and view.asks then view.asks.answer(false) end G.Soon() end) f.ask.no:SetPoint("LEFT", f.ask.yes, "RIGHT", 4, 0)
-    HG.Place{ key = "guide", title = L.TITLE, part = KEY, frame = f, x = 1012 - W, y = 186, w = W, h = H, at = "TOPRIGHT", icon = "Interface\\Icons\\INV_Misc_Map_01",
+    HG.Place{ key = "guide", title = L.TITLE, part = KEY, frame = f, x = 1024 - W, y = 186, w = W, h = H, at = "TOPRIGHT", icon = "Interface\\Icons\\INV_Misc_Map_01",
         lay = function(point, x, y, scale)
             f:SetScale(scale) f:ClearAllPoints()
             HG.UnderMap("guide", f, point, x, y, scale)

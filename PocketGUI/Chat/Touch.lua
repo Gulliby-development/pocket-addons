@@ -5,10 +5,9 @@ local _, ns = ...
 local HG, S = ns.HG, ns.HG.S
 local Chat = HG.Chat
 local L = HG.Texts("chat")
-local W, H, GAP, NOTE, TALL = 52, 52, 3, 8, 52 -- TALL: the note's height
+local W, H, GAP, NOTE, TALL = 52, 52, 0, 8, 52 -- TALL: the note's height
 local ORDER = { "chat", "swap", "host", "reload", "setup" }
-local PER = 1
-local WIDE, HIGH = PER * W + (PER - 1) * GAP, math.ceil(#ORDER / PER) * (H + GAP) - GAP
+local WIDE, HIGH = W, #ORDER * (H + GAP) - GAP
 local column, buttons, note, ticker, armed = nil, {}, nil, nil, 0
 local unread = { tell = 0, group = 0 } -- while the chat is folded: whispers, and what the party or raid wrote
 local INK = { tell = { .85, .38, .75 }, group = { .2, .5, .95 } } -- the game's own colours of these chats, deeper
@@ -105,7 +104,7 @@ local function build()
     for _, key in ipairs(ORDER) do
         local b = CreateFrame("Button", nil, column)
         b:SetSize(W, H)
-        b:SetHitRectInsets(-6, -8, -GAP / 2, -GAP / 2) -- no tap falls between two of them
+        b:SetHitRectInsets(0, -8, 0, 0)
         b.box = S.Flat(b, .5)
         b.label = S.Text(b, 13, nil, true)
         b.label:SetPoint("LEFT", 1, 0)
@@ -128,7 +127,7 @@ local function build()
         n:SetPoint("CENTER", dot, 0, 0)
         buttons.chat[key] = { dot = dot, n = n }
     end
-    HG.Place{ key = "touch", title = L.TOUCH, part = "chat", frame = column, x = 12, y = 758 - HIGH, w = WIDE, h = HIGH, icon = ICON }
+    HG.Place{ key = "touch", title = L.TOUCH, part = "chat", frame = column, x = 0, y = 768 - HIGH, w = WIDE, h = HIGH, icon = ICON }
 end
 
 local function face(b, text, edge, on)
@@ -161,15 +160,16 @@ function Chat.Paint()
         local h = hosting()
         face(buttons.host, h and L.HOST_ON or L.HOST_OFF, h and S.GOLD, h)
     end
-    -- the ones that show stand side by side, row after row
+    -- the ones that show stand on each other, from the corner of the screen up
     local n = 0
-    for _, key in ipairs(ORDER) do
+    for i = #ORDER, 1, -1 do
+        local key = ORDER[i]
         local b = buttons[key]
         local show = db.buttons[key] and (la or (key ~= "swap" and key ~= "host"))
         b:SetShown(show)
         if show then
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", (n % PER) * (W + GAP), -math.floor(n / PER) * (H + GAP))
+            b:SetPoint("BOTTOMLEFT", 0, n * (H + GAP))
             n = n + 1
         end
     end

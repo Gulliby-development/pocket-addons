@@ -129,7 +129,7 @@ local function build()
         items.b[i] = b
     end
     -- The items stand on the screen by themselves: anchored to the list they would lock it in a fight
-    HG.Place{ key = "quests", title = L.QUESTS, part = "map", frame = f, x = 812, y = 186, w = W, h = H, icon = "Interface\\Icons\\INV_Misc_Book_09",
+    HG.Place{ key = "quests", title = L.QUESTS, part = "map", frame = f, x = 1024 - W, y = 186, w = W, h = H, icon = "Interface\\Icons\\INV_Misc_Book_09",
         lay = function(point, x, y, scale)
             f:SetScale(scale) f:ClearAllPoints()
             HG.UnderMap("quests", f, point, x, y, scale)

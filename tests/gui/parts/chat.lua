@@ -159,3 +159,22 @@ test("chat: a plate of ours behind the open chat, the game's side buttons back w
     same(type(HG.Chat.Look), "function")
     HG.Chat.LookFollow() HG.Chat.Plain() HG.Chat.Look()
 end)
+test("chat: the game's clamp gives way, so it reaches the corner, and comes back", function()
+    local function clamp(f) f.SetClampRectInsets = function(s, ...) s.clamp = { ... } end f.GetClampRectInsets = function(s) return unpack(s.clamp) end end
+    local HG = W.Load(nil, function() game() clamp(ChatFrame1) ChatFrame1.clamp = { -32, 32, 60, -38 } end)
+    local function now() return table.concat(ChatFrame1.clamp, " ") end
+    same(now(), "0 0 0 0")
+    ChatFrame1:SetClampRectInsets(-35, 35, 38, -50) same(now(), "0 0 0 0", "the game asks again")
+    HG.SetPart("chat", false) same(now(), "-35 35 38 -50", "what the game asked for last")
+    ChatFrame1:SetClampRectInsets(-1, 1, 2, -2) same(now(), "-1 1 2 -2", "off, it is the game's")
+    HG.SetPart("chat", true) same(now(), "0 0 0 0")
+end)
+test("chat: the buttons stand on each other from the corner of the screen", function()
+    local HG = start()
+    local low, seen = nil, {}
+    for i, f in ipairs(W.frames) do if f == PocketGUITouch then for n = 1, 5 do local b = W.frames[i + n]
+        if b.shown and b.point then seen[#seen + 1] = b.point[3] same(b.point[1], "BOTTOMLEFT") same(b.point[2], 0) end end end end
+    table.sort(seen) same(seen[1], 0, "the last one in the corner")
+    for i = 2, #seen do same(seen[i] - seen[i - 1], 52, "no gap") end
+    for _, p in ipairs(HG.PlaceList()) do if p.key == "touch" then same(p.x, 0) same(p.y + p.h, 768) end end
+end)
