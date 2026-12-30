@@ -8,6 +8,7 @@ NEATS = (204, 108, 816, 658)
 PICTURES = {
     "gui-party": ("screen/party", None),
     "gui-raid": ("screen/raid", None),
+    "gui-skills": ("screen/skills", (312, 120, 712, 300)),
     "gui-setup": ("setup/window-parts", (200, 60, 824, 700)),
     "helper-upgrades": ("helper/one", HELPER),
     "helper-supplies": ("helper/buffs", HELPER),

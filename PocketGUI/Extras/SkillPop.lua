@@ -1,11 +1,16 @@
--- Skill gains: "+1 Mining" with the new rank floats up and fades.
+-- Skill gains: "+1 Mining" with its icon and the new rank floats up and fades, professions and weapon skills alike.
 -- After Handheld Takko, HandheldTakko_SkillPop/SkillPop.lua, by Andy, GPL-3.0.
 local _, ns = ...
 local HG, S, X = ns.HG, ns.HG.S, ns.HG.Extras
 local L = X.L
--- weapon skills and defense, by their skill lines
-local WEAPONS = { 43, 44, 45, 46, 54, 55, 136, 160, 162, 172, 173, 176, 226, 228, 229, 95 }
-local STAY, RISE, H = 2.6, 60, 40
+-- Weapon skills and defense by their skill lines. The game gives them no picture, so each has one here.
+local WEAPONS = {
+    [43] = "INV_Sword_04", [55] = "INV_Sword_27", [44] = "INV_Axe_01", [172] = "INV_Axe_09", [54] = "INV_Mace_01", [160] = "INV_Hammer_05",
+    [173] = "INV_Weapon_ShortBlade_05", [162] = "INV_Gauntlets_04", [136] = "INV_Staff_08", [229] = "INV_Spear_06",
+    [45] = "INV_Weapon_Bow_05", [226] = "INV_Weapon_Crossbow_01", [46] = "INV_Weapon_Rifle_01", [176] = "INV_ThrowingKnife_02",
+    [228] = "INV_Wand_01", [95] = "INV_Shield_06",
+}
+local STAY, RISE, H, ICON, GAP = 2.6, 60, 40, 34, 8
 local anchor
 local known, active, pool = {}, {}, {}
 
@@ -17,34 +22,36 @@ local function read()
         if list[i] then
             local name, icon, rank, top, _, _, line = GetProfessionInfo(list[i])
             name, rank, top = HG.Str(name), HG.Num(rank), HG.Num(top)
-            if name and rank then out["p" .. (HG.Num(line) or name)] = { name = name, icon = icon, rank = rank, top = top or 0, prof = true } end
+            if name and rank and rank > 0 then out["p" .. (HG.Num(line) or name)] = { name = name, icon = icon, rank = rank, top = top or 0, prof = true } end
         end
     end
     if HG.DB("skillpop").weapons and C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
-        for _, id in ipairs(WEAPONS) do
+        for id, icon in pairs(WEAPONS) do
             local info = C_SkillInfo.GetSkillLineInfoByID(id)
             local rank = info and HG.Num(info.rank)
-            if rank and rank > 0 and HG.Str(info.name) then out["w" .. id] = { name = info.name, rank = rank, top = HG.Num(info.maxRank) or 0 } end
+            if rank and rank > 0 and HG.Str(info.name) then out["w" .. id] = { name = info.name, icon = "Interface\\Icons\\" .. icon, rank = rank, top = HG.Num(info.maxRank) or 0 } end
         end
     end
     return out
 end
 
 local function paint(f, s)
-    f.icon:SetShown(s.icon ~= nil)
-    if s.icon then f.icon:SetTexture(s.icon) end
+    f.icon:SetTexture(s.icon or 136248)
     f.main:SetText(("|cff73c759+%d|r %s"):format(f.gain, s.name))
     local rank = s.top > 0 and s.rank .. " / " .. s.top or tostring(s.rank)
     -- the last rank of the game has nothing to train after it
     if s.prof and s.top > 0 and s.top < 300 and s.rank >= s.top then rank = rank .. "  |cfff2bf40" .. L.CAPPED .. "|r" end
     f.sub:SetText(rank)
+    -- as wide as its words, so the picture and the text stand in the middle together
+    f:SetWidth(ICON + GAP + math.ceil(math.max(HG.Num(f.main:GetStringWidth()) or 0, HG.Num(f.sub:GetStringWidth()) or 0)))
 end
 local function step(f, dt)
     f.t = f.t + dt
     local p = math.min(1, f.t / STAY)
     f:SetAlpha(HG.Clamp(math.min(f.t / .15, (STAY - f.t) / .7), 0, 1))
     f:ClearAllPoints()
-    f:SetPoint("BOTTOM", anchor, "CENTER", 0, f.row * (H + 6) + RISE * (1 - (1 - p) * (1 - p)))
+    -- the next one stands under the first: over it is the guide's arrow
+    f:SetPoint("BOTTOM", anchor, "CENTER", 0, -f.row * (H + 6) + RISE * (1 - (1 - p) * (1 - p)))
     if f.t < STAY then return end
     f:Hide()
     for i, a in ipairs(active) do if a == f then table.remove(active, i) break end end
@@ -59,12 +66,15 @@ local function pop(key, s, gain)
         f = CreateFrame("Frame", nil, UIParent)
         f:SetFrameStrata("HIGH")
         f:SetSize(220, H)
-        f.icon = S.Icon(f, 32)
+        f.icon = S.Icon(f, ICON)
         f.icon:SetPoint("LEFT")
-        f.main = S.Text(f, 20, S.GOLD, true)
-        f.main:SetPoint("TOPLEFT", 40, 0)
-        f.sub = S.Text(f, 13)
-        f.sub:SetPoint("TOPLEFT", 40, -24)
+        S.Rim(f, f.icon, S.GOLD)
+        -- it stands on the world with no box behind it, so the letters have an outline
+        f.main, f.sub = S.Text(f, 20, S.GOLD, true), S.Text(f, 13)
+        S.Font(f.main, 20, true, "OUTLINE") S.Font(f.sub, 13, false, "OUTLINE")
+        f.main:SetJustifyH("LEFT") f.sub:SetJustifyH("LEFT")
+        f.main:SetPoint("TOPLEFT", ICON + GAP, 1)
+        f.sub:SetPoint("TOPLEFT", ICON + GAP, -24)
         f:SetScript("OnUpdate", step)
     end
     local taken = {}
@@ -88,12 +98,16 @@ end
 local soon = X.Soon(0, look)
 HG.On("SKILL_LINES_CHANGED", soon, "skillpop")
 HG.On("CHAT_MSG_SKILL", soon, "skillpop")
+HG.On("PLAYER_REGEN_ENABLED", soon, "skillpop") -- what a fight kept hidden
 -- For the settings window: weapons too, and a sample
 function X.SkillWeapons(on) HG.DB("skillpop").weapons = on and true or false look(true) end
 function X.SkillSample() if anchor then pop("sample", { name = L.SKILL, icon = 136248, rank = 75, top = 75, prof = true }, 1) end end
 
-HG.Part{ key = "skillpop", title = L.SKILL, defaults = { weapons = false }, clash = { "HandheldTakko_SkillPop" },
+HG.Part{ key = "skillpop", title = L.SKILL, defaults = { weapons = true, asked = false }, clash = { "HandheldTakko_SkillPop" },
     enable = function()
+        -- until 0.12 weapons were off at first and older saves say so; they come on once, a later "off" stays
+        local db = HG.DB("skillpop")
+        if not db.asked then db.asked, db.weapons = true, true end
         if not anchor then
             anchor = CreateFrame("Frame", nil, UIParent)
             anchor:SetSize(220, H)
