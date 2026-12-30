@@ -99,4 +99,7 @@ ns.T.fr = {
     tip = {
         TITLE = "Infobulle courte des créatures",
     },
+    zoom = {
+        TITLE = "Caméra : plus et moins",
+    },
 }

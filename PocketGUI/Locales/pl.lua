@@ -99,4 +99,7 @@ ns.T.pl = {
     tip = {
         TITLE = "Krótka podpowiedź o stworach",
     },
+    zoom = {
+        TITLE = "Kamera: plus i minus",
+    },
 }

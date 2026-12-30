@@ -215,3 +215,53 @@ test("tip: a creature's tooltip is short, only the open goals, two of them; hidd
     GetTime, hooksecurefunc, UnitExists = keepTime, keepHook, keepUnit
     GameTooltip, TooltipDataProcessor = keep, nil
 end)
+
+test("tip: narrower beside the farm counter, full where there is room", function()
+    local keep, keepTip = PocketNeatsFarm, GameTooltip
+    W.Load() W.Run(1)
+    GameTooltip = { IsForbidden = function() return false end }
+    local lines = { { type = 0, leftText = "Boar" }, { type = 0, leftText = "Level 22" } }
+    local function show() W.HG.ShowTip{ lines = lines } return PocketGUITip.w end
+    PocketNeatsFarm = nil
+    show()
+    local function at(f, l, r, t, b) f.GetLeft, f.GetRight, f.GetTop, f.GetBottom = function() return l end, function() return r end, function() return t end, function() return b end end
+    at(PocketGUITip, 824, 1024, 25, 0)
+    same(show(), 200, "no farm counter")
+    local shown = true
+    PocketNeatsFarm = { IsVisible = function() return shown end, GetEffectiveScale = function() return 1 end }
+    at(PocketNeatsFarm, 722, 872, 40, 4) same(show(), 150, "between the counter and the edge")
+    same(PocketGUITip.w <= 1024 - 872 - 2, true)
+    at(PocketNeatsFarm, 893 - 341, 1043 - 341, 40, 4) same(show(), 200, "a wide screen has room")
+    at(PocketNeatsFarm, 722, 872, 140, 104) same(show(), 200, "a counter that stands higher")
+    at(PocketNeatsFarm, 850, 1000, 40, 4) same(show(), 120, "never narrower than that")
+    if W.Hide then at(PocketNeatsFarm, W.Hide(722), 872, 40, 4) same(show(), 200, "a hidden number") end
+    at(PocketNeatsFarm, 722, 872, 40, 4) shown = false same(show(), 200, "a hidden counter")
+    PocketNeatsFarm, GameTooltip = keep, keepTip
+end)
+
+test("zoom: a tap is one step, a held finger goes on, and the pad of ZoomPad steps back and comes again", function()
+    local keepIn, keepOut, keepPad, keepDB = CameraZoomIn, CameraZoomOut, ZoomPadFrame, ZoomPadDB
+    local near, far = 0, 0
+    CameraZoomIn = function(n) near = near + n end CameraZoomOut = function(n) far = far + n end
+    ZoomPadDB = { shown = true }
+    ZoomPadFrame = CreateFrame("Frame", "ZoomPadFrame") ZoomPadFrame:Show()
+    W.Load() W.Run(1)
+    local f = PocketGUIZoom
+    same(f:IsShown(), true) same(ZoomPadFrame:IsShown(), false, "never two pairs")
+    local function press(b, secs)
+        b.scripts.OnMouseDown(b, "LeftButton")
+        for _ = 1, math.floor(secs / .05 + .5) do b.scripts.OnUpdate(b, .05) end
+        b.scripts.OnMouseUp(b, "LeftButton")
+    end
+    press(f.near, .1) same(near, 2, "one tap, one step") same(far, 0)
+    press(f.out, .1) same(far, 2)
+    near = 0 press(f.near, 1.3) same(near >= 16 and near <= 26, true, "held: again and again")
+    local was = near f.near.scripts.OnUpdate(f.near, 1) same(near, was, "let go: it stops")
+    f.near.scripts.OnMouseDown(f.near, "LeftButton") f.near.scripts.OnHide(f.near) f.near.scripts.OnUpdate(f.near, 1) same(near, was, "hidden while held: it stops")
+    f.near.scripts.OnMouseDown(f.near, "RightButton") f.near.scripts.OnMouseUp(f.near, "RightButton") same(near, was, "only a finger or the left button")
+    same(ZoomPadDB.shown, true, "its settings are its own")
+    W.HG.SetPart("zoom", false) same(f:IsShown(), false) same(ZoomPadFrame:IsShown(), true, "switched off: ZoomPad's come back")
+    W.HG.SetPart("zoom", true) same(ZoomPadFrame:IsShown(), false)
+    ZoomPadDB.shown = false W.HG.SetPart("zoom", false) same(ZoomPadFrame:IsShown(), false, "the player had hidden it")
+    CameraZoomIn, CameraZoomOut, ZoomPadFrame, ZoomPadDB = keepIn, keepOut, keepPad, keepDB
+end)

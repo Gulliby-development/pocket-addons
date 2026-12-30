@@ -255,7 +255,7 @@ local function sketch() -- what Polestar draws itself
     Polestar.Nav = { Sample = function() return "travel", 124, .5 end, arrow = { frame = a, skinParts = { distance = far, label = name, eta = eta } } }
     ns.Guide.ArrowLook(true)
     for i, p in ipairs({ { "INV_Misc_Horn_01", 0 }, { "Ability_Hunter_SniperShot", 1 } }) do
-        local b = CreateFrame("Button", nil, UIParent) b:SetSize(36, 36) b:SetPoint("CENTER", UIParent, "TOP", 900 - 512, -(652 + p[2] * 44)) inks(b, { .1, .1, .16, 1 })
+        local b = CreateFrame("Button", nil, UIParent) b:SetSize(36, 36) b:SetPoint("CENTER", UIParent, "TOP", 900 - 512, -(636 + p[2] * 44)) inks(b, { .1, .1, .16, 1 })
         local t = b:CreateTexture() t:SetPoint("CENTER") t:SetSize(32, 32) t:SetTexture(I .. p[1])
     end
 end

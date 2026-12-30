@@ -10,7 +10,7 @@ local stood = {} -- page -> where its cursor was
 -- What the parts are about; a part named in none of them is a small thing
 local GROUPS = { "fight", "map", "chat", "small" }
 local GROUP = { units = "fight", bars = "fight", plates = "fight", padhints = "fight", padnames = "fight", rangecolor = "fight", tempo = "fight",
-    map = "map", guide = "map", maphover = "map", tip = "map", chat = "chat" }
+    map = "map", guide = "map", maphover = "map", tip = "map", zoom = "map", chat = "chat" }
 
 local function onOff(v) return v and L.ON or L.OFF, v and S.GOOD or S.MUTED end
 

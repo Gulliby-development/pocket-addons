@@ -2,7 +2,7 @@
 -- so nothing protected is touched; whether you are full is asked out of a fight, where the game tells it.
 local _, ns = ...
 local HG = ns.HG
-local FIGHT = { PocketGUITouch = .65, PocketGUIGuide = .6, PocketGUIQuests = .6, BuffFrame = .4 }
+local FIGHT = { PocketGUITouch = .65, PocketGUIZoom = .65, PocketGUIGuide = .6, PocketGUIQuests = .6, BuffFrame = .4 }
 local fight = false
 local function rest()
     local U = ns.Units
