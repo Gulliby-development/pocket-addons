@@ -11,7 +11,7 @@
 ## Notes-ptBR: Prepara a tela inteira para portátil e controle: quadros, barras, chat, mapa e placas de identificação.
 ## Notes-zhCN: 为掌机和手柄布置整个屏幕：框体、动作条、聊天、地图、姓名板。
 ## Notes-zhTW: 为掌机和手柄布置整个屏幕：框体、动作条、聊天、地图、姓名板。
-## Version: 0.11.2
+## Version: 0.12.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketGUI\icon
 ## OptionalDeps: EllesmereUI, Polestar

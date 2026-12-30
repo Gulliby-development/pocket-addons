@@ -60,7 +60,7 @@ ns.T.zh = {
         LEVEL = "%d 级", SENT = "已发送", LOCKED = "游戏现在不允许发送消息。", TIP = "点击：查看谁在线", HOW = "输入后按回车",
     },
     guide = {
-        TITLE = "Polestar 攻略", STEP = "步骤 %d / %d", LOOK = "预览后面", THEN = "然后：%s", THEN_N = "然后：%s，还有 %d 个", MORE = "还有 %d 个目标",
+        TITLE = "Polestar 攻略", LOOK = "预览后面", THEN = "然后：%s", THEN_N = "然后：%s，还有 %d 个", MORE = "还有 %d 个目标",
         PICK = "选择攻略", PICK_D = "Polestar 没有打开攻略", PAUSED = "攻略已暂停", GO_ON = "继续", ENDED = "这个攻略已完成", ASKS = "Polestar 有个问题", ASK_GROUP = "这需要组队，做吗？", ASK_DUNGEON = "地下城：%s，去吗？", YES = "做", NO = "不做",
         FOLD = "回到小攻略", SKIP = "跳过", SURE = "确定？", UNDO = "撤销", GUIDES = "攻略", FULL = "Polestar", DONE = "已完成 %d",
         O_goals = "同时显示的目标", O_note = "攻略提示", O_note_D = "两行，点击显示全部", O_next = "接下来的内容",

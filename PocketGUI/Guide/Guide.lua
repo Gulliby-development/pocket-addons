@@ -1,6 +1,7 @@
 -- The part "guide": Polestar's step on a small plate at the right, for a thumb and a 5 inch screen: whose turn it is,
 -- what to do there, how many are left and who comes next. Nothing on it is protected, so it also changes in a fight.
 -- Polestar's own window stays one touch away; while it is open the plate is only the button that folds it again.
+-- The two bars pause the guide: Polestar hides, and the plate stays as the one button that brings it back.
 local _, ns = ...
 local HG, G = ns.HG, ns.Guide
 local S, L = HG.S, G.L
@@ -63,15 +64,21 @@ local function build()
     f.head = f.back:CreateTexture(nil, "BACKGROUND", nil, -6) -- a warm band behind the number of the step
     f.head:SetPoint("TOPLEFT", 2, -2) f.head:SetPoint("TOPRIGHT", -2, -2) f.head:SetHeight(HEAD - 2) f.head:SetColorTexture(0, 0, 0, .25)
     f.side = f.back:CreateTexture(nil, "BORDER") f.side:SetPoint("TOPLEFT") f.side:SetPoint("BOTTOMLEFT") f.side:SetWidth(2) f.side:SetColorTexture(unpack(S.GOLD))
-    f.prev = button(page, 34, HEAD - 8, "<", function() engine("Prev") G.Soon() end) f.prev:SetPoint("TOPLEFT", 4, -4)
-    f.next = button(page, 34, HEAD - 8, ">", function() engine("Next") G.Soon() end) f.next:SetPoint("LEFT", f.prev, "RIGHT", 3, 0)
-    f.dots = button(page, 40, HEAD - 8, "", function() menu = not menu G.Draw() end) f.dots:SetPoint("TOPRIGHT", -4, -4)
+    f.prev = button(page, 32, HEAD - 8, "<", function() engine("Prev") G.Soon() end) f.prev:SetPoint("TOPLEFT", 4, -4)
+    f.next = button(page, 32, HEAD - 8, ">", function() engine("Next") G.Soon() end) f.next:SetPoint("LEFT", f.prev, "RIGHT", 3, 0)
+    f.dots = button(page, 32, HEAD - 8, "", function() menu = not menu G.Draw() end) f.dots:SetPoint("TOPRIGHT", -4, -4)
     for i = -1, 1 do -- three round points, the sign of a menu
         local t = f.dots:CreateTexture(nil, "ARTWORK")
-        t:SetTexture(S.MEDIA .. "Round") t:SetSize(5, 5) t:SetPoint("CENTER", i * 9, 0) t:SetVertexColor(unpack(S.TEXT))
+        t:SetTexture(S.MEDIA .. "Round") t:SetSize(5, 5) t:SetPoint("CENTER", i * 8, 0) t:SetVertexColor(unpack(S.TEXT))
     end
+    f.pause = button(page, 32, HEAD - 8, "", function() menu = false G.Hide(true) G.Soon() end) f.pause:SetPoint("RIGHT", f.dots, "LEFT", -3, 0)
+    for i = -1, 1, 2 do
+        local t = f.pause:CreateTexture(nil, "ARTWORK")
+        t:SetSize(4, 12) t:SetPoint("CENTER", i * 4, 0) t:SetColorTexture(unpack(S.TEXT))
+    end
+    for _, b in ipairs({ f.prev, f.next, f.pause, f.dots }) do b:SetHitRectInsets(-1, -1, -4, -4) end -- 32 high for a finger
     f.step = CreateFrame("Button", nil, page) -- a touch on the number goes back to the step that is due
-    f.step:SetPoint("LEFT", f.next, "RIGHT", 4, 0) f.step:SetPoint("RIGHT", f.dots, "LEFT", -4, 0) f.step:SetHeight(HEAD - 8)
+    f.step:SetPoint("LEFT", f.next, "RIGHT", 4, 0) f.step:SetHeight(HEAD - 8)
     f.step.text = S.Text(f.step, 13, S.TEXT, true) f.step.text:SetPoint("CENTER")
     f.step:SetScript("OnClick", function() local live = engine("GetLiveStep") if live then engine("LookAt", live) G.Soon() end end)
     f.track = page:CreateTexture(nil, "BORDER") f.track:SetPoint("TOPLEFT", 2, -HEAD) f.track:SetSize(W - 4, 3) f.track:SetColorTexture(0, 0, 0, .55) -- how far the guide is
@@ -135,10 +142,11 @@ local function fill(r, g)
 end
 local function step(v, db)
     local small = inFight and db.fight
-    f.step.text:SetText(L.STEP:format(v.at, v.total))
+    f.step.text:SetText(v.at .. " / " .. v.total)
     f.step.text:SetTextColor(unpack(v.live and S.TEXT or S.WARN))
     f.line:SetWidth(math.max(4, (W - 4) * v.share)) f.line:Show() f.track:Show()
     for _, b in ipairs({ f.prev, f.next, f.dots, f.step }) do b:Show() end
+    f.pause:SetShown(G.CanHide()) f.step:SetPoint("RIGHT", f.pause:IsShown() and f.pause or f.dots, "LEFT", -4, 0)
     f.dots.box.Edge(v.asks and S.WARN or menu and S.GOLD or S.EDGE)
     local y = HEAD + 10
     f.title:SetText(v.title or "") y = put(f.title, y, tall(f.title, 15) + 2)
@@ -204,18 +212,20 @@ function G.Draw()
     if v.state == "step" then y = step(v, db)
     else
         for _, r in ipairs(rows) do r:Hide() end
-        local P = G.P()
         if v.state == "pick" then f.title:SetText(L.PICK_D) y = put(f.title, 8, tall(f.title, 15) + 6) y = wide(L.PICK, function() bind("Menu") end, y)
+        elseif v.state == "hidden" then f.title:SetText(L.PAUSED) y = put(f.title, 8, 21)
+            y = wide(L.GO_ON, function() G.Hide(false) if v.again then bind("Pause") end end, y)
         elseif v.state == "paused" then f.title:SetText(L.PAUSED) y = put(f.title, 8, 21) y = wide(L.GO_ON, function() bind("Pause") end, y)
         elseif v.state == "ended" then f.title:SetText(L.ENDED) y = put(f.title, 8, tall(f.title, 15) + 6) y = wide(v.asks and L.ASKS or L.PICK, v.asks and function() full(true) end or function() bind("Menu") end, y)
-        elseif v.state == "away" and P and G.Ask(P, "Get", "ui.shown") and not G.Ask(P, "Hidden") then y = wide(L.FOLD, function() full(false) end, PAD) end
+        elseif v.state == "away" then y = wide(L.FOLD, function() full(false) end, PAD) end
     end
     f:SetShown(y ~= nil)
     f.head:SetShown(v.state == "step")
     if y then f.back:SetHeight(math.min(H, y)) end
     f.used, y = y or 0, y and math.min(H, y)
-    -- the quest list steps aside for the guide, or goes under it
-    if ns.Map and ns.Map.Beside then ns.Map.Beside(y and { frame = f.back, w = W, h = H, used = y, list = db.quests == "under", items = not db.buttons or db.quests == "under" or v.state ~= "step" } or nil) end
+    -- the quest list steps aside for the guide, or goes under it; under a paused one it always stands
+    local list = db.quests == "under" or v.state == "hidden" or v.state == "paused"
+    if ns.Map and ns.Map.Beside then ns.Map.Beside(y and { frame = f.back, w = W, h = H, used = y, list = list, items = not db.buttons or db.quests == "under" or v.state ~= "step" } or nil) end
 end
 function G.TestMenu(on) menu = on end -- for test/guide-sweep.lua
 function G.GoalShown() for _, r in ipairs(rows) do if r:IsShown() and r.mark:IsShown() then return true end end return false end
@@ -285,7 +295,7 @@ local function start()
     if not (on and G.P()) then return end
     if not f then
         build()
-        parts = { f.prev, f.next, f.dots, f.step, f.line, f.track, f.title, f.place, f.more, f.note, f.then_, f.menu, f.wide, f.ask }
+        parts = { f.prev, f.next, f.pause, f.dots, f.step, f.line, f.track, f.title, f.place, f.more, f.note, f.then_, f.menu, f.wide, f.ask }
         guests()
     end
     if not heardOn then
