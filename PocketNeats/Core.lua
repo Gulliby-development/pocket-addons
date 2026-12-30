@@ -33,6 +33,10 @@ PN.DEFAULTS = {
     gatherWhere = "bags",  -- "bags": over the farm plate; "own": where it was put
     gatherSize = 100,      -- percent
     gatherX = 718, gatherY = 658, -- the "own" place, from the top left corner
+    feedOn = true,         -- the loot feed
+    feedWhere = "hero",    -- "hero": over the hero's box; "own": where it was put
+    feedSize = 100,        -- percent
+    feedX = 186, feedY = 356, -- the "own" place, from the top left corner
 }
 
 function PN.Secret(v) return issecretvalue ~= nil and issecretvalue(v) == true end
@@ -83,7 +87,9 @@ function PN.Mend()
     db.farmSize = math.min(200, math.max(80, db.farmSize))
     if db.gatherWhere ~= "own" then db.gatherWhere = "bags" end
     db.gatherSize = math.min(200, math.max(80, db.gatherSize))
-    for _, k in ipairs({ "x", "y", "farmX", "farmY", "stripX", "stripY", "gatherX", "gatherY" }) do
+    if db.feedWhere ~= "own" then db.feedWhere = "hero" end
+    db.feedSize = math.min(200, math.max(80, db.feedSize))
+    for _, k in ipairs({ "x", "y", "farmX", "farmY", "stripX", "stripY", "gatherX", "gatherY", "feedX", "feedY" }) do
         if db[k] ~= db[k] or db[k] < 0 or db[k] > 4000 then db[k] = PN.DEFAULTS[k] end
     end
     if PN.TYPES and not PN.TYPES[db.type] then db.type = PN.DEFAULTS.type end

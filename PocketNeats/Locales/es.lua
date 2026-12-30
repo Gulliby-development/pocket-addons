@@ -35,6 +35,8 @@ ns.T.es = {
     MY_PLACES = "mis sitios >", WHERE_FARMED = "Dónde farmeaste", SESSION = "Sesión, %s", PICK_TITLE = "Qué recoger en la ruta", CHANGE = "Cambiar", DETAILS = "Detalles",
     BY_FIGHTS = "Por combate", ON_SCREEN = "En pantalla", TO_SCREEN = "A pantalla", AT_AUCTION = "Subasta", AT_VENDOR = "Vendedor", BY_SUM = "Por total", BY_HOUR = "Por hora",
     GO_ON = "Continuar", PAUSE = "Pausa", SURE = "¿Seguro?", NEW_SESSION = "Nueva sesión", SKILL_FIRST = "Habilidad", GOLD_FIRST = "Oro primero", ON_MAP = "En el mapa", BACK = "Atrás",
+    FEED = "Lista de botín", FEED_SHOW = "Mostrar la lista de botín", FEED_NOTE = "Lo que acabas de despojar, unos segundos", FEED_RIVAL = "%s muestra su propia lista", FEED_PLACE = "Lugar de la lista", FEED_HERO = "sobre tu héroe", FEED_SIZE = "Tamaño de la lista", FEED_MOVE = "Mover la lista",
+    MOVE_FEED = "Mueve la lista de botín con la cruceta o un dedo", FEED_MONEY = "Dinero", FEED_QUEST = "Objeto de misión", FEED_SELL = "Sin misión, se puede vender", FEED_BETTER = "Mejor que lo equipado", FEED_BAGS = "En bolsas: %d", FEED_JUNK = "Chatarra", FEED_TOTAL = "Total",
     CLOSE = "Cerrar", MOVE_FARM = "Mueve la placa de farmeo con la cruceta o el dedo", MOVE_GATHER = "Mueve la placa de recolección con la cruceta o el dedo",
     MOVE_STRIP = "Mueve la barra de consumibles con la cruceta o el dedo", DAMAGE_METER = "Medidor de daño", KEY_TOGGLE = "Abrir el medidor de combate", KEY_FARM = "Abrir el farmeo",
     KEY_GATHER = "Recolección: seguir la ruta o parar", KEY_NEXT = "Siguiente consumible", SLASH_SET = "ajustes", SLASH_FARM = "farmeo", SLASH_GATHER = "recoger", SLASH_TEST = "ejemplo",

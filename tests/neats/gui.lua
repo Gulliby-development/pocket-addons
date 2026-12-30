@@ -4,7 +4,7 @@ local M, P, S, GP, V, db = PN.M, PN.P, PN.S, PN.GatherPlate, PN.V, PN.db
 local old = _ECHAT_DB
 local function chat() local a, b, c = PN.ChatFolded() return tostring(a) .. tostring(b) .. tostring(c) end
 local function put(list) for k, v in pairs(list) do db[k] = v end end
-put{ where = "chat", farmWhere = "bags", gatherWhere = "bags", stripWhere = "bar", plate = 100, farmSize = 100, gatherSize = 100, stripSize = 100, meter = true, farmOn = true, gatherOn = true, strip = true }
+put{ where = "chat", farmWhere = "bags", gatherWhere = "bags", stripWhere = "bar", feedWhere = "hero", feedSize = 100, feedOn = true, plate = 100, farmSize = 100, gatherSize = 100, stripSize = 100, meter = true, farmOn = true, gatherOn = true, strip = true }
 
 -- without it: as before
 PocketGUI = nil
@@ -72,9 +72,10 @@ do
 end
 
 -- the shared editor
-V.Share() eq(#places, 4, "four plates") local by = {} for _, p in ipairs(places) do by[p.key] = p end
+V.Share() eq(#places, 5, "five plates") local by = {} for _, p in ipairs(places) do by[p.key] = p end
 for key, t in pairs({ meter = { "where", "x", "y", "plate", "chat", M }, farm = { "farmWhere", "farmX", "farmY", "farmSize", "bags", P },
-    gather = { "gatherWhere", "gatherX", "gatherY", "gatherSize", "bags", GP }, strip = { "stripWhere", "stripX", "stripY", "stripSize", "bar", S } }) do
+    gather = { "gatherWhere", "gatherX", "gatherY", "gatherSize", "bags", GP }, strip = { "stripWhere", "stripX", "stripY", "stripSize", "bar", S },
+    feed = { "feedWhere", "feedX", "feedY", "feedSize", "hero", PN.R } }) do
     local p, was = by["PocketNeats:" .. key], db[t[2]]
     ok(p and p.title and p.icon, key .. ": a name and an icon") ok(not p.moved(), key .. ": at its own place") eq(p.scale(), 1, key .. ": size")
     local ax, ay, aw, ah = p.box() ok(ax >= 0 and ay >= 0 and aw > 20 and ah > 20 and ax + aw <= 1025 and ay + ah <= 769, key .. ": on the screen")
@@ -86,6 +87,6 @@ for key, t in pairs({ meter = { "where", "x", "y", "plate", "chat", M }, farm = 
     W.combat = true p.move(1, 1) p.reset() ok(not p.moved(), key .. ": never in a fight") W.combat = false
     V.Open(V.SETTINGS_TAB) V.StartMove(key) p.move(1, 1) ok(db[t[1]] ~= "own", key .. ": not while ours moves it") V.EndMove(false) PocketNeatsWindow:Hide()
 end
-for key, k in pairs({ meter = "meter", farm = "farmOn", gather = "gatherOn", strip = "strip" }) do db[k] = false eq(by["PocketNeats:" .. key].box(), nil, key .. ": off, not in the editor") db[k] = true end
+for key, k in pairs({ meter = "meter", farm = "farmOn", gather = "gatherOn", strip = "strip", feed = "feedOn" }) do db[k] = false eq(by["PocketNeats:" .. key].box(), nil, key .. ": off, not in the editor") db[k] = true end
 W.Run(1) clean()
 PocketGUI, _ECHAT_DB = nil, old own:Hide() bar:Show()

@@ -7,13 +7,13 @@ local function ok(v, what) n = n + 1 if not v then error(what, 2) end end
 local function eq(a, b, what) n = n + 1 if a ~= b then error(("%s: %s, expected %s"):format(what, tostring(a), tostring(b)), 2) end end
 local function clean() eq(#W.errors, 0, W.errors[1] or "errors") eq(#W.blocked, 0, W.blocked[1] or "blocked") end
 -- broken saves must not stop the start
-PocketNeatsDB = { size = "big", x = {}, lane = 7, type = "No", cvars = 5, farm = { life = 3, vendorItems = 7 }, farmX = 0/0, farmSize = 9000, engine = false }
+PocketNeatsDB = { size = "big", x = {}, lane = 7, type = "No", cvars = 5, farm = { life = 3, vendorItems = 7 }, farmX = 0/0, farmSize = 9000, feedX = 0/0, feedSize = -4, feedWhere = 3, engine = false }
 PocketNeatsCharDB = { hist = { [17] = 3, a = {} }, elite = "x", farm = { s = 5, targets = "x" } }
 _ECHAT_DB = { profile = { chat = { visibilityOverride = "never" } } }
 local PN = W.Load()
 local M, D, V = PN.M, PN.D, PN.V
 clean()
-eq(PN.db.size, 100, "size") eq(PN.db.type, "DamageDone", "type")
+eq(PN.db.size, 100, "size") eq(PN.db.feedX, 186, "the feed's place") eq(PN.db.feedSize, 80, "the feed's size") eq(PN.db.feedWhere, "hero", "where the feed is") PN.db.feedSize = 100 eq(PN.db.type, "DamageDone", "type")
 
 local ME, SW = "Player-1", { { 6603, 400 }, { 2495, 350 }, { 20271, 250 } }
 local id = 0
@@ -272,6 +272,7 @@ go("Место полоски") W.Pad("PAD1") eq(PN.db.stripWhere, "bar", "back 
 for id in pairs({ [2862] = 1, [2457] = 1, [118] = 1, [1251] = 1, [2455] = 1, [7964] = 1 }) do W.bags[id] = nil end W.Fire("BAG_UPDATE_DELAYED") W.Run(1) ok(not S.f.shown, "used up: gone") clean()
 assert(loadfile("tests/neats/gather.lua"))(W, PN, ok, eq, clean, go)
 assert(loadfile("tests/neats/gui.lua"))(W, PN, ok, eq, clean)
+assert(loadfile("tests/neats/feed.lua"))(W, PN, ok, eq, clean)
 -- the macro of an older version, and one the player changed
 GetMacroBody = function() return W.macros.Neats end EditMacro = function(_, _, _, b) W.macros.Neats = b end
 W.macros.Neats = "/pn" W.combat = true W.Fire("PLAYER_ENTERING_WORLD") W.Run(6) eq(W.macros.Neats, "/pn", "not in a fight") W.Fire("PLAYER_REGEN_ENABLED") eq(W.macros.Neats, "/click PocketNeatsOpen", "after it")

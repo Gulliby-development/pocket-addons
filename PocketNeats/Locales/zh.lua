@@ -35,6 +35,8 @@ ns.T.zh = {
     MY_PLACES = "我的地点 >", WHERE_FARMED = "刷过的地方", SESSION = "本次，%s", PICK_TITLE = "在路线上采集什么", CHANGE = "更改", DETAILS = "明细",
     BY_FIGHTS = "按战斗", ON_SCREEN = "已在屏幕上", TO_SCREEN = "放到屏幕", AT_AUCTION = "按拍卖行", AT_VENDOR = "按商人", BY_SUM = "按总计", BY_HOUR = "按小时",
     GO_ON = "继续", PAUSE = "暂停", SURE = "确定？", NEW_SESSION = "重新开始", SKILL_FIRST = "技能优先", GOLD_FIRST = "金币优先", ON_MAP = "在地图上", BACK = "返回",
+    FEED = "拾取信息", FEED_SHOW = "显示拾取信息", FEED_NOTE = "刚拾取的物品，显示几秒", FEED_RIVAL = "%s 已显示自己的拾取信息", FEED_PLACE = "拾取信息位置", FEED_HERO = "角色上方", FEED_SIZE = "拾取信息大小", FEED_MOVE = "移动拾取信息",
+    MOVE_FEED = "用方向键或手指移动拾取信息", FEED_MONEY = "金钱", FEED_QUEST = "任务物品", FEED_SELL = "没有任务需要，可以出售", FEED_BETTER = "比身上的更好", FEED_BAGS = "背包中：%d", FEED_JUNK = "垃圾", FEED_TOTAL = "合计",
     CLOSE = "关闭", MOVE_FARM = "用方向键或手指移动刷金面板", MOVE_GATHER = "用方向键或手指移动采集面板",
     MOVE_STRIP = "用方向键或手指移动消耗品栏", DAMAGE_METER = "伤害统计", KEY_TOGGLE = "打开战斗统计", KEY_FARM = "打开刷金",
     KEY_GATHER = "采集：跟随路线或结束", KEY_NEXT = "下一个消耗品", SLASH_SET = "设置", SLASH_FARM = "刷金", SLASH_GATHER = "采集", SLASH_TEST = "示例",
