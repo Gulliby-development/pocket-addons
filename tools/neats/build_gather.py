@@ -105,6 +105,7 @@ for name in ("GroundDots", "Circle", "Pins"):
         b = text.index("    -- the map changes its zoom")
         text = text[:a] + "        return ns.StopMark(layer)\n    end)\n" + text[b:]
         text = swap(text, "        ns.HoverMap()\n", "")
+        text = swap(text, "    if not wm.top then buildPanels() end\n", "")
         # a route only looked at (ns.preview) goes when the map closes
         text = swap(text, 'function() ns.HoverMap(true) end', "function() ns.preview, ns.picked = nil, nil end")
         text = swap(text, "    if wm.top then wm.top:Hide(); wm.low:Hide() end\n", "")

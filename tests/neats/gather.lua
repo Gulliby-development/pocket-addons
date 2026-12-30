@@ -56,6 +56,24 @@ local e0, n0 = W.east, W.north
 W.map, W.east = 1411, W.east + 9000 W.Fire("ZONE_CHANGED_NEW_AREA") W.Run(3) ok(not plate(), "gone elsewhere: quiet") eq(ns.cdb.track, "loop", "still remembered")
 ok(W.way and W.way.x == .11, "the player's own waypoint is back")
 W.map, W.east = map, e0 W.Fire("ZONE_CHANGED_NEW_AREA") W.Run(3) ok(plate(), "back in the zone") clean()
+-- the world map: the loop and the places are drawn on it, and a herb left out goes from it
+do
+    local big = CreateFrame("Frame") big.shown = false
+    big.ScrollContainer = { Child = CreateFrame("Frame") } big.ScrollContainer.Child.w, big.ScrollContainer.Child.h = 1000, 667
+    big.GetMapID = function() return map end
+    WorldMapFrame = big
+    ns.HookWorldMap() big:Show() ns.PaintMap() clean()
+    local function shows(node)
+        local n = 0 for _, m in ipairs(ns.WorldMarks().at or {}) do if m[3].node == node then n = n + 1 end end return n
+    end
+    local marks = ns.MapMarks()
+    ok(marks.lines > 0 and marks.stops > 0 and marks.dots > 0, "the map is drawn: " .. marks.lines .. " " .. marks.stops .. " " .. marks.dots)
+    local node for _, m in ipairs(ns.WorldMarks().at or {}) do if ns.cdb.loop.off[m[3].node] == nil and ns.Loop().route.nodes[m[3].node] then node = m[3].node break end end
+    ok(node and shows(node) > 0, "a herb of the loop")
+    ns.LoopNode(node, false) ns.PaintMap() eq(shows(node), 0, "left out: gone from the map")
+    ns.LoopNode(node, true) ns.PaintMap() ok(shows(node) > 0, "and back") clean()
+    big:Hide() WorldMapFrame = nil
+end
 -- the page meanwhile
 PocketNeats_GatherPage() ok(row("Закончить"), "stop") ok(row("Пропустить это место"), "skip") ok(row("Идти в другую сторону"), "turn")
 local dir = ns.cdb.loop.dir go("Идти в другую сторону") W.Pad("PAD1") eq(ns.cdb.loop.dir, -dir, "turned") local nxt = ns.Loop().next go("Пропустить это место") W.Pad("PAD1") ok(ns.Loop().next ~= nxt, "skipped") clean()
