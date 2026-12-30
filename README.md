@@ -23,6 +23,7 @@ They speak English, Deutsch, Español, Français, Polski, Português, Русск
 - **A square map** with your quests under it, other addons' buttons in one menu, and your friends who are online.
 - **Nameplates** ready for solo, dungeons and large groups.
 - **Small things for the pad:** camera plus and minus, a short tooltip in the corner, red icons when you are out of range.
+- **Skill gains you can see:** "+1 Herbalism" floats up with its icon and your new rank. Weapon skills do the same.
 - **Use what you like.** Every part has its own switch.
 
 ![The screen in a party](docs/images/gui-party.jpg)
@@ -30,6 +31,8 @@ They speak English, Deutsch, Español, Français, Polski, Português, Русск
 | In a raid | The setup |
 |---|---|
 | ![The screen in a raid](docs/images/gui-raid.jpg) | ![The list of parts with their switches](docs/images/gui-setup.jpg) |
+
+![Skills that went up: herbalism, swords and skinning](docs/images/gui-skills.jpg)
 
 ### Your own layout
 

@@ -362,6 +362,16 @@ local function looted()
 end
 world.player.cast = { "Свет небес", "Spell_Holy_HolyBolt", (GetTime() - 1.2) * 1000, (GetTime() + 1.6) * 1000 }
 W.Fire("UNIT_SPELLCAST_START", "player") looted() save("solo")
+do -- skills that went up: two professions and a weapon
+    local list, sword = { { "Herbalism", "Trade_Herbalism", 112, 150, 182 }, { "Skinning", "INV_Misc_Pelt_Wolf_01", 74, 150, 393 } }, 131
+    GetProfessions = function() return 1, 2 end
+    GetProfessionInfo = function(i) local p = list[i] return p[1], I .. p[2], p[3], p[4], 0, 0, p[5] end
+    C_SkillInfo = { GetSkillLineInfoByID = function(id) return id == 43 and { name = "Swords", rank = sword, maxRank = 145 } or nil end }
+    HG.Extras.SkillWeapons(true)
+    list[1][3], list[2][3], sword = 113, 75, 132
+    W.Fire("SKILL_LINES_CHANGED") W.Run(.5) save("skills") W.Run(3)
+    GetProfessionInfo, GetProfessions, C_SkillInfo = function() end, function() end, nil
+end
 local s = { id = 1, name = "Кабан-секач", sec = 21, [0] = { { guid = "Player-1", name = "Гулли", class = "PALADIN", amount = 1077, spells = { { 6603, 412 }, { 2495, 361 }, { 20154, 190 }, { 20271, 114 } } } } }
 world.player.cast = nil W.Fire("UNIT_SPELLCAST_STOP", "player") W.Run(1)
 
