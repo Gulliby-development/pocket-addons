@@ -33,7 +33,8 @@ local function round() -- what draws the round look
 end
 local function header() -- the line over the map, whose room the small screen does not have
     local c = MinimapCluster
-    return { c and c.ZoneTextButton, c and c.Tracking, c and c.Tracking and c.Tracking.Button, TimeManagerClockButton, GameTimeFrame, AddonCompartmentFrame }
+    return { c and c.ZoneTextButton, c and c.Tracking, c and c.Tracking and c.Tracking.Button, TimeManagerClockButton, GameTimeFrame, AddonCompartmentFrame,
+        c and c.IndicatorFrame, c and c.IndicatorFrame and c.IndicatorFrame.MailFrame } -- the letter hangs under the map, over the guide: ours stands on it
 end
 -- Only the entries that exist: a list with holes stops ipairs
 local function each(list, n, fn, ...) for i = 1, n do if list[i] then fn(list[i], ...) end end end
@@ -169,6 +170,25 @@ local function build()
     b:SetScript("OnLeave", function() if not GameTooltip:IsForbidden() then GameTooltip:Hide() end end)
     b:Hide()
     over.more = b
+    -- a letter waits: beside that button, on the map
+    local m = CreateFrame("Frame", "PocketGUIMinimapMail", over)
+    m:SetSize(28, 28) m:SetPoint("BOTTOMLEFT", 32, 2)
+    S.Flat(m, .6)
+    m.pic = m:CreateTexture(nil, "ARTWORK")
+    m.pic:SetPoint("CENTER") m.pic:SetSize(20, 15) m.pic:SetAtlas("ui-hud-minimap-mail-icon")
+    m:EnableMouse(true)
+    m:SetScript("OnEnter", function(s)
+        if GameTooltip:IsForbidden() or not MinimapMailFrameUpdate then return end
+        GameTooltip:SetOwner(s, "ANCHOR_LEFT") MinimapMailFrameUpdate() -- the game's own words: from whom
+    end)
+    m:SetScript("OnLeave", function() if not GameTooltip:IsForbidden() then GameTooltip:Hide() end end)
+    m:Hide()
+    over.mail = m
+end
+function M.Mail()
+    if not (on and over and M.db) then return end
+    local new = HasNewMail and HasNewMail()
+    over.mail:SetShown(not M.db.header and not HG.Secret(new) and new and true or false)
 end
 -- The layout shrinks the map with a scale; our words keep the size of the rest of the screen
 local function rescale()
@@ -223,9 +243,9 @@ local function look()
     corner(not M.db.header)
     Minimap:SetMaskTexture(S.FLAT)
     each(round(), 4, fade)
-    if M.db.header then each(header(), 6, back) else each(header(), 6, fade, true) end
+    if M.db.header then each(header(), 8, back) else each(header(), 8, fade, true) end
     over.strip:SetShown(not M.db.header) over.zone:SetShown(not M.db.header) over.time:SetShown(not M.db.header)
-    M.Words()
+    M.Words() M.Mail()
 end
 local function square(want)
     if not Minimap then return end
@@ -279,3 +299,4 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "EDIT_MODE_LAYOUTS_UPDATED" })
     HG.On(event, function() C_Timer.After(3, function() if on then HG.AfterCombat("map:late", function() if on then look() if folded then M.Fold(true) end end end) end end) end, "map")
 end
 for _, event in ipairs({ "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA" }) do HG.On(event, M.Words, "map") end
+HG.On("UPDATE_PENDING_MAIL", M.Mail, "map")
