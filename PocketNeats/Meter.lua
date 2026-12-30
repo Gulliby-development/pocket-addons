@@ -16,27 +16,19 @@ M.ROWS = 5
 M.WIDE = 190                           -- the card
 M.GROUP = 260                          -- the group's rows
 M.LINE = 18                            -- a row
-M.BESIDE = 208                         -- right of Pocket GUI's party frames and their effects
 M.HEAD = 59                            -- over the rows: whom we fight, my damage, the group's
 
 -- Is there room for the counter now
 function M.Visible()
     if not PN.db.meter then return false end
     if M.moving or PN.db.where == "own" then return true end
-    local folded, known, gui = PN.ChatFolded()
-    return gui or folded or not known    -- Pocket GUI's chat leaves room for it, open or folded
+    local folded, known = PN.ChatFolded()
+    return folded or not known           -- an open chat hides it, whichever of its tabs is up
 end
 function M.Place()
     if PN.db.where == "own" or M.moving then return PN.db.x, PN.db.y end
-    local folded, known, gui = PN.ChatFolded()
-    if gui then
-        -- Folded, its tabs are gone too and the corner is free. Open, the chat stands there: then under it, and in a
-        -- group beside the party's frames, which stand at the left edge.
-        local r = not folded and PN.Rect(_G.ChatFrame1)
-        local high, edge = UIParent:GetHeight(), PN.Inset()
-        if not r or r.l > 200 + edge or high - r.t > 120 then return 12 + edge, 12 end
-        return edge + (PN.InGroup() and M.BESIDE or 12), math.floor(math.min(high - r.b, high / 2) + 6.5)
-    end
+    local _, known, gui = PN.ChatFolded()
+    if gui then return 12 + PN.Inset(), 12 end                   -- its tabs fold too: the corner is free
     return 2, known and (PN.TabsBottom() or 29) + 5 or 205       -- without a chat that folds it stands under the chat
 end
 
