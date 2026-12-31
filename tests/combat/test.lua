@@ -9,7 +9,8 @@ local function fresh(setup)
     W = dofile("tests/combat/wow.lua")
     -- Seal of Command and its second rank, Seal of the Crusader, Judgement, Consecration, Exorcism
     W.names = { [20375] = "Seal of Command", [20915] = "Seal of Command", [21082] = "Seal of the Crusader", [20154] = "Seal of Righteousness",
-        [20271] = "Judgement", [26573] = "Consecration", [20116] = "Consecration", [879] = "Exorcism", [24275] = "Hammer of Wrath" }
+        [20271] = "Judgement", [26573] = "Consecration", [20116] = "Consecration", [879] = "Exorcism", [24275] = "Hammer of Wrath",
+        [10333] = "Holy Strike", [853] = "Hammer of Justice", [2812] = "Holy Wrath" }
     W.known = { [20915] = true, [21082] = true, [20154] = true, [20271] = true, [20116] = true }
     if setup then setup(W) end
     return W.Load()
@@ -122,6 +123,14 @@ do -- the row of cooldowns
     W.known[879] = true
     W.Fire("SPELLS_CHANGED")
     ok(row.count == 3 and row.icons[2].spell == 879, "a spell learned joins the row in its place")
+    -- Holy Strike, WoW Forever's own paladin attack, was missing from the row
+    W.known[10333] = true
+    W.Fire("SPELLS_CHANGED")
+    ok(row.icons[1].spell == 10333 and row.icons[2].spell == 20271, "Holy Strike stands first in the row")
+    for _, id in ipairs({ 24275, 853, 2812 }) do W.known[id] = true end
+    W.Fire("SPELLS_CHANGED")
+    ok(row.count == B.MAX and #B.Known() == B.MAX, "the row never holds more than fits beside the seal")
+    ok(32 + B.MAX * 28 - 2 <= ns.Places.list.cooldowns.w, "and that many fit the plate")
     W.target = false
     W.Fire("PLAYER_TARGET_CHANGED")
     ok(not row:IsShown(), "the row goes with the target")
