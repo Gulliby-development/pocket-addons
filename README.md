@@ -52,6 +52,7 @@ The game's own frames (minimap, buffs, pad buttons, the places of the health bar
 - **Vendors, mail, trainers:** sells junk, repairs, buys supplies, empties the mailbox, learns new skills.
 - **Quests:** takes them and hands them in. With several rewards, the choice stays yours.
 - **Auction house:** posts what your bags hold, and finds pieces on sale that beat yours.
+- **Consumables:** what suits your class and level, with prices. Potions come as a dearer and a cheaper one, healing potions with a debuff in a place of their own.
 - **Dungeons:** pick them, press Search, and fill your group.
 - **Full bags:** an icon tells you in time.
 
@@ -71,7 +72,7 @@ Every action has its own switch, and one button pauses them all.
 - **Damage numbers with icons:** see which ability hit.
 - **Farm counter:** gold per hour, a feed of what you loot, and what each of your places brought.
 - **Herbs and ore:** pick a loop for skill or for gold and follow it on the map.
-- **Consumables:** a small strip of what your bags hold. Tap one to use it.
+- **Consumables:** a small strip with the whole kit your bags hold for your class: elixirs that stack, flask, food, drink, weapon stone, potions, runes, explosives. What is missing on you comes first. Tap one to use it.
 
 | The meter | One player's abilities |
 |---|---|

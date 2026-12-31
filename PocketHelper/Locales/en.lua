@@ -69,6 +69,9 @@ ns.T.en = {
     SHARE_NOW = "X: share now", SHARE_HERE = "Quests to share here (%s): %d", PAUSED = "Paused: nothing happens by itself until you press again",
     TOGGLE = "Switch", OTHER_BUILD = "Other build", SLOTS = "Slots", SHARE_DO = "Share", GO_ON = "Go on", PAUSE = "Pause",
     -- Buffs
+    BK_sick = "Healing potion with a debuff", BK_rejuv = "Healing and mana potion", BK_rage = "Rage potion", BK_rune = "Rune or tea", BK_flask = "Flask",
+    BK_blasted = "Blasted Lands elixir", BK_chili = "Spicy food", BK_drink = "Drink", BK_fight = "For the fight", BK_bomb = "Explosive",
+    ST_mana = "mana", GIVES_BOTH = "+%d health and %d mana", GIVES_ENERGY = "+%d energy", GIVES_DAMAGE = "%d damage", DEBUFF = "debuff", SICK = "then takes a part back",
     BK_elixir = "Elixir or scroll", BK_food = "Food", BK_weapon = "On the weapon", BK_health = "Healing potion", BK_mana = "Mana potion", BK_bandage = "Bandages",
     AH_BUSY = "The auction is busy, press again", NO_MONEY = "Not enough money", AH_SILENT_MAIL = "The auction did not answer. Check your mail before you buy again",
     AH_GONE = "This is no longer on sale", SHORT_OF = "You are %s short", AH_SILENT = "The auction did not answer, press again", QUOTE_LESS = "There are not that many any more, refresh the prices",

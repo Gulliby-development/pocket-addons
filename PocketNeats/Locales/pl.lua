@@ -21,7 +21,7 @@ ns.T.pl = {
     HIGH = "Miejsca ponad moją umiejętność", HIGH_D = "Pokazuj też to, czego jeszcze nie zbierzesz", PINS = "Kółka na minimapie", GATHER_PLATE = "Tabliczka zbierania",
     GATHER_PLATE_D = "Widoczna tylko podczas zbierania", GATHER_PLACE = "Miejsce tabliczki zbierania", OVER_FARM = "nad farmieniem", GATHER_SIZE = "Rozmiar tabliczki zbierania",
     GATHER_MOVE = "Przesuń tabliczkę zbierania", SUPPLIES = "Zużywalne", STRIP = "Pasek zużywalnych", STRIP_D = "Na lewo od paska PD, dotknięcie używa", STRIP_WHAT = "Co pokazywać",
-    WHAT_ALL = "wszystko z toreb", WHAT_BOUGHT = "kupione", STRIP_WHAT_D = "Kupione: to, co pochodzi z karty Zapasy w Pocket Helper", STRIP_PLACE = "Miejsce paska",
+    WHAT_ALL = "wszystko przydatne", WHAT_BOUGHT = "kupione", STRIP_WHAT_D = "Wszystko, co torby mają dla ciebie, albo tylko kupione", STRIP_PLACE = "Miejsce paska",
     STRIP_SIZE = "Rozmiar paska", STRIP_ROW = "Ikon w rzędzie", STRIP_ROW_D = "Reszta tworzy drugi rząd wyżej", STRIP_MOVE = "Przesuń pasek", WINDOW = "Okno",
     MACRO = "Zrób makro na pasek", MACRO_D = "Przycisk na pasku otwiera to okno", RESET = "Zacznij „Cały czas” od nowa", RESET_SAY = "Liczenie zaczęte od nowa",
     EUI = "Licznik EllesmereUI", PRESS_AGAIN = "naciśnij ponownie", IS_ON = "włączony", EUI_SAY = "Wyłączony. Kolejne naciśnięcie przeładuje interfejs (lub /reload)",

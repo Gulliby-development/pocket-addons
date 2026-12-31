@@ -21,7 +21,7 @@ ns.T.de = {
     HIGH = "Stellen über meiner Fertigkeit", HIGH_D = "Zeigt auch, was du noch nicht sammeln kannst", PINS = "Ringe auf der Minikarte", GATHER_PLATE = "Sammelanzeige",
     GATHER_PLATE_D = "Nur sichtbar, solange das Sammeln läuft", GATHER_PLACE = "Platz der Sammelanzeige", OVER_FARM = "über der Farmanzeige", GATHER_SIZE = "Größe der Sammelanzeige",
     GATHER_MOVE = "Sammelanzeige verschieben", SUPPLIES = "Verbrauchsgüter", STRIP = "Leiste der Verbrauchsgüter", STRIP_D = "Links der EP-Leiste, Tippen benutzt", STRIP_WHAT = "Was gezeigt wird",
-    WHAT_ALL = "alles in den Taschen", WHAT_BOUGHT = "die gekauften", STRIP_WHAT_D = "Gekauft: was vom Reiter Vorräte in Pocket Helper kam", STRIP_PLACE = "Platz der Leiste",
+    WHAT_ALL = "alles Nützliche", WHAT_BOUGHT = "die gekauften", STRIP_WHAT_D = "Alles, was die Taschen für dich haben, oder nur Gekauftes", STRIP_PLACE = "Platz der Leiste",
     STRIP_SIZE = "Größe der Leiste", STRIP_ROW = "Symbole pro Reihe", STRIP_ROW_D = "Die übrigen bilden darüber eine zweite Reihe", STRIP_MOVE = "Leiste verschieben", WINDOW = "Fenster",
     MACRO = "Makro für die Leiste erstellen", MACRO_D = "Ein Knopf auf der Leiste öffnet dieses Fenster", RESET = "„Gesamt“ neu beginnen", RESET_SAY = "Die Zählung beginnt neu",
     EUI = "Zähler von EllesmereUI", PRESS_AGAIN = "noch einmal drücken", IS_ON = "an", EUI_SAY = "Ausgeschaltet. Noch ein Druck lädt das Interface neu (oder /reload)",

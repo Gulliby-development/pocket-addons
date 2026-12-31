@@ -21,7 +21,7 @@ ns.T.en = {
     HIGH = "Places above my skill", HIGH_D = "Also show what you cannot gather yet", PINS = "Rings on the minimap", GATHER_PLATE = "Gathering plate",
     GATHER_PLATE_D = "Shown only while gathering is on", GATHER_PLACE = "Place of the gathering plate", OVER_FARM = "over the farm plate", GATHER_SIZE = "Size of the gathering plate",
     GATHER_MOVE = "Move the gathering plate", SUPPLIES = "Consumables", STRIP = "Consumables strip", STRIP_D = "Left of the XP bar, a tap uses one", STRIP_WHAT = "What to show",
-    WHAT_ALL = "all in the bags", WHAT_BOUGHT = "the bought ones", STRIP_WHAT_D = "Bought: what came from the Supplies tab of Pocket Helper", STRIP_PLACE = "Place of the strip",
+    WHAT_ALL = "the whole kit", WHAT_BOUGHT = "the bought ones", STRIP_WHAT_D = "Whole kit: every elixir, food, potion the bags hold for you", STRIP_PLACE = "Place of the strip",
     STRIP_SIZE = "Size of the strip", STRIP_ROW = "Icons in a row", STRIP_ROW_D = "The others make a second row above", STRIP_MOVE = "Move the strip", WINDOW = "Window",
     MACRO = "Make a macro for the bar", MACRO_D = "A button on the bar opens this window", RESET = "Start \"All time\" anew", RESET_SAY = "The count starts anew",
     EUI = "EllesmereUI's meter", PRESS_AGAIN = "press again", IS_ON = "on", EUI_SAY = "Switched off. One more press reloads the interface (or /reload)",

@@ -69,6 +69,9 @@ ns.T.de = {
     SHARE_NOW = "X: jetzt teilen", SHARE_HERE = "Hier teilbare Quests (%s): %d", PAUSED = "Pause: nichts läuft von selbst, bis du wieder drückst",
     TOGGLE = "Umschalten", OTHER_BUILD = "Andere Vorlage", SLOTS = "Plätze", SHARE_DO = "Teilen", GO_ON = "Weiter", PAUSE = "Pause",
     -- Buffs
+    BK_sick = "Heiltrank mit Debuff", BK_rejuv = "Heil- und Manatrank", BK_rage = "Wuttrank", BK_rune = "Rune oder Tee", BK_flask = "Fläschchen",
+    BK_blasted = "Elixier der Verwüsteten Lande", BK_chili = "Scharfes Essen", BK_drink = "Getränk", BK_fight = "Für den Kampf", BK_bomb = "Sprengstoff",
+    ST_mana = "Mana", GIVES_BOTH = "+%d Gesundheit und %d Mana", GIVES_ENERGY = "+%d Energie", GIVES_DAMAGE = "%d Schaden", DEBUFF = "Debuff", SICK = "nimmt dann einen Teil zurück",
     BK_elixir = "Elixier oder Rolle", BK_food = "Essen", BK_weapon = "Auf die Waffe", BK_health = "Heiltrank", BK_mana = "Manatrank", BK_bandage = "Verbände",
     AH_BUSY = "Das Auktionshaus ist beschäftigt, drücke noch einmal", NO_MONEY = "Nicht genug Geld", AH_SILENT_MAIL = "Das Auktionshaus hat nicht geantwortet. Sieh in die Post, bevor du erneut kaufst",
     AH_GONE = "Das wird nicht mehr angeboten", SHORT_OF = "Es fehlen %s", AH_SILENT = "Das Auktionshaus hat nicht geantwortet, drücke noch einmal", QUOTE_LESS = "So viele gibt es nicht mehr, aktualisiere die Preise",

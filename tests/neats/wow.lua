@@ -200,7 +200,7 @@ function W.Buff(name, sec) W.auras[#W.auras + 1] = { name = name, expirationTime
 GetMoney = function() return W.money end
 GetInventoryItemCount = function() return 0 end
 GetRealZoneText = function() return W.inst or W.zone end
-IsInInstance = function() if W.inst then return true, "party" end return false, "none" end
+IsInInstance = function() if W.inst then return true, W.kind or "party" end return false, "none" end
 GetInstanceInfo = function() if W.inst then return W.inst, "party", 1, "", 5, 0, false, 389 end return W.zone, "none", 0, "", 0, 0, false, 0 end
 IsResting = function() return W.resting or false end
 UnitIsAFK = function() return W.afk or false end

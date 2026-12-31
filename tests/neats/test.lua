@@ -252,7 +252,7 @@ eq(b1.attrs.item, "item:2862", "a tap uses it") eq(b1.attrs["target-slot"], 16, 
 eq(S.f.point[4], 308, "ends 8 left of the bar") eq(S.f.point[5], -764, "4 over the bottom") eq(b1.point[4], 0, "the first at the bar") eq(b2.point[4], -36, "the next left of it")
 eq(PocketNeatsNext.attrs.item, "item:2862", "the key: the first missing one")
 -- only what Pocket Helper bought, when it says so
-PocketHelperCharDB = { supplies = { [2457] = true } } eq(keys(), "2457", "the bought one") PN.db.stripWhat = "all" eq(keys(), "2862 2457 118", "or all") PN.db.stripWhat = "bought"
+PocketHelperCharDB = { supplies = { [2457] = true } } eq(keys(), "2862 2457 118", "the whole kit at first") PN.db.stripWhat = "bought" eq(keys(), "2457", "the bought one") PN.db.stripWhat = "all" eq(keys(), "2862 2457 118", "or all") PN.db.stripWhat = "bought"
 PocketHelperCharDB = { supplies = 5 } eq(keys(), "2862 2457 118", "a broken save is no list") PocketHelperCharDB = nil
 -- a press: it goes on, the next one takes its place at the bar
 b1.scripts.OnClick(b1) W.Run(.5) eq(b1.attrs.item, "item:2457", "the next moves up") eq(PocketNeatsNext.attrs.item, "item:2457", "for the key too")
@@ -264,19 +264,45 @@ W.stone = GetTime() + 200 W.Run(2) eq(b1.attrs.item, "item:2862", "ends soon: ma
 W.Fire("PLAYER_REGEN_DISABLED") W.combat = true W.auras = {} W.cools[118] = { GetTime(), 120 } W.bags[118] = 3 W.Fire("BAG_UPDATE_DELAYED") W.Fire("UNIT_AURA", "player") W.Run(3)
 eq(b3.count.text, 3, "counts go on") eq(PN.S.list[2].on, true, "a buff not listed in a fight is not called gone") clean()
 W.auras = { W.Hide({}) } W.Run(2) clean() W.combat = false W.Fire("PLAYER_REGEN_ENABLED") W.Run(1) ok(S.List()[3].id == 118, "hidden after it too: as before") W.auras = {} W.Run(1) eq(PocketNeatsNext.attrs.item, "item:2457", "really gone: first again") clean()
--- a second row over the first; what this hero cannot use stays away
-put(1251, 6) put(2455, 1) W.uses[2455] = "Мана" eq(#S.List(), 5, "five") eq(PocketNeatsBuff4.point[5], 36, "the fourth above") eq(PocketNeatsBuff4.point[4], 0, "at the bar again")
+-- five in a row, the sixth over the first
+put(1251, 6) put(2455, 1) W.uses[2455] = "Мана" eq(#S.List(), 5, "five") eq(PocketNeatsBuff5.point[5], 0, "all in one row")
+put(4596, 2) eq(#S.List(), 6, "a potion with a debuff has its own icon") eq(PocketNeatsBuff6.point[5], 36, "the sixth above") eq(PocketNeatsBuff6.point[4], 0, "at the bar again")
 -- beside the bar never a third row: the pet stands over the strip
-eq(S.Per(6), 3, "two rows of three") eq(S.Per(7), 4, "wider, not higher") eq(S.Per(12), 6, "the most there is")
-PN.db.stripWhere = "own" eq(S.Per(12), 3, "a place of his own: as he set it") PN.db.stripWhere = "bar"
+eq(S.Per(10), 5, "two rows of five") eq(S.Per(11), 6, "wider, not higher") eq(S.Per(S.MAX), 7, "the most there is") ok(308 - 7 * S.CELL >= 52, "clear of the touch buttons at the edge")
+PN.db.stripWhere = "own" eq(S.Per(12), 5, "a place of his own: as he set it") PN.db.stripWhere = "bar"
 W.items[900].sub = 4 ok(not keys():find("2862"), "a sharpening stone is not for a mace") W.weapon = nil W.Run(1) W.weapon = 900 W.items[900].sub = 7
 -- its settings and its place
 V.Open(V.SETTINGS_TAB) go("Полоска расходников") W.Pad("PAD1") ok(not S.f.shown, "off") W.Pad("PAD1") ok(S.f.shown, "on")
-go("Иконок в ряду") W.Pad("PAD1") eq(PN.db.stripRow, 4, "four in a row") eq(PocketNeatsBuff4.point[4], -108, "beside the others")
+go("Иконок в ряду") W.Pad("PAD1") eq(PN.db.stripRow, 6, "six in a row") eq(PocketNeatsBuff6.point[4], -180, "beside the others")
 go("Подвинуть полоску") W.Pad("PAD1") ok(S.moving and not P.moving, "moves") eq(b1.attrs.item, nil, "nothing is used meanwhile") W.Pad("PADDLEFT") W.Pad("PAD1")
 eq(PN.db.stripWhere, "own", "own place") eq(PN.db.stripX, 262, "ten to the left") ok(b1.attrs.item, "and works again")
 go("Место полоски") W.Pad("PAD1") eq(PN.db.stripWhere, "bar", "back to the bar") W.Pad("PAD2")
-for id in pairs({ [2862] = 1, [2457] = 1, [118] = 1, [1251] = 1, [2455] = 1, [7964] = 1 }) do W.bags[id] = nil end W.Fire("BAG_UPDATE_DELAYED") W.Run(1) ok(not S.f.shown, "used up: gone") clean()
+for id in pairs({ [2862] = 1, [2457] = 1, [118] = 1, [1251] = 1, [2455] = 1, [7964] = 1, [4596] = 1 }) do W.bags[id] = nil end W.Fire("BAG_UPDATE_DELAYED") W.Run(1) ok(not S.f.shown, "used up: gone") clean()
+-- the kit of Buff Advisor: what stacks has an icon each, what clashes shares one, what serves another class stays away
+do
+    local class, level, all = W.class, W.level, {}
+    local function bag(...) for id in pairs(all) do W.bags[id] = nil end all = {} for _, id in ipairs({ ... }) do W.bags[id], all[id], W.uses[id] = 2, true, "U" .. id end W.auras = {} W.Fire("BAG_UPDATE_DELAYED") W.Run(1) end
+    local function has() local o = {} for _, e in ipairs(S.List()) do o[e.id] = e end return o end
+    W.class, W.level = "PALADIN", 60
+    bag(21546, 250341, 250350, 9187, 9206, 13512, 21151, 18284, 12217, 12662, 250943, 260814, 18641, 9264, 5633, 13446, 241650, 18253, 13444, 1251) local l = has()
+    ok(l[21546] and l[250341], "a paladin: Holy damage and mana per five seconds") ok(l[250350] and not l[9187] and not l[9206], "one elixir for Strength and Agility, the weaker ones behind it")
+    ok(l[13512] and l[21151] and l[18284] and l[12217] and l[12662] and l[250943] and l[13446] and l[241650], "flask, two drinks, chili, rune, potion for the fight, both healing potions")
+    ok(l[260814] and not l[18641], "explosives, an engineer's own only for him") ok(not l[9264] and not l[5633], "no shadow damage, no rage") clean()
+    ok(#S.List() == S.MAX, "as many as fit: " .. #S.List()) for i = 1, S.MAX do ok(_G["PocketNeatsBuff" .. i].point[5] <= S.HIGH, "never over two rows") end
+    -- the flask: a tap, never the key, and no golden rim outside a raid
+    bag(13512) l = has() ok(l[13512].spare and l[13512].use, "there for a tap") eq(PocketNeatsNext.attrs.item, nil, "the key leaves it alone")
+    W.inst, W.kind = "Onyxia", "raid" ok(not has()[13512].spare, "in a raid it is asked for") W.inst, W.kind = nil, nil
+    -- a thrown one is not aimed at the hero
+    bag(260814) eq(PocketNeatsBuff1.attrs.item, "item:260814", "thrown") eq(PocketNeatsBuff1.attrs.unit, nil, "at nobody")
+    -- the last one used: its time stays until it ends
+    bag(250341) W.bags[250341] = nil W.Buff("U250341", 600) W.Run(1) l = has() ok(l[250341] and l[250341].on and not l[250341].use and l[250341].left > 500, "used up, still running") eq(PocketNeatsBuff1.attrs.item, nil, "nothing to tap")
+    W.auras = {} W.Run(1) eq(#S.List(), 0, "ended: gone")
+    W.class = "WARRIOR" bag(250341, 21546, 12662, 5633) l = has() ok(l[5633] and not l[250341] and not l[21546] and not l[12662], "a warrior: rage, no mana") clean()
+    bag() W.class, W.level = class, level
+    -- an older save gets the new look once, a longer row of his own stays
+    PocketNeatsDB.stripV, PocketNeatsDB.stripWhat, PocketNeatsDB.stripRow = nil, "bought", 3 PN.Mend() eq(PN.db.stripWhat, "all", "the whole kit") eq(PN.db.stripRow, 5, "five")
+    PN.db.stripWhat, PN.db.stripRow = "bought", 3 PN.Mend() eq(PN.db.stripWhat, "bought", "then his word counts") eq(PN.db.stripRow, 3, "for the row too") PN.db.stripWhat, PN.db.stripRow = "all", 5
+end
 assert(loadfile("tests/neats/gather.lua"))(W, PN, ok, eq, clean, go)
 assert(loadfile("tests/neats/gui.lua"))(W, PN, ok, eq, clean)
 assert(loadfile("tests/neats/feed.lua"))(W, PN, ok, eq, clean)

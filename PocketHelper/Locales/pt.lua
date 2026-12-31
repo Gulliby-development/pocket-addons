@@ -69,6 +69,9 @@ ns.T.pt = {
     SHARE_NOW = "X: compartilhar agora", SHARE_HERE = "Missões para compartilhar aqui (%s): %d", PAUSED = "Pausa: nada acontece sozinho até você apertar de novo",
     TOGGLE = "Alternar", OTHER_BUILD = "Outro modelo", SLOTS = "Espaços", SHARE_DO = "Compartilhar", GO_ON = "Continuar", PAUSE = "Pausa",
     -- Buffs
+    BK_sick = "Poção de cura com penalidade", BK_rejuv = "Poção de vida e mana", BK_rage = "Poção de raiva", BK_rune = "Runa ou chá", BK_flask = "Frasco",
+    BK_blasted = "Elixir das Terras Devastadas", BK_chili = "Comida picante", BK_drink = "Bebida", BK_fight = "Para o combate", BK_bomb = "Explosivo",
+    ST_mana = "de mana", GIVES_BOTH = "+%d de vida e %d de mana", GIVES_ENERGY = "+%d de energia", GIVES_DAMAGE = "%d de dano", DEBUFF = "penalidade", SICK = "depois tira uma parte",
     BK_elixir = "Elixir ou pergaminho", BK_food = "Comida", BK_weapon = "Para a arma", BK_health = "Poção de cura", BK_mana = "Poção de mana", BK_bandage = "Bandagens",
     AH_BUSY = "O leilão está ocupado, aperte de novo", NO_MONEY = "Dinheiro insuficiente", AH_SILENT_MAIL = "O leilão não respondeu. Veja o correio antes de comprar de novo",
     AH_GONE = "Isto não está mais à venda", SHORT_OF = "Faltam %s", AH_SILENT = "O leilão não respondeu, aperte de novo", QUOTE_LESS = "Já não há tantos, atualize os preços",

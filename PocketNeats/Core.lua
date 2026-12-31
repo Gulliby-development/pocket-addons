@@ -24,10 +24,10 @@ PN.DEFAULTS = {
     farmSize = 100,        -- percent
     farmX = 760, farmY = 730, -- the "own" place, from the top left corner
     strip = true,          -- the strip of consumables, left of the XP bar
-    stripWhat = "bought",  -- "bought": what Pocket Helper bought; "all": every one in the bags
+    stripWhat = "all",     -- "all": the whole kit the bags hold; "bought": only what Pocket Helper bought
     stripWhere = "bar",    -- "bar": left of the XP bar; "own": where it was put
     stripSize = 100,       -- percent
-    stripRow = 3,          -- icons in a row, the rest goes above
+    stripRow = 5,          -- icons in a row, the rest goes above
     stripX = 277, stripY = 733, -- the "own" place of its first icon
     gatherOn = true,       -- the plate with the next place, only while the gathering guide leads
     gatherWhere = "bags",  -- "bags": over the farm plate; "own": where it was put
@@ -78,7 +78,11 @@ function PN.Mend()
     if db.farmV ~= 3 then   -- 1.3 has a new place for the farm plate
         db.farmV, db.farmWhere = 3, "bags"
     end
-    if db.stripWhat ~= "all" then db.stripWhat = "bought" end
+    if db.stripV ~= 2 then   -- 1.15 shows the whole kit, five in a row; a longer row of his own stays
+        db.stripV, db.stripWhat = 2, "all"
+        if db.stripRow < 5 then db.stripRow = 5 end
+    end
+    if db.stripWhat ~= "bought" then db.stripWhat = "all" end
     if db.stripWhere ~= "own" then db.stripWhere = "bar" end
     db.stripSize = math.min(200, math.max(80, db.stripSize))
     db.stripRow = math.floor(math.min(8, math.max(3, db.stripRow)))
