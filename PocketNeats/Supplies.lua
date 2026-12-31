@@ -36,7 +36,8 @@ local function ask(fn, ...)
     local r = { pcall(fn, ...) }
     if r[1] then return unpack(r, 2, 10) end
 end
-local function count(id) return PN.Num(ask(C_Item.GetItemCount, id)) or 0 end
+-- An oil counts by its charges
+local function count(id) return PN.Num(ask(C_Item.GetItemCount, id, false, (PN.BUFF_ITEMS[id] or {}).uses ~= nil)) or 0 end
 
 -- The rank of a profession, 0 without it. A profession the hero lacks leaves a hole in the game's answer.
 function S.Skill(line)

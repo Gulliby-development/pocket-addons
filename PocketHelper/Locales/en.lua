@@ -75,6 +75,7 @@ ns.T.en = {
     BK_elixir = "Elixir or scroll", BK_food = "Food", BK_weapon = "On the weapon", BK_health = "Healing potion", BK_mana = "Mana potion", BK_bandage = "Bandages",
     AH_BUSY = "The auction is busy, press again", NO_MONEY = "Not enough money", AH_SILENT_MAIL = "The auction did not answer. Check your mail before you buy again",
     AH_GONE = "This is no longer on sale", SHORT_OF = "You are %s short", AH_SILENT = "The auction did not answer, press again", QUOTE_LESS = "There are not that many any more, refresh the prices",
+    BOUGHT_OF = "Bought %s: %d of %d. Press again for the next one", SOLD_SINGLY = "Sold one by one. ",
     BOUGHT_N = "Bought: %s x%d. Take it from the mail", AH_REFUSED = "The auction refused: the lot is gone or the price changed", GIVES_MANA = "+%d mana", GIVES_HEALTH = "+%d health",
     HOURS = "%d h", MINUTES = "%d min", BUFFS = "Supplies", BUFFS_EMPTY = "Press \"Get prices\": I will show which potions, elixirs and food\nfit your class and level.",
     NOT_SOLD = "not on sale", NOT_SOLD_D = "The auction has nothing for your level right now.", CHEAP = "cheap", LASTS_H = "enough for %g h", ASKING = "asking the price...",

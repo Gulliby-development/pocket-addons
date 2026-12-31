@@ -75,6 +75,7 @@ ns.T.fr = {
     BK_elixir = "Élixir ou parchemin", BK_food = "Nourriture", BK_weapon = "Pour l'arme", BK_health = "Potion de soins", BK_mana = "Potion de mana", BK_bandage = "Bandages",
     AH_BUSY = "L'hôtel des ventes est occupé, appuie encore", NO_MONEY = "Pas assez d'argent", AH_SILENT_MAIL = "Pas de réponse de l'hôtel des ventes. Regarde ton courrier avant de racheter",
     AH_GONE = "Ce n'est plus en vente", SHORT_OF = "Il manque %s", AH_SILENT = "Pas de réponse de l'hôtel des ventes, appuie encore", QUOTE_LESS = "Il n'y en a plus autant, actualise les prix",
+    BOUGHT_OF = "%s acheté : %d sur %d. Appuie encore pour le suivant", SOLD_SINGLY = "Vendu à l'unité. ",
     BOUGHT_N = "Acheté : %s x%d. Prends-le au courrier", AH_REFUSED = "Refusé par l'hôtel des ventes : lot parti ou prix changé", GIVES_MANA = "+%d mana", GIVES_HEALTH = "+%d vie",
     HOURS = "%d h", MINUTES = "%d min", BUFFS = "Provisions", BUFFS_EMPTY = "Appuie sur « Voir les prix » : je montre les potions, élixirs et mets\nqui vont à ta classe et à ton niveau.",
     NOT_SOLD = "pas en vente", NOT_SOLD_D = "Rien pour ton niveau à l'hôtel des ventes en ce moment.", CHEAP = "pas cher", LASTS_H = "assez pour %g h", ASKING = "prix en cours...",

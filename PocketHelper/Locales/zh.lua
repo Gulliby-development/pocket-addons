@@ -75,6 +75,7 @@ ns.T.zh = {
     BK_elixir = "药剂或卷轴", BK_food = "食物", BK_weapon = "武器用", BK_health = "治疗药水", BK_mana = "法力药水", BK_bandage = "绷带",
     AH_BUSY = "拍卖行繁忙，请再按一次", NO_MONEY = "钱不够", AH_SILENT_MAIL = "拍卖行没有回应。再次购买前请先查看邮箱",
     AH_GONE = "已经没有出售了", SHORT_OF = "还差 %s", AH_SILENT = "拍卖行没有回应，请再按一次", QUOTE_LESS = "没有那么多了，请刷新价格",
+    BOUGHT_OF = "已购买 %s：%d/%d。再按一次购买下一个", SOLD_SINGLY = "逐个出售。",
     BOUGHT_N = "已购买：%s x%d。请到邮箱领取", AH_REFUSED = "拍卖行拒绝：商品已售出或价格变了", GIVES_MANA = "+%d 法力", GIVES_HEALTH = "+%d 生命",
     HOURS = "%d 小时", MINUTES = "%d 分钟", BUFFS = "消耗品", BUFFS_EMPTY = "按“查询价格”：我会显示哪些药水、药剂和食物\n适合你的职业和等级。",
     NOT_SOLD = "无人出售", NOT_SOLD_D = "拍卖行现在没有适合你等级的。", CHEAP = "便宜", LASTS_H = "够用 %g 小时", ASKING = "查询价格……",

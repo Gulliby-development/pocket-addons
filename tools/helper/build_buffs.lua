@@ -32,6 +32,7 @@ for id, it in pairs(D.items) do
             for _, k in ipairs({ "fits", "class" }) do if it[k] then extra[#extra + 1] = ('%s="%s"'):format(k, it[k]) end end
             if cat == "rune" then extra[#extra + 1] = ('res="%s"'):format(r.mana and "mana" or r.energy and "energy" or "health") end
             if it.eng then extra[#extra + 1] = "eng=" .. it.eng end
+            if cat == "weapon" and it.name:find(" Oil$") then extra[#extra + 1] = "uses=5" end -- an oil has charges
             if it.zone then extra[#extra + 1] = "zone=true" end
             if it.skill then extra[#extra + 1] = "skill=" .. it.skill end
             if it.slot == "firewater" or it.melee or cat == "chili" then extra[#extra + 1] = "melee=true" end
