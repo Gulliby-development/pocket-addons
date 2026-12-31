@@ -3,6 +3,9 @@
     python3 tools/neats/build_farm.py <gulli-toolkit> <PocketNeats>
 
 Nothing of the copy is edited by hand: run this again after a Farm Tracker update, then the tests.
+
+The copy today is Farm Tracker 1.20.3 with the loot fix of 1.21.1 (gulli-toolkit #1525) laid on it:
+from 1.21.0 on its Core.lua also calls the gold ledger, the mobs and the routes, which are not copied.
 """
 import re
 import sys
