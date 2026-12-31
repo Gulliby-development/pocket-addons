@@ -3,6 +3,7 @@
   "projects": {
     "GUI": { "name": "Pocket GUI", "id": null, "hold": true },
     "Helper": { "name": "Pocket Helper", "id": null, "hold": true, "optional": ["auctionator"] },
-    "Neats": { "name": "Pocket Neats", "id": null, "hold": true, "optional": ["auctionator", "gulli-gatheringground"] }
+    "Neats": { "name": "Pocket Neats", "id": null, "hold": true, "optional": ["auctionator", "gulli-gatheringground"] },
+    "Combat": { "name": "Pocket Combat", "id": null, "hold": true }
   }
 }

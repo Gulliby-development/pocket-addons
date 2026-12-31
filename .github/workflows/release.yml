@@ -1,6 +1,6 @@
 name: Release
 
-# One addon at a time, on its own tag: GUI-v<version>, Helper-v<version>, Neats-v<version>. The
+# One addon at a time, on its own tag: GUI-v<version>, Helper-v<version>, Neats-v<version>, Combat-v<version>. The
 # version is "## Version" of its TOC. Without "publish" the release stays a draft.
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       addon:
         description: "What to release"
         type: choice
-        options: [GUI, Helper, Neats]
+        options: [GUI, Helper, Neats, Combat]
         required: true
       publish:
         description: "Publish it at once (else a draft only the owner sees)"

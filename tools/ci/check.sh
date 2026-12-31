@@ -10,6 +10,7 @@ run locales lua5.1 tests/locales.lua
 run gui lua5.1 tests/gui/test.lua
 run helper lua5.1 tests/helper/test.lua
 run neats lua5.1 tests/neats/test.lua
+run combat lua5.1 tests/combat/test.lua
 run probe lua5.1 tests/probe.lua
 wait
 bad=0

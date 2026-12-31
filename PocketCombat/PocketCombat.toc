@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: Pocket Combat
+## Notes: What a fight needs on a small screen: cooldowns, your seal, the swing and a fight timer.
+## Notes-ruRU: То, что нужно в бою на маленьком экране: перезарядки, печать, удар оружием и таймер боя.
+## Notes-deDE: Was ein Kampf auf einem kleinen Bildschirm braucht: Abklingzeiten, Siegel, Schlag und Kampfuhr.
+## Notes-esES: Lo que pide un combate en una pantalla pequeña: reutilizaciones, sello, golpe y reloj de combate.
+## Notes-esMX: Lo que pide un combate en una pantalla pequeña: reutilizaciones, sello, golpe y reloj de combate.
+## Notes-frFR: Ce qu'il faut en combat sur un petit écran : temps de recharge, sceau, coup et chrono du combat.
+## Notes-plPL: To, czego trzeba w walce na małym ekranie: odnowienia, pieczęć, cios i zegar walki.
+## Notes-ptBR: O que uma luta pede numa tela pequena: recargas, selo, golpe e relógio da luta.
+## Notes-zhCN: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
+## Notes-zhTW: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
+## Version: 0.1.0
+## X-License: GPL-3.0
+## IconTexture: Interface\AddOns\PocketCombat\icon
+## OptionalDeps: PocketGUI
+## SavedVariables: PocketCombatDB
+
+Locales\Locales.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\fr.lua
+Locales\pl.lua
+Locales\pt.lua
+Locales\ru.lua
+Locales\zh.lua
+Core.lua
+Seals.lua
+Places.lua
+Block.lua

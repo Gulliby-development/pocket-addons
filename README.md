@@ -1,12 +1,13 @@
 # Pocket Add-ons
 
-**World of Warcraft on a handheld, with a screen made for it.** Three addons for WoW Forever, a small display and a gamepad. Each one works alone. Together they set up the whole screen.
+**World of Warcraft on a handheld, with a screen made for it.** Four addons for WoW Forever, a small display and a gamepad. Each one works alone. Together they set up the whole screen.
 
 | Addon | In one line | Open it |
 |---|---|---|
 | [**Pocket GUI**](#pocket-gui) | The whole screen, clean and big enough to read | `/pg` or the **Setup** button |
 | [**Pocket Helper**](#pocket-helper) | Does the small chores for you | `/ph` or its minimap button |
 | [**Pocket Neats**](#pocket-neats) | Meter, farm counter, gathering routes, consumables | `/pn` or a tap on the farm counter |
+| [**Pocket Combat**](#pocket-combat) | What a fight needs, right over your cast bar | nothing to open yet |
 
 With the game's own gamepad interface, use the buttons and not the slash commands: a typed command can stop the pad's buttons until a `/reload`.
 
@@ -82,12 +83,31 @@ Every action has its own switch, and one button pauses them all.
 |---|---|
 | ![Loot of a session with its worth](docs/images/neats-farm.jpg) | ![Loops of a zone](docs/images/neats-gather.jpg) |
 
+## Pocket Combat
+
+The newest of the four, and still small. It puts what you need in a fight in the middle of the screen, around the cast bar, so your eyes stay where the fight is.
+
+- **Fight timer.** How long the fight lasts. It stays a few seconds after the fight. Every class has it.
+- **Cooldowns of a paladin.** A row of small icons: Judgement, Hammer of Wrath, Exorcism, Consecration, Holy Wrath and Hammer of Justice, each only when you know it. The game itself draws the dark sweep on them.
+- **Your seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep.
+- **Swing bar and seal copies for Retribution.** A thin bar fills with each swing of your weapon. The number on the seal counts the swings under it: in WoW Forever each one leaves a copy of the seal. At 3 the number turns green: time for the next seal.
+
+It shows with an enemy as your target and in a fight, and hides after it. With Pocket GUI you move its three plates in **Setup** like every other frame.
+
+There are no pictures of it yet, and nothing to set: sounds, the marks on your target, trinket and weapon swaps and the other classes come next.
+
+<details>
+<summary>How it knows</summary>
+
+In a fight the game hides your buffs and cooldown numbers from addons. So Pocket Combat counts the seal's time itself from the moment you cast it, counts copies from the game's own swing signal, and lets the game draw the cooldowns. Out of a fight it reads the seal's real time again. The swing bar and the copies show when most of your talent points are in Retribution.
+</details>
+
 ## Install
 
 There is no public release yet, so [Releases](https://github.com/Gulliby-development/pocket-addons/releases) is still empty. You can already try the newest state:
 
 1. Press **Code**, then **Download ZIP** on this page and unpack it.
-2. Copy `PocketGUI`, `PocketHelper` and `PocketNeats`, or only the ones you want, into `World of Warcraft/_forever_/Interface/AddOns`.
+2. Copy `PocketGUI`, `PocketHelper`, `PocketNeats` and `PocketCombat`, or only the ones you want, into `World of Warcraft/_forever_/Interface/AddOns`.
 3. Start the game anew. A `/reload` does not see new files.
 
 ## Questions
