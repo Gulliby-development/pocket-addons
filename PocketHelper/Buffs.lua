@@ -389,7 +389,7 @@ function B.List()
                 n == 2 and L.CHEAPER_THAN:format(picks[1].info.name) .. (o.kind == "elixir" and L.NO_STACK or "") or "",
                 have > 0 and L.HAVE_N:format(have) or "",
                 cheap and "|cff40d060" .. L.ADVICE .. "|r" or got < need and L.ONLY_N:format(got) or
-                    (o.lots[1].id and L.ONE_BY_ONE or "") .. L.EACH:format(ns.Money(sum / max(1, got))) .. (more and L.TOP_UP or ""))
+                    (o.lots[1].id and L.SOLD_SINGLY or "") .. L.EACH:format(ns.Money(sum / max(1, got))) .. (more and L.TOP_UP or ""))
             out[#out + 1] = v
         end
     end

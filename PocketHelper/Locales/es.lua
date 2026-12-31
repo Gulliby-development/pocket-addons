@@ -75,7 +75,7 @@ ns.T.es = {
     BK_elixir = "Elixir o pergamino", BK_food = "Comida", BK_weapon = "Para el arma", BK_health = "Poción de sanación", BK_mana = "Poción de maná", BK_bandage = "Vendas",
     AH_BUSY = "La subasta está ocupada, pulsa otra vez", NO_MONEY = "No hay dinero suficiente", AH_SILENT_MAIL = "La subasta no respondió. Mira el correo antes de comprar de nuevo",
     AH_GONE = "Ya no está a la venta", SHORT_OF = "Te faltan %s", AH_SILENT = "La subasta no respondió, pulsa otra vez", QUOTE_LESS = "Ya no quedan tantos, actualiza los precios",
-    BOUGHT_OF = "Comprado %s: %d de %d. Pulsa otra vez para el siguiente", ONE_BY_ONE = "Se vende de uno en uno. ",
+    BOUGHT_OF = "Comprado %s: %d de %d. Pulsa otra vez para el siguiente", SOLD_SINGLY = "Se vende de uno en uno. ",
     BOUGHT_N = "Comprado: %s x%d. Recógelo del correo", AH_REFUSED = "La subasta lo rechazó: el lote ya no está o cambió el precio", GIVES_MANA = "+%d de maná", GIVES_HEALTH = "+%d de salud",
     HOURS = "%d h", MINUTES = "%d min", BUFFS = "Provisiones", BUFFS_EMPTY = "Pulsa \"Ver precios\": te mostraré qué pociones, elixires y comida\nvan con tu clase y tu nivel.",
     NOT_SOLD = "no se vende", NOT_SOLD_D = "Ahora no hay nada para tu nivel en la subasta.", CHEAP = "barato", LASTS_H = "tienes para %g h", ASKING = "consultando...",

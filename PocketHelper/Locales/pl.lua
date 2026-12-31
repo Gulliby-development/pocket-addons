@@ -75,7 +75,7 @@ ns.T.pl = {
     BK_elixir = "Eliksir lub zwój", BK_food = "Jedzenie", BK_weapon = "Na broń", BK_health = "Mikstura leczenia", BK_mana = "Mikstura many", BK_bandage = "Bandaże",
     AH_BUSY = "Aukcja jest zajęta, naciśnij jeszcze raz", NO_MONEY = "Za mało pieniędzy", AH_SILENT_MAIL = "Aukcja nie odpowiedziała. Sprawdź pocztę, zanim kupisz znowu",
     AH_GONE = "Tego już nie ma w sprzedaży", SHORT_OF = "Brakuje %s", AH_SILENT = "Aukcja nie odpowiedziała, naciśnij jeszcze raz", QUOTE_LESS = "Tylu już nie ma, odśwież ceny",
-    BOUGHT_OF = "Kupiono %s: %d z %d. Naciśnij ponownie po następny", ONE_BY_ONE = "Sprzedawane po jednej sztuce. ",
+    BOUGHT_OF = "Kupiono %s: %d z %d. Naciśnij ponownie po następny", SOLD_SINGLY = "Sprzedawane po jednej sztuce. ",
     BOUGHT_N = "Kupiono: %s x%d. Odbierz z poczty", AH_REFUSED = "Aukcja odmówiła: oferta zniknęła lub cena się zmieniła", GIVES_MANA = "+%d many", GIVES_HEALTH = "+%d zdrowia",
     HOURS = "%d godz.", MINUTES = "%d min", BUFFS = "Zapasy", BUFFS_EMPTY = "Naciśnij „Sprawdź ceny”: pokażę, jakie mikstury, eliksiry i jedzenie\npasują do twojej klasy i poziomu.",
     NOT_SOLD = "brak w sprzedaży", NOT_SOLD_D = "Na aukcji nie ma teraz nic dla twojego poziomu.", CHEAP = "tanio", LASTS_H = "starczy na %g godz.", ASKING = "sprawdzam cenę...",

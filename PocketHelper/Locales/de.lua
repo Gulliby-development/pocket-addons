@@ -75,7 +75,7 @@ ns.T.de = {
     BK_elixir = "Elixier oder Rolle", BK_food = "Essen", BK_weapon = "Auf die Waffe", BK_health = "Heiltrank", BK_mana = "Manatrank", BK_bandage = "Verbände",
     AH_BUSY = "Das Auktionshaus ist beschäftigt, drücke noch einmal", NO_MONEY = "Nicht genug Geld", AH_SILENT_MAIL = "Das Auktionshaus hat nicht geantwortet. Sieh in die Post, bevor du erneut kaufst",
     AH_GONE = "Das wird nicht mehr angeboten", SHORT_OF = "Es fehlen %s", AH_SILENT = "Das Auktionshaus hat nicht geantwortet, drücke noch einmal", QUOTE_LESS = "So viele gibt es nicht mehr, aktualisiere die Preise",
-    BOUGHT_OF = "%s gekauft: %d von %d. Für das nächste noch einmal drücken", ONE_BY_ONE = "Einzeln verkauft. ",
+    BOUGHT_OF = "%s gekauft: %d von %d. Für das nächste noch einmal drücken", SOLD_SINGLY = "Einzeln verkauft. ",
     BOUGHT_N = "Gekauft: %s x%d. Hol es aus der Post", AH_REFUSED = "Vom Auktionshaus abgelehnt: Angebot weg oder Preis geändert", GIVES_MANA = "+%d Mana", GIVES_HEALTH = "+%d Gesundheit",
     HOURS = "%d Std.", MINUTES = "%d Min.", BUFFS = "Vorräte", BUFFS_EMPTY = "Drücke „Preise holen“: Ich zeige, welche Tränke, Elixiere und welches Essen\nzu deiner Klasse und Stufe passen.",
     NOT_SOLD = "kein Angebot", NOT_SOLD_D = "Im Auktionshaus gibt es für deine Stufe gerade nichts.", CHEAP = "günstig", LASTS_H = "reicht für %g Std.", ASKING = "frage den Preis...",

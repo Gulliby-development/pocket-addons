@@ -75,7 +75,7 @@ ns.T.pt = {
     BK_elixir = "Elixir ou pergaminho", BK_food = "Comida", BK_weapon = "Para a arma", BK_health = "Poção de cura", BK_mana = "Poção de mana", BK_bandage = "Bandagens",
     AH_BUSY = "O leilão está ocupado, aperte de novo", NO_MONEY = "Dinheiro insuficiente", AH_SILENT_MAIL = "O leilão não respondeu. Veja o correio antes de comprar de novo",
     AH_GONE = "Isto não está mais à venda", SHORT_OF = "Faltam %s", AH_SILENT = "O leilão não respondeu, aperte de novo", QUOTE_LESS = "Já não há tantos, atualize os preços",
-    BOUGHT_OF = "Comprado %s: %d de %d. Aperte de novo para o próximo", ONE_BY_ONE = "Vendido um a um. ",
+    BOUGHT_OF = "Comprado %s: %d de %d. Aperte de novo para o próximo", SOLD_SINGLY = "Vendido um a um. ",
     BOUGHT_N = "Comprado: %s x%d. Pegue no correio", AH_REFUSED = "O leilão recusou: o lote sumiu ou o preço mudou", GIVES_MANA = "+%d de mana", GIVES_HEALTH = "+%d de vida",
     HOURS = "%d h", MINUTES = "%d min", BUFFS = "Suprimentos", BUFFS_EMPTY = "Aperte \"Ver preços\": mostro quais poções, elixires e comidas\nservem para sua classe e nível.",
     NOT_SOLD = "não está à venda", NOT_SOLD_D = "O leilão não tem nada para o seu nível agora.", CHEAP = "barato", LASTS_H = "dá para %g h", ASKING = "vendo o preço...",
