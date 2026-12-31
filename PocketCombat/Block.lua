@@ -2,11 +2,13 @@
 -- secure, so they may show and hide in a fight. Each is built when it first shows.
 local _, ns = ...
 local P, R = ns.Places, ns.Seals
-local B = { ICON = 26, GAP = 2, SEAL_GAP = 6, TICK = .2 }
+local B = { ICON = 26, GAP = 2, SEAL_GAP = 6, TICK = .2, MAX = 6 }
 ns.Block = B
--- A paladin's cooldowns, by their rank 1 spell; only the ones the character knows get an icon
+-- A paladin's cooldowns, by their rank 1 spell, the most pressed first; only the ones the character knows
+-- get an icon, and the row holds B.MAX of them beside the seal
 B.SPELLS = {
-    PALADIN = { 20271, 24275, 879, 26573, 2812, 853 }, -- Judgement, Hammer of Wrath, Exorcism, Consecration, Holy Wrath, Hammer of Justice
+    -- Holy Strike, Judgement, Hammer of Wrath, Exorcism, Consecration, Hammer of Justice, Holy Wrath
+    PALADIN = { 10333, 20271, 24275, 879, 26573, 853, 2812 },
 }
 local function texture(id)
     local ok, t = pcall(function() return C_Spell.GetSpellTexture(id) end)
@@ -50,7 +52,7 @@ function B.Known()
     local list = {}
     for _, id in ipairs(B.SPELLS[ns.Class() or ""] or {}) do
         local mine = ns.KnownSpell(id)
-        if mine then list[#list + 1] = mine end
+        if mine and #list < B.MAX then list[#list + 1] = mine end
     end
     return list
 end

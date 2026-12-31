@@ -88,7 +88,7 @@ Every action has its own switch, and one button pauses them all.
 The newest of the four, and still small. It puts what you need in a fight in the middle of the screen, around the cast bar, so your eyes stay where the fight is.
 
 - **Fight timer.** How long the fight lasts. It stays a few seconds after the fight. Every class has it.
-- **Cooldowns of a paladin.** A row of small icons: Judgement, Hammer of Wrath, Exorcism, Consecration, Holy Wrath and Hammer of Justice, each only when you know it. The game itself draws the dark sweep on them.
+- **Cooldowns of a paladin.** A row of small icons: Holy Strike, Judgement, Hammer of Wrath, Exorcism, Consecration, Hammer of Justice and Holy Wrath, each only when you know it, six at most. The game itself draws the dark sweep on them.
 - **Your seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep.
 - **Swing bar and seal copies for Retribution.** A thin bar fills with each swing of your weapon. The number on the seal counts the swings under it: in WoW Forever each one leaves a copy of the seal. At 3 the number turns green: time for the next seal.
 

@@ -10,7 +10,7 @@
 ## Notes-ptBR: O que uma luta pede numa tela pequena: recargas, selo, golpe e relógio da luta.
 ## Notes-zhCN: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
 ## Notes-zhTW: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
-## Version: 0.1.0
+## Version: 0.1.1
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketCombat\icon
 ## OptionalDeps: PocketGUI
