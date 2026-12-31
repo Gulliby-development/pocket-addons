@@ -310,6 +310,15 @@ do
     eq(F.s.items[2589], had + 12, "cloth of the corpses is loot") eq(F.s.made[2589], nil, "not made")
     eq(F.s.made[774], 2, "what the disenchant gave is made") W.Run(5) clean()
 end
+-- the game answers for a combat spell too, as an ability without a category: no craft
+do
+    local old, had = C_TradeSkillUI, F.s.items[2589] or 0
+    C_TradeSkillUI = { GetRecipeInfo = function(id) return { recipeID = id, categoryID = id == 116 and 0 or 2657 } end }
+    W.Run(5) W.Fire("UNIT_SPELLCAST_START", "player", "c", 116) W.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c", 116)
+    eq(F.Crafting(), false, "a bolt is no craft") W.Loot(2589, 3)
+    eq(F.s.items[2589], had + 3, "the cloth after it is loot") eq(F.s.made[2589], nil, "not made")
+    eq(F.IsCraft(2329), true, "a recipe is one") C_TradeSkillUI = old W.Run(5) clean()
+end
 -- the game's own numbers come back at the way out
 W.Fire("PLAYER_LOGOUT") clean()
 say("ok, " .. n .. " checks")
