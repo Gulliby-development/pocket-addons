@@ -23,7 +23,7 @@ local function compare(dir, tag, en, mine, path)
     for k in pairs(mine or {}) do if en[k] == nil then bad(dir, tag, path .. tostring(k), "is not in English") end end
 end
 
-for _, dir in ipairs({ "PocketGUI", "PocketHelper", "PocketNeats" }) do
+for _, dir in ipairs({ "PocketGUI", "PocketHelper", "PocketNeats", "PocketCombat" }) do
     local ns = { allTexts = true }
     assert(loadfile(dir .. "/Locales/Locales.lua"))(dir, ns)
     for _, tag in ipairs(ns.TAGS) do

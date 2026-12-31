@@ -2,7 +2,7 @@ import json
 import upload as U
 
 conf = json.loads(U.CONFIG.read_text(encoding="utf-8"))
-assert set(conf["projects"]) == {"GUI", "Helper", "Neats"}
+assert set(conf["projects"]) == {"GUI", "Helper", "Neats", "Combat"}
 assert U.why_not({}, "t") and U.why_not({"id": 1, "hold": True}, "t") and U.why_not({"id": 1}, None)
 assert U.why_not({"id": 1}, "t") is None
 

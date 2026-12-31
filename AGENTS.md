@@ -1,6 +1,6 @@
 # Working on Pocket Add-ons
 
-These rules are for every coding agent and every human contributor. This repository is the master source of the three addons: change them here, not in a copy elsewhere.
+These rules are for every coding agent and every human contributor. This repository is the master source of the four addons: change them here, not in a copy elsewhere.
 
 ## Project
 
@@ -11,11 +11,21 @@ Addons for WoW Forever (Vanilla content on the Retail engine, `## Interface: 160
 | `PocketGUI` | `GUI-v<version>` | `/pg` (`/hg` stays) | `PocketGUIDB` |
 | `PocketHelper` | `Helper-v<version>` | `/ph` | `PocketHelperDB`, `PocketHelperCharDB` |
 | `PocketNeats` | `Neats-v<version>` | `/pn` | `PocketNeatsDB`, `PocketNeatsCharDB` |
+| `PocketCombat` | `Combat-v<version>` | none yet | `PocketCombatDB` |
 
 - Our addons are named `Pocket<Name>`: the folder, the TOC, the title ("Pocket Name") and the saved variables. A new one also gets `tests/<name>/`, its tag prefix here and in `release.yml`.
 - Each addon works alone. They talk only through public globals (`PocketGUI.XPBar()`, `.ChatFolded()`, `.Place()`, `.Inset()`), each call checked. `HandheldGUI` is the old name of Pocket GUI: `HandheldGUIDB` is read once to carry the settings over, and Pocket GUI steps back while the old folder is loaded.
 - A default place is drawn once, on the 1024 by 768 board, and belongs to the middle or to an edge (`at`), so it holds on 4:3 and 16:9: a new `HG.Place` joins the list in the test "the middle stays in the middle". A plate of Helper or Neats with nothing to stand beside goes with the middle of the screen too.
 - Pocket GUI is made of parts (`HG.Part{...}`), one folder each with its own `load.xml`. `Core.lua`, `Style.lua` and `Places.lua` are the common ground; a part does not change them in passing.
+
+## Pocket Combat
+
+What a fight needs on the screen: plates that only read the game and draw, never secure, so they may show and hide in a fight. `Core.lua` (saved variables, who plays, the fight's time), `Seals.lua` (a paladin's seal and its copies, plain rules), `Places.lua` (the plates' places, guests of Pocket GUI's setup), `Block.lua` (what is drawn).
+
+- In a fight the game hides the player's auras, cooldown numbers and power from an addon, also alone (seen on a handheld, 2026-12-31). So a cooldown is drawn by the game itself (`C_Spell.GetSpellCooldownDuration` into `SetCooldownFromDurationObject`, no number of ours), a swing comes from `PLAYER_SWING`, and a buff's time is counted by our own clock from the player's own cast (`UNIT_SPELLCAST_SUCCEEDED`); the aura itself is read only out of a fight, to put the clock right. A new timer does the same, with a test that a hidden answer changes nothing.
+- A class's plate shows only for that class, and a tree's only with that tree (`P.There`): a new plate gets its row in `P.list`, its case there, a title in all eight languages and a case in the places and guest tests.
+- A class's spells are rank 1 ids; the rank the character has is found by the spell's name (`ns.KnownSpell`).
+- It has no window and no slash command yet. A setting gets its switch with the first settings page, never a slash command.
 
 ## The game's limits
 
@@ -66,6 +76,6 @@ sh tools/ci/check.sh          # syntax, TOCs and every test
 
 ## Releases
 
-`.github/workflows/release.yml` releases one addon at a time from `main`: Actions, Release, "Run workflow", with `addon` GUI, Helper or Neats. It runs the checks, packs `Pocket<Name>-<version>-forever.zip` and `release.json`, and makes the release `<Name>-v<version>`. Without `publish` it stays a draft that only the owner sees. It refuses a version that is already released.
+`.github/workflows/release.yml` releases one addon at a time from `main`: Actions, Release, "Run workflow", with `addon` GUI, Helper, Neats or Combat. It runs the checks, packs `Pocket<Name>-<version>-forever.zip` and `release.json`, and makes the release `<Name>-v<version>`. Without `publish` it stays a draft that only the owner sees. It refuses a version that is already released.
 
 **CurseForge**: each addon has a project of its own (owner's decision). `.github/workflows/curseforge.yml` uploads the newest published release of one addon (`tools/curseforge/upload.py`, ids in `projects.json`): after a release at most one file an hour, by hand at once. A project without an id or with `"hold": true` is never uploaded, and only the owner's word takes a hold away. Nothing is published, there or on GitHub, until the owner says so.

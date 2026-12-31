@@ -1,6 +1,6 @@
 """Upload the newest published release of one addon to its CurseForge project.
 
-    CF_API_TOKEN=... GH_TOKEN=... python3 tools/curseforge/upload.py owner/repo <GUI | Helper | Neats>
+    CF_API_TOKEN=... GH_TOKEN=... python3 tools/curseforge/upload.py owner/repo <GUI | Helper | Neats | Combat>
 
 projects.json names the projects. One without an id, or with "hold": true (the owner's word), is not uploaded, and
 nothing is without the CF_API_TOKEN secret. Drafts are never read. After a release (FROM_RELEASE=1) a project gets at
@@ -20,7 +20,7 @@ from pathlib import Path
 
 CF, GH = "https://wow.curseforge.com", "https://api.github.com"
 CONFIG = Path(__file__).with_name("projects.json")
-TAG = re.compile(r"^(GUI|Helper|Neats)-v(\d+\.\d+\.\d+)$")
+TAG = re.compile(r"^(GUI|Helper|Neats|Combat)-v(\d+\.\d+\.\d+)$")
 STEP = "Uploaded to CurseForge"  # the step of curseforge.yml that runs only when a file went up
 HOUR = 3600
 

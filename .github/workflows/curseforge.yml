@@ -10,7 +10,7 @@ on:
       addon:
         description: "Which addon"
         type: choice
-        options: [GUI, Helper, Neats]
+        options: [GUI, Helper, Neats, Combat]
         required: true
       from_release:
         description: "Set by Release: wait for the hourly slot"
