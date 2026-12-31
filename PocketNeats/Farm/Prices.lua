@@ -1,4 +1,4 @@
--- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.1 by tools/neats/build_farm.py. Do not edit by hand.
+-- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.2 by tools/neats/build_farm.py. Do not edit by hand.
 local ns = select(2, ...).PN.Farm
 -- Reference prices come from an optional addon, PocketPrices (its format: PocketHelper/Data.lua)
 local raw = type(PocketPrices) == "table" and type(PocketPrices.Raw) == "table" and PocketPrices.Raw

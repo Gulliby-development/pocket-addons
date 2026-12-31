@@ -1,4 +1,4 @@
--- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.1 by tools/neats/build_farm.py. Do not edit by hand.
+-- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.2 by tools/neats/build_farm.py. Do not edit by hand.
 -- What the player farms this session: up to three targets (an item or gold), each with an
 -- optional goal, and everything that came into the bags. A gain is a bag count that went up
 -- (or money that came in) away from a vendor, the mailbox, the bank, the auction house and a
@@ -419,13 +419,29 @@ function ns.IsGather(spell, info)
     return false
 end
 
+-- Is the player casting this spell now, and does the game call it a trade skill?
+local function tradeCast(spell)
+    if not UnitCastingInfo then return false end
+    local name, _, _, _, _, trade, _, _, id = UnitCastingInfo("player")
+    if not name or secret(name) or secret(trade) or secret(id) then return false end
+    return trade == true and id == spell
+end
+
+-- The game keeps recipes in one table with every other ability (Skinning, a Frostbolt), and may
+-- answer for those too: only a real recipe has a category of the profession window (smelting has
+-- one, though its skill line is Mining). A spell the game gives no category for is a craft only
+-- while the game itself calls the cast a trade skill.
 function ns.IsCraft(spell)
     if not spell or secret(spell) then return false end
     if ns.CONVERT[spell] then return true end
     local T = C_TradeSkillUI
     if T and T.GetRecipeInfo then
         local ok, info = pcall(T.GetRecipeInfo, spell)
-        if ok and info then return not ns.IsGather(spell, info) end
+        local cat = ok and type(info) == "table" and info.categoryID
+        if not secret(cat) and type(cat) == "number" then
+            return cat ~= 0 and not ns.GATHER[spell] and not info.isGatheringRecipe
+        end
+        return not ns.IsGather(spell) and tradeCast(spell)
     end
     if ns.IsGather(spell) then return false end
     for _, name in ipairs({ "ProfessionsFrame", "TradeSkillFrame" }) do
