@@ -21,7 +21,7 @@ ns.T.pt = {
     HIGH = "Pontos acima da minha perícia", HIGH_D = "Mostra também o que você ainda não coleta", PINS = "Anéis no minimapa", GATHER_PLATE = "Painel de coleta",
     GATHER_PLATE_D = "Aparece só com a coleta ligada", GATHER_PLACE = "Lugar do painel de coleta", OVER_FARM = "acima do farm", GATHER_SIZE = "Tamanho do painel de coleta",
     GATHER_MOVE = "Mover o painel de coleta", SUPPLIES = "Consumíveis", STRIP = "Faixa de consumíveis", STRIP_D = "À esquerda da barra de XP, um toque usa", STRIP_WHAT = "O que mostrar",
-    WHAT_ALL = "tudo das bolsas", WHAT_BOUGHT = "os comprados", STRIP_WHAT_D = "Comprados: o que veio da aba Suprimentos do Pocket Helper", STRIP_PLACE = "Lugar da faixa",
+    WHAT_ALL = "tudo que é útil", WHAT_BOUGHT = "os comprados", STRIP_WHAT_D = "Tudo que as bolsas têm para você, ou só o comprado", STRIP_PLACE = "Lugar da faixa",
     STRIP_SIZE = "Tamanho da faixa", STRIP_ROW = "Ícones por fileira", STRIP_ROW_D = "O resto forma uma segunda fileira acima", STRIP_MOVE = "Mover a faixa", WINDOW = "Janela",
     MACRO = "Criar macro para a barra", MACRO_D = "Um botão na barra abre esta janela", RESET = "Recomeçar \"Total\"", RESET_SAY = "A contagem recomeçou",
     EUI = "Medidor do EllesmereUI", PRESS_AGAIN = "aperte de novo", IS_ON = "ligado", EUI_SAY = "Desligado. Mais um toque recarrega a interface (ou /reload)",

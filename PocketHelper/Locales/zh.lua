@@ -69,6 +69,9 @@ ns.T.zh = {
     SHARE_NOW = "X：立即共享", SHARE_HERE = "这里（%s）可共享的任务：%d", PAUSED = "已暂停：再按一次之前不会自动做任何事",
     TOGGLE = "切换", OTHER_BUILD = "换方案", SLOTS = "部位", SHARE_DO = "共享", GO_ON = "继续", PAUSE = "暂停",
     -- Buffs
+    BK_sick = "带减益的治疗药水", BK_rejuv = "生命法力药水", BK_rage = "怒气药水", BK_rune = "符文或茶", BK_flask = "合剂",
+    BK_blasted = "诅咒之地药剂", BK_chili = "辛辣食物", BK_drink = "饮料", BK_fight = "战斗用", BK_bomb = "爆炸物",
+    ST_mana = "法力值", GIVES_BOTH = "+%d 生命和 %d 法力", GIVES_ENERGY = "+%d 能量", GIVES_DAMAGE = "%d 伤害", DEBUFF = "减益", SICK = "随后扣回一部分",
     BK_elixir = "药剂或卷轴", BK_food = "食物", BK_weapon = "武器用", BK_health = "治疗药水", BK_mana = "法力药水", BK_bandage = "绷带",
     AH_BUSY = "拍卖行繁忙，请再按一次", NO_MONEY = "钱不够", AH_SILENT_MAIL = "拍卖行没有回应。再次购买前请先查看邮箱",
     AH_GONE = "已经没有出售了", SHORT_OF = "还差 %s", AH_SILENT = "拍卖行没有回应，请再按一次", QUOTE_LESS = "没有那么多了，请刷新价格",

@@ -21,7 +21,7 @@ ns.T.fr = {
     HIGH = "Lieux au-dessus de ma compétence", HIGH_D = "Montre aussi ce que tu ne peux pas encore récolter", PINS = "Anneaux sur la minicarte", GATHER_PLATE = "Panneau de récolte",
     GATHER_PLATE_D = "Visible seulement pendant la récolte", GATHER_PLACE = "Place du panneau de récolte", OVER_FARM = "au-dessus du farm", GATHER_SIZE = "Taille du panneau de récolte",
     GATHER_MOVE = "Déplacer le panneau de récolte", SUPPLIES = "Consommables", STRIP = "Bande de consommables", STRIP_D = "À gauche de la barre d'XP, un toucher l'utilise", STRIP_WHAT = "Que montrer",
-    WHAT_ALL = "tout dans les sacs", WHAT_BOUGHT = "les achetés", STRIP_WHAT_D = "Achetés : ce qui vient de l'onglet Provisions de Pocket Helper", STRIP_PLACE = "Place de la bande",
+    WHAT_ALL = "tout l'utile", WHAT_BOUGHT = "les achetés", STRIP_WHAT_D = "Tout ce que tes sacs ont pour toi, ou seulement l'acheté", STRIP_PLACE = "Place de la bande",
     STRIP_SIZE = "Taille de la bande", STRIP_ROW = "Icônes par rangée", STRIP_ROW_D = "Les autres font une seconde rangée au-dessus", STRIP_MOVE = "Déplacer la bande", WINDOW = "Fenêtre",
     MACRO = "Créer une macro pour la barre", MACRO_D = "Un bouton de la barre ouvre cette fenêtre", RESET = "Recommencer « Total »", RESET_SAY = "Le compte recommence",
     EUI = "Compteur d'EllesmereUI", PRESS_AGAIN = "appuie encore", IS_ON = "actif", EUI_SAY = "Désactivé. Un autre appui recharge l'interface (ou /reload)",

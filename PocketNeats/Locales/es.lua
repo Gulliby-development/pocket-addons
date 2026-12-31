@@ -21,7 +21,7 @@ ns.T.es = {
     HIGH = "Puntos por encima de mi habilidad", HIGH_D = "Muestra también lo que aún no puedes recoger", PINS = "Anillos en el minimapa", GATHER_PLATE = "Placa de recolección",
     GATHER_PLATE_D = "Se ve solo con la recolección activa", GATHER_PLACE = "Lugar de la placa de recolección", OVER_FARM = "sobre la de farmeo", GATHER_SIZE = "Tamaño de la placa de recolección",
     GATHER_MOVE = "Mover la placa de recolección", SUPPLIES = "Consumibles", STRIP = "Barra de consumibles", STRIP_D = "A la izquierda de la barra de PX, un toque lo usa", STRIP_WHAT = "Qué mostrar",
-    WHAT_ALL = "todo lo de las bolsas", WHAT_BOUGHT = "los comprados", STRIP_WHAT_D = "Comprados: lo que vino de la pestaña Provisiones de Pocket Helper", STRIP_PLACE = "Lugar de la barra",
+    WHAT_ALL = "todo lo útil", WHAT_BOUGHT = "los comprados", STRIP_WHAT_D = "Todo lo que las bolsas tengan para ti, o solo lo comprado", STRIP_PLACE = "Lugar de la barra",
     STRIP_SIZE = "Tamaño de la barra", STRIP_ROW = "Iconos por fila", STRIP_ROW_D = "El resto forma una segunda fila arriba", STRIP_MOVE = "Mover la barra", WINDOW = "Ventana",
     MACRO = "Crear una macro para la barra", MACRO_D = "Un botón de la barra abre esta ventana", RESET = "Empezar \"Total\" de nuevo", RESET_SAY = "La cuenta empieza de nuevo",
     EUI = "Medidor de EllesmereUI", PRESS_AGAIN = "pulsa otra vez", IS_ON = "activo", EUI_SAY = "Desactivado. Otra pulsación recarga la interfaz (o /reload)",

@@ -526,7 +526,7 @@ ok(not l[3391] and not l[9155], "nothing above the level")
 ok(l[5480] and not l[2685], "of equal food the cheaper")
 ok(l[3241] and not l[2871], "a weightstone for a maul, no whetstone")
 ok(l[929] and l[858] and not l[118] and l[3385], "potions: the best and one much cheaper")
-local top = ns.Buffs.List() ok(top[1].row.id == 929 and top[2].row.id == 858 and top[3].row.id == 3385 and not l.nonehealth, "potions stand first")
+local top = ns.Buffs.List() ok(top[1].row.id == 929 and top[2].row.id == 858 and top[3].name == "nonesick" and top[4].row.id == 3385 and not l.nonehealth, "potions stand first")
 ok(l[954].count == 4 and l[2685] == nil and l[5480].count == 8, "enough for two hours")
 -- buying: two presses, and it is kept from the vendor and the auction
 local first = ns.Buffs.List()[1] local id, cnt, paid = first.row.id, first.count, W.money
@@ -544,9 +544,15 @@ W.buyFails = nil W.listings = {} W.Pad("PAD1") W.Run(2) ok(not ns.sending and no
 W.Pad("PAD4") W.Run(.2) W.Fire("AUCTION_HOUSE_CLOSED") W.Run(20) ok(not ns.Buffs.scan and not ns.sending, "closed in the middle")
 for class, c in pairs(ns.Classes) do for _, spec in ipairs(c.tabs) do for _, level in ipairs({ 1, 15, 38, 60 }) do
     fresh(nil, { spec = spec }) W.class, W.level = class, level ns = W.Load() local g = ns.Buffs.Candidates()
-    ok(#g >= 2 and #g <= 9, spec .. level .. " groups " .. #g) for _, x in ipairs(g) do for _, o in ipairs(x) do ok(o.d[2] <= level and o.value > 0, "level") end end
+    ok(#g >= 2 and #g <= 22, spec .. level .. " groups " .. #g) for _, x in ipairs(g) do for _, o in ipairs(x) do ok(o.d[2] <= level and o.value > 0, "level") end end
 end end end
 
+-- ordinary healing potions and those with a debuff: each a dearer and a cheaper one
+l = buffs("PALADIN", 40, "PALADIN_RETRIBUTION", nil, { [3928] = 90, [1710] = 80, [247242] = 300, [247241] = 250, [929] = 70, [250340] = 50, [21546] = 60, [13512] = 5, [9264] = 5, [250941] = 9, [9144] = 40 })
+ok(l[3928] and l[1710] and not l[929] and l[247242] and l[247241], "two of each kind") ok(l[247242].text:find("дебафф", 1, true) and l[247242].detail:find("потом отнимает часть", 1, true), "says what it does: " .. l[247242].text)
+ok(l[250340] and l[21546] and l[250941] and l[9144] and not l[13512] and not l[9264], "a Retribution paladin: mana per 5 seconds, Holy damage, a potion for the fight; no flask at 40, no shadow")
+l = buffs("PALADIN", 60, "PALADIN_RETRIBUTION", nil, { [250350] = 90, [9187] = 20, [9206] = 95, [13512] = 500, [260814] = 5, [18641] = 5, [250341] = 5 })
+ok(l[250350] and l[9187] and not l[9206] and l[13512] and l[260814] and not l[18641] and l[250341], "what clashes shares a place; an engineer's bomb is not for him")
 l = buffs("PALADIN", 18, "PALADIN_RETRIBUTION", nil, { [929] = 90 }) ok(l[929] and l.nonemana and not l.nonehealth and l.nonemana.right == "нет в продаже", "no mana potion on sale: it says so")
 W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD1") W.Run(2) ok(not W.boughtN and not ns.sending, "a press on it buys nothing")
 l = buffs("WARRIOR", 18, "WARRIOR_ARMS", nil, {}) ok(l.nonehealth and not l.nonemana, "a warrior is not told of mana")

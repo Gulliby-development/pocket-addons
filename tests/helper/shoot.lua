@@ -86,7 +86,8 @@ end
 W.Fire("AUCTION_HOUSE_CLOSED") W.Run(1) W.level, W.money, W.listings = 18, 16800, {}
 W.worn[16] = { id = 102, link = W.Link(102) }
 for _, t in ipairs({ { 954, "Scroll of Strength", "INV_Scroll_02", 240, 1 }, { 2454, "Elixir of Minor Strength", "INV_Potion_56", 90, 1 }, { 3390, "Elixir of Lesser Agility", "INV_Potion_92", 410, 1 }, { 247754, "Minor Arcane Elixir", "INV_Potion_30", 300, 1 },
-    { 5480, "Lean Venison", "INV_Misc_Food_14", 60, 1 }, { 3241, "Heavy Weightstone", "INV_Stone_WeightStone_03", 70, 1 }, { 929, "Healing Potion", "INV_Potion_51", 350, 1 }, { 858, "Lesser Healing Potion", "INV_Potion_50", 80, 1 }, { 3385, "Lesser Mana Potion", "INV_Potion_71", 260, 1 } }) do
+    { 5480, "Lean Venison", "INV_Misc_Food_14", 60, 1 }, { 3241, "Heavy Weightstone", "INV_Stone_WeightStone_03", 70, 1 }, { 929, "Healing Potion", "INV_Potion_51", 350, 1 }, { 858, "Lesser Healing Potion", "INV_Potion_50", 80, 1 }, { 3385, "Lesser Mana Potion", "INV_Potion_71", 260, 1 },
+    { 247240, "Discolored Healing Potion", "INV_Potion_54", 390, 1 }, { 247239, "Lesser Discolored Healing Potion", "INV_Potion_49", 120, 1 }, { 250339, "Minor Mageblood Elixir", "INV_Potion_45", 150, 1 }, { 250939, "Lesser Frenzy Potion", "INV_Potion_41", 200, 1 } }) do
     W.Item{ id = t[1], name = t[2], icon = I .. t[3], class = 0, quality = t[5], sell = 5 } W.List(t[1], t[4], 60)
 end
 W.Put(858, 5)

@@ -1,19 +1,33 @@
--- The supplies: a strip of icons from the XP bar to the left, one per consumable bought for this character
--- (Pocket Helper marks what it bought). A tap uses it. What is missing on the hero stands nearest to the bar,
+-- The supplies: a strip of icons from the XP bar to the left, one per place of the kit the bags can fill:
+-- weapon, elixirs that stack, flask, food, drink, potions, runes, explosives (the places of our Gulli Buff Advisor). A tap uses it. What is missing on the hero stands nearest to the bar,
 -- so pressing one and the same place puts everything on in turn.
 -- The icons are secure buttons: placed, shown and aimed only out of a fight; in a fight only pictures and texts change.
 local ns = select(2, ...)
 local L = select(2, ...).Words
 local PN = ns.PN
-local S = { CELL = 36, ICON = 32, HIGH = 36, MAX = 12, GAP = 8, FOOT = 4, SOON = 300 }
+local S = { CELL = 36, ICON = 32, HIGH = 36, MAX = 14, GAP = 8, FOOT = 4, SOON = 300 }
 PN.S = S
 local MAIN_HAND, WELL_FED = 16, 19705   -- any food buff has the name of that spell
-local WAIT = { food = 14, weapon = 6, elixir = 4 }   -- seconds a press needs until its buff shows
+local WAIT = { food = 14, chili = 14, weapon = 6, elixir = 4, flask = 4, drink = 4, blasted = 4 }   -- seconds a press needs until its buff shows
 local EDGED = { [0] = true, [1] = true, [6] = true, [7] = true, [8] = true, [13] = true, [15] = true }
 local BLUNT = { [4] = true, [5] = true, [10] = true, [13] = true }
 local MANA = { PRIEST = true, PALADIN = true, HUNTER = true, SHAMAN = true, WARLOCK = true, DRUID = true, MAGE = true }
-local ORDER = { weapon = 1, elixir = 2, food = 3, health = 4, mana = 5, bandage = 6 }
-local BUFF = { weapon = true, elixir = true, food = true }
+local ORDER = { weapon = 1, elixir = 2, blasted = 3, food = 4, chili = 5, drink = 6, flask = 7,
+    health = 8, sick = 9, mana = 10, rejuv = 11, rage = 12, rune = 13, fight = 14, bomb = 15, bandage = 16 }
+local BUFF = { weapon = true, elixir = true, food = true, chili = true, drink = true, flask = true, blasted = true }
+local STACKS = { elixir = true, drink = true }   -- several at once, as long as they give different stats
+-- What serves whom: a stat that is not here serves everybody
+local CASTER = { PRIEST = true, WARLOCK = true, MAGE = true }
+local function mana(class) return MANA[class] end
+local function hits(class) return not CASTER[class] end
+local function only(...) local t = {} for _, c in ipairs({ ... }) do t[c] = true end return function(class) return t[class] end end
+local SERVES = {
+    INTELLECT = mana, SPIRIT = mana, MP5 = mana, MANA = mana, SPELL_DAMAGE = mana, HEALING = mana,
+    STRENGTH = hits, AGILITY = hits, ATTACK_POWER = hits, WEAPON_DAMAGE = hits, EXPERTISE = hits,
+    HOLY_DAMAGE = only("PALADIN", "PRIEST"), FIRE_DAMAGE = only("MAGE", "WARLOCK", "SHAMAN"), FROST_DAMAGE = only("MAGE", "SHAMAN"),
+    SHADOW_DAMAGE = only("PRIEST", "WARLOCK"), NATURE_DAMAGE = only("DRUID", "SHAMAN", "HUNTER"),
+}
+local ENGINEERING = 202
 local f, nextOne
 local cells, state = {}, {}   -- state: group -> { on, till, pressed, tried, names } as last known
 
@@ -24,11 +38,36 @@ local function ask(fn, ...)
 end
 local function count(id) return PN.Num(ask(C_Item.GetItemCount, id)) or 0 end
 
+-- The rank of a profession, 0 without it. A profession the hero lacks leaves a hole in the game's answer.
+function S.Skill(line)
+    if not (GetProfessions and GetProfessionInfo) then return 0 end
+    for i = 1, 6 do
+        local index = select(i, GetProfessions())
+        if index then
+            local rank, _, _, _, id = select(3, ask(GetProfessionInfo, index))
+            if id == line then return PN.Num(rank) or 0 end
+        end
+    end
+    return 0
+end
+-- Two with a stat in common do not stack; the critical chance some give beside it does not count
+local function clash(a, b)
+    if a.group and a.group == b.group then return true end
+    for stat in pairs(a[3]) do if stat ~= "CRIT" and b[3][stat] then return true end end
+    return false
+end
+
 -- What the bags hold of the list, and may be used by this character: group -> items, the strongest first
 local function fits(id, d, class, level, sub)
     local need = PN.Num((select(5, ask(C_Item.GetItemInfo, id)))) or d[2]
     if math.max(need, d[2]) > level or d.class and not d.class:find(class, 1, true) then return false end
-    if d[1] == "mana" then return MANA[class] == true end
+    if d[1] == "mana" or d[1] == "rejuv" or d.res == "mana" then return MANA[class] == true end
+    if d.res == "energy" then return class == "ROGUE" end
+    if d.melee and not hits(class) then return false end
+    if d.eng and S.Skill(ENGINEERING) < d.eng then return false end
+    local serves = next(d[3]) == nil
+    for stat, n in pairs(d[3]) do if n > 0 and (not SERVES[stat] or SERVES[stat](class)) then serves = true end end
+    if not serves then return false end
     if d[1] ~= "weapon" then return true end
     if not sub then return false end
     return d.fits == "any" or d.fits == "edged" and EDGED[sub] or d.fits == "blunt" and BLUNT[sub]
@@ -46,21 +85,30 @@ function S.Groups()
     local what, sub
     if held then what, sub = select(6, ask(C_Item.GetItemInfoInstant, held)) end
     sub = what == 2 and PN.Num(sub) or nil
-    local out, by = {}, {}
+    local out, by, found = {}, {}, {}
     for id, d in pairs(PN.BUFF_ITEMS) do
         if (not marks or marks[id]) and fits(id, d, class, level, sub) and count(id) > 0 then
-            local key = d[1] == "elixir" and "elixir " .. (d.group or id) or d[1]
-            local g = by[key]
-            if not g then
-                g = { key = key, kind = d[1] }
-                by[key], out[#out + 1] = g, g
-            end
-            g[#g + 1] = { id = id, level = d[2] }
+            found[#found + 1] = { id = id, level = d[2], d = d }
         end
     end
-    for _, g in ipairs(out) do
-        table.sort(g, function(a, b) if a.level ~= b.level then return a.level > b.level end return a.id > b.id end)
-        g.id = g[1].id
+    table.sort(found, function(a, b)
+        if a.level ~= b.level then return a.level > b.level end
+        local x, y = a.d[3].RESTORE or 0, b.d[3].RESTORE or 0
+        if x ~= y then return x > y end
+        return a.id > b.id
+    end)
+    for _, it in ipairs(found) do
+        local kind, d, g = it.d[1], it.d, nil
+        if STACKS[kind] then
+            for _, o in ipairs(out) do if not g and o.kind == kind and clash(PN.BUFF_ITEMS[o.id], d) then g = o end end
+        else g = by[kind] end
+        if not g then
+            local stat = d.group
+            if not stat then for k in pairs(d[3]) do if k ~= "CRIT" and (not stat or k < stat) then stat = k end end end
+            g = { key = STACKS[kind] and kind .. " " .. (stat or it.id) or kind, kind = kind, id = it.id }
+            by[kind], out[#out + 1] = g, g
+        end
+        g[#g + 1] = it
     end
     return out
 end
@@ -102,6 +150,7 @@ end
 local function look(g, on, hidden)
     local st = state[g.key] or { names = {} }
     state[g.key] = st
+    st.id, st.kind = g.id, g.kind
     local now, ends = GetTime(), nil
     if g.kind == "weapon" then
         local has, left = stone()
@@ -133,18 +182,42 @@ local function look(g, on, hidden)
     return st
 end
 
+-- Runs, but the last one of it was just used: it stays with its time. Not when another place shows the same buff.
+local function emptied(groups)
+    local seen, out = {}, {}
+    for _, g in ipairs(groups) do
+        seen[g.key] = true
+        for name in pairs(state[g.key].names) do seen[name] = true end
+    end
+    for key, st in pairs(state) do
+        local again = seen[key]
+        for name in pairs(st.names) do again = again or seen[name] end
+        if not again and st.id and st.kind ~= "weapon" then out[#out + 1] = { key = key, kind = st.kind, id = st.id, { id = st.id } } end
+    end
+    return out
+end
+
 -- The strip as it should be, from the XP bar outwards
 function S.List()
     local list, on, hidden = {}, auras()
-    for _, g in ipairs(S.Groups()) do
-        local st = look(g, on, hidden)
+    local groups = S.Groups()
+    for _, g in ipairs(groups) do look(g, on, hidden) end
+    for _, g in ipairs(emptied(groups)) do
+        if look(g, on, hidden).on then groups[#groups + 1] = g end
+    end
+    local raid = select(2, ask(IsInInstance)) == "raid"
+    for _, g in ipairs(groups) do
+        local st = state[g.key]
         local e = { key = g.key, kind = g.kind, id = g.id, n = count(g.id) }
         if BUFF[g.kind] then
             e.left = st.on and st.till and math.max(0, st.till - GetTime()) or nil
             e.on, e.busy = st.on or false, st.pressed ~= nil
             e.soon = e.on and e.left ~= nil and e.left < S.SOON
             e.use = not e.busy and (not e.on or e.soon)
-            e.rank = e.busy and 4 or not e.on and (st.tried and 2 or 1) or e.soon and 3 or 5
+            if e.n == 0 then e.use = false end
+            -- a flask is dear: outside a raid it is there to be tapped, but nothing asks for it
+            e.spare = e.kind == "flask" and not e.on and not raid
+            e.rank = e.spare and 5.5 or e.busy and 4 or not e.on and (st.tried and 2 or 1) or e.soon and 3 or 5
         else
             e.use, e.rank = true, 6
         end
@@ -199,7 +272,7 @@ local function aim(b, e)
     local id = e and e.use and not S.moving and "item:" .. e.id or nil
     b:SetAttribute("type", id and "item" or nil)
     b:SetAttribute("item", id)
-    b:SetAttribute("unit", id and e.kind ~= "weapon" and "player" or nil)
+    b:SetAttribute("unit", id and e.kind ~= "weapon" and e.kind ~= "bomb" and "player" or nil)   -- a bomb is thrown, not drunk
     b:SetAttribute("target-slot", id and e.kind == "weapon" and MAIN_HAND or nil)
 end
 local function secure(name, parent)
@@ -251,7 +324,7 @@ end
 local RING = { need = PN.GOLD, soon = { .95, .55, .2 }, none = { 0, 0, 0 } }
 local function paint(b, e)
     if not e then return end
-    local c = RING[BUFF[e.kind] and e.use and (e.soon and "soon" or "need") or "none"]
+    local c = RING[BUFF[e.kind] and e.use and not e.spare and (e.soon and "soon" or "need") or "none"]
     b.ring:SetColorTexture(c[1], c[2], c[3])
     b.icon:SetTexture(e.icon or ask(C_Item.GetItemIconByID, e.id) or 134400)
     b.icon:SetAlpha((e.on and not e.soon or e.busy or e.n == 0) and .4 or 1)
@@ -307,7 +380,7 @@ function S.Draw()
             b:ClearAllPoints()
             b:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -((i - 1) % per) * S.CELL, row * S.HIGH)
             paint(b, e)
-            if not ready and BUFF[e.kind] and e.use then ready = e end
+            if not ready and BUFF[e.kind] and e.use and not e.spare then ready = e end
         end
     end
     aim(nextOne, ready)

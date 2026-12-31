@@ -164,3 +164,8 @@ if G then
     save("gather-ground")
     for _, e in ipairs(W.errors) do print(e:sub(1, 400)) end
 end
+
+-- the whole kit in two rows
+do local function give(id, name, icon, n) W.items[id] = { name = name, icon = I .. icon } W.uses[id] = name W.bags[id] = n end
+PN.V.win:Hide() give(929, "Healing Potion", "INV_Potion_51", 6) give(4596, "Discolored Healing Potion", "INV_Potion_54", 4) give(3385, "Mana Potion", "INV_Potion_71", 7) give(250339, "Mageblood Elixir", "INV_Potion_45", 2) give(250939, "Frenzy Potion", "INV_Potion_41", 3)
+give(260814, "Dynamite", "INV_Misc_Bomb_08", 5) give(5480, "Venison", "INV_Misc_Food_14", 8) W.Fire("BAG_UPDATE_DELAYED") W.Run(1) PN.R.lines = {} save("strip-kit") end

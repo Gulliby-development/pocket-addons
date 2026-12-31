@@ -69,6 +69,9 @@ ns.T.pl = {
     SHARE_NOW = "X: podziel się teraz", SHARE_HERE = "Zadania do rozdania tutaj (%s): %d", PAUSED = "Pauza: nic nie robię sam, póki nie naciśniesz ponownie",
     TOGGLE = "Przełącz", OTHER_BUILD = "Inny plan", SLOTS = "Miejsca", SHARE_DO = "Podziel się", GO_ON = "Wznów", PAUSE = "Pauza",
     -- Buffs
+    BK_sick = "Mikstura leczenia z osłabieniem", BK_rejuv = "Mikstura zdrowia i many", BK_rage = "Mikstura gniewu", BK_rune = "Runa lub herbata", BK_flask = "Flakon",
+    BK_blasted = "Eliksir z Blasted Lands", BK_chili = "Ostre jedzenie", BK_drink = "Napój", BK_fight = "Na walkę", BK_bomb = "Ładunek wybuchowy",
+    ST_mana = "many", GIVES_BOTH = "+%d zdrowia i %d many", GIVES_ENERGY = "+%d energii", GIVES_DAMAGE = "%d obrażeń", DEBUFF = "osłabienie", SICK = "potem zabiera część",
     BK_elixir = "Eliksir lub zwój", BK_food = "Jedzenie", BK_weapon = "Na broń", BK_health = "Mikstura leczenia", BK_mana = "Mikstura many", BK_bandage = "Bandaże",
     AH_BUSY = "Aukcja jest zajęta, naciśnij jeszcze raz", NO_MONEY = "Za mało pieniędzy", AH_SILENT_MAIL = "Aukcja nie odpowiedziała. Sprawdź pocztę, zanim kupisz znowu",
     AH_GONE = "Tego już nie ma w sprzedaży", SHORT_OF = "Brakuje %s", AH_SILENT = "Aukcja nie odpowiedziała, naciśnij jeszcze raz", QUOTE_LESS = "Tylu już nie ma, odśwież ceny",

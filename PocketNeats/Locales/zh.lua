@@ -21,7 +21,7 @@ ns.T.zh = {
     HIGH = "超出我技能的采集点", HIGH_D = "也显示还不能采集的", PINS = "小地图上的圆环", GATHER_PLATE = "采集面板",
     GATHER_PLATE_D = "仅在采集开启时显示", GATHER_PLACE = "采集面板的位置", OVER_FARM = "在刷金面板上方", GATHER_SIZE = "采集面板的大小",
     GATHER_MOVE = "移动采集面板", SUPPLIES = "消耗品", STRIP = "消耗品栏", STRIP_D = "在经验条左侧，点击使用", STRIP_WHAT = "显示什么",
-    WHAT_ALL = "背包里全部", WHAT_BOUGHT = "购买的", STRIP_WHAT_D = "购买的：来自 Pocket Helper 的“消耗品”页", STRIP_PLACE = "消耗品栏的位置",
+    WHAT_ALL = "全部可用的", WHAT_BOUGHT = "购买的", STRIP_WHAT_D = "背包里适合你的全部，或只显示购买的", STRIP_PLACE = "消耗品栏的位置",
     STRIP_SIZE = "消耗品栏的大小", STRIP_ROW = "每行图标数", STRIP_ROW_D = "其余的在上方排成第二行", STRIP_MOVE = "移动消耗品栏", WINDOW = "窗口",
     MACRO = "为动作条创建宏", MACRO_D = "用动作条按钮打开此窗口", RESET = "重新开始“全部”统计", RESET_SAY = "已重新开始统计",
     EUI = "EllesmereUI 的统计", PRESS_AGAIN = "再按一次", IS_ON = "已启用", EUI_SAY = "已停用。再按一次重新加载界面（或 /reload）",

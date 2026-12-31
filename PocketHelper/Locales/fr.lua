@@ -69,6 +69,9 @@ ns.T.fr = {
     SHARE_NOW = "X : partager maintenant", SHARE_HERE = "Quêtes à partager ici (%s) : %d", PAUSED = "Pause : rien ne se fait seul jusqu'au prochain appui",
     TOGGLE = "Basculer", OTHER_BUILD = "Autre modèle", SLOTS = "Emplacements", SHARE_DO = "Partager", GO_ON = "Continuer", PAUSE = "Pause",
     -- Buffs
+    BK_sick = "Potion de soins avec affaiblissement", BK_rejuv = "Potion de vie et de mana", BK_rage = "Potion de rage", BK_rune = "Rune ou thé", BK_flask = "Flacon",
+    BK_blasted = "Élixir des Terres foudroyées", BK_chili = "Plat épicé", BK_drink = "Boisson", BK_fight = "Pour le combat", BK_bomb = "Explosif",
+    ST_mana = "mana", GIVES_BOTH = "+%d vie et %d mana", GIVES_ENERGY = "+%d énergie", GIVES_DAMAGE = "%d dégâts", DEBUFF = "affaibl.", SICK = "puis en reprend une partie",
     BK_elixir = "Élixir ou parchemin", BK_food = "Nourriture", BK_weapon = "Pour l'arme", BK_health = "Potion de soins", BK_mana = "Potion de mana", BK_bandage = "Bandages",
     AH_BUSY = "L'hôtel des ventes est occupé, appuie encore", NO_MONEY = "Pas assez d'argent", AH_SILENT_MAIL = "Pas de réponse de l'hôtel des ventes. Regarde ton courrier avant de racheter",
     AH_GONE = "Ce n'est plus en vente", SHORT_OF = "Il manque %s", AH_SILENT = "Pas de réponse de l'hôtel des ventes, appuie encore", QUOTE_LESS = "Il n'y en a plus autant, actualise les prix",
