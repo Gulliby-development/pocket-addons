@@ -1,4 +1,4 @@
--- From Gulli Farm Tracker 1.20.3 by tools/neats/build_farm.py. Do not edit by hand.
+-- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.1 by tools/neats/build_farm.py. Do not edit by hand.
 -- The money side of a farm: the pause (by hand, away, resting), the place farmed (a dungeon or a
 -- zone) with its time and loot, dungeon runs with their time and worth, repairs and consumables,
 -- and what all of it brings an hour. The numbers by place are kept for good, per character, in

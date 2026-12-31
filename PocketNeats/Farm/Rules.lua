@@ -1,4 +1,4 @@
--- From Gulli Farm Tracker 1.20.3 by tools/neats/build_farm.py. Do not edit by hand.
+-- From Gulli Farm Tracker 1.20.3+loot-fix-of-1.21.1 by tools/neats/build_farm.py. Do not edit by hand.
 local ns = select(2, ...).PN.Farm
 local S = { UnitFullName = ns.Game.FullName }
 ns.Skin = S

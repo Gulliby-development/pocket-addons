@@ -295,6 +295,21 @@ for _, api in ipairs({ { GetCurrentStyle = function() return style end } }) do
     SLASH_POCKETNEATS1 = nil style = 0 V.Commands() ok(SLASH_POCKETNEATS1, "mouse and keyboard") style = 1
 end
 C_InputInterfaceStyle, SLASH_POCKETNEATS1 = nil, nil V.Commands() ok(SLASH_POCKETNEATS1, "a client without the question") clean()
+-- a disenchant between fights: its dust is made, the corpses looted right after it are loot
+do
+    local slots = {}
+    GetNumLootItems = function() return #slots end
+    GetLootSlotLink = function(i) return "|Hitem:" .. slots[i][1] .. "::|h[x]|h" end
+    GetLootSlotInfo = function(i) return 1, "x", slots[i][2] end
+    GetLootSourceInfo = function(i) return slots[i][3], slots[i][2] end
+    local function loot(id, n, from) slots = { { id, n, from } } W.Loot(id, n) slots = {} end
+    W.Run(5) local had = F.s.items[2589] or 0
+    W.Fire("UNIT_SPELLCAST_START", "player", "c", 13262) W.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "c", 13262)
+    loot(774, 2, "Item-1-0-1")
+    for i = 1, 4 do W.Run(1) loot(2589, 3, "Creature-0-1-0-0-7-" .. i) end
+    eq(F.s.items[2589], had + 12, "cloth of the corpses is loot") eq(F.s.made[2589], nil, "not made")
+    eq(F.s.made[774], 2, "what the disenchant gave is made") W.Run(5) clean()
+end
 -- the game's own numbers come back at the way out
 W.Fire("PLAYER_LOGOUT") clean()
 say("ok, " .. n .. " checks")
