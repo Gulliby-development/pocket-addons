@@ -85,21 +85,25 @@ Every action has its own switch, and one button pauses them all.
 
 ## Pocket Combat
 
-The newest of the four, and still small. It puts what you need in a fight in the middle of the screen, around the cast bar, so your eyes stay where the fight is.
+The newest of the four. It puts what you need in a fight in the middle of the screen, around the cast bar, so your eyes stay where the fight is. It knows all nine classes and each talent tree.
 
-- **Fight timer.** How long the fight lasts. It stays a few seconds after the fight. Every class has it.
-- **Cooldowns of a paladin.** A row of small icons: Holy Strike, Judgement, Hammer of Wrath, Exorcism, Consecration, Hammer of Justice and Holy Wrath, each only when you know it, six at most. The game itself draws the dark sweep on them.
-- **Your seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep.
-- **Swing bar and seal copies for Retribution.** A thin bar fills with each swing of your weapon. The number on the seal counts the swings under it: in WoW Forever each one leaves a copy of the seal. At 3 the number turns green: time for the next seal.
+- **Fight timer.** How long the fight lasts. It stays a few seconds after the fight.
+- **Cooldowns.** A row of small icons with your tree's main spells, six at most. The game itself draws the dark sweep on them, and a gold edge marks one that is worth pressing now.
+- **Your own effects.** In the same row: what you keep on the enemy or on yourself, with its seconds. The last three seconds are red, and an effect that is gone is a dim square.
+- **Power and combo points.** A thin bar for your mana, rage or energy, and one for the combo points of a rogue or a cat.
+- **Swing bar.** Fills with each swing of your weapon or each shot, for the trees that fight that way.
+- **Procs.** Squares left of the cast bar: a buff that came by chance, or a spell you can only use right now.
+- **Something is missing.** A red square right of the cast bar when a buff you should have is not up, such as a paladin's seal.
+- **A paladin's seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep. For Retribution and Protection the number on it counts the swings under it: in WoW Forever each one leaves a copy of the seal. At 3 the number turns green: time for the next seal.
 
-It shows with an enemy as your target and in a fight, and hides after it. With Pocket GUI you move its three plates in **Setup** like every other frame.
+It shows with an enemy as your target and in a fight, and hides after it. With Pocket GUI you move its plates in **Setup** like every other frame.
 
-There are no pictures of it yet, and nothing to set: sounds, the marks on your target, trinket and weapon swaps and the other classes come next.
+So far only the Retribution paladin was looked at in the game; the other classes were checked outside it. There are no pictures of it yet, and nothing to set: sounds, trinket and weapon swaps and a settings page come next.
 
 <details>
 <summary>How it knows</summary>
 
-In a fight the game hides your buffs and cooldown numbers from addons. So Pocket Combat counts the seal's time itself from the moment you cast it, counts copies from the game's own swing signal, and lets the game draw the cooldowns. Out of a fight it reads the seal's real time again. The swing bar and the copies show when most of your talent points are in Retribution.
+In a fight the game hides your buffs, your cooldown numbers and your power from addons. So Pocket Combat counts an effect's time itself from the moment you cast it, counts swings from the game's own swing signal, lets the game draw the cooldowns and fill the power bar, and leaves chance buffs to the game's own aura frames. Out of a fight it reads the real times again. A spell that was resisted can so show as running until the fight ends.
 </details>
 
 ## Install

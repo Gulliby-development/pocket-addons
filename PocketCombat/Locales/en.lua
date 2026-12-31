@@ -2,7 +2,11 @@ local _, ns = ...
 if not ns.Speaks("en") then return end
 
 ns.T.en = {
-    COOLDOWNS = "Cooldowns and seal",
+    COOLDOWNS = "Cooldowns and effects",
     SWING = "Swing",
     TIMER = "Fight timer",
+    RESOURCE = "Power",
+    POINTS = "Combo points",
+    PROCS = "Procs",
+    MISSING = "Missing buff",
 }

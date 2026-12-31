@@ -11,6 +11,10 @@ P.list = {
     cooldowns = { title = L.COOLDOWNS, x = 407, foot = 279, w = 210, h = 26 },
     swing = { title = L.SWING, x = 407, foot = 200, w = 210, h = 12 },
     timer = { title = L.TIMER, x = 623, foot = 202, w = 46, h = 18 },
+    resource = { title = L.RESOURCE, x = 407, foot = 244, w = 210, h = 12 },
+    points = { title = L.POINTS, x = 407, foot = 251, w = 210, h = 5 },
+    procs = { title = L.PROCS, x = 295, foot = 264, w = 106, h = 34 },
+    missing = { title = L.MISSING, x = 623, foot = 264, w = 34, h = 34 },
 }
 function P.GUI(name, ...)
     local g = PocketGUI
@@ -64,11 +68,19 @@ function P.Reset(key)
     return true
 end
 -- A plate nobody will ever see needs no place in the setup
+local function some(list) return type(list) == "table" and #list > 0 end
 function P.There(key)
     if not ns.db or ns.db[key] ~= true then return false end
-    if key == "cooldowns" then return ns.Class() == "PALADIN" end
-    if key == "swing" then return ns.Retribution() end
-    return true
+    if key == "timer" then return true end
+    local tree = ns.Tree()
+    if key == "cooldowns" then return ns.Class() == "PALADIN" or tree ~= nil end
+    if key == "swing" then return ns.Retribution() or (tree ~= nil and tree.swing ~= nil and tree.swing ~= false) end
+    if not tree then return false end
+    if key == "resource" then return tree.resource ~= nil or tree.mana == true end
+    if key == "points" then return tree.points == "combo" end
+    if key == "procs" then return some(tree.procs) or some(tree.lit) or some(tree.gates) end
+    if key == "missing" then return some(tree.missing) end
+    return false
 end
 function P.Share()
     for key, d in pairs(P.list) do

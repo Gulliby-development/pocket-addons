@@ -3,7 +3,7 @@ local fails, count = 0, 0
 local function ok(v, what) count = count + 1 if not v then fails = fails + 1 print("FAIL: " .. what) end end
 local function near(a, b) return a and math.abs(a - b) < .001 end
 local W
-local function fresh(setup)
+local function fresh(setup, before)
     for k in pairs(package.loaded) do if k:find("combat") then package.loaded[k] = nil end end
     PocketCombatDB, PocketGUI = nil, nil
     W = dofile("tests/combat/wow.lua")
@@ -13,7 +13,7 @@ local function fresh(setup)
         [10333] = "Holy Strike", [853] = "Hammer of Justice", [2812] = "Holy Wrath" }
     W.known = { [20915] = true, [21082] = true, [20154] = true, [20271] = true, [20116] = true }
     if setup then setup(W) end
-    return W.Load()
+    return W.Load(before)
 end
 
 do -- nothing is built before there is something to show
@@ -50,7 +50,7 @@ end
 
 do -- the seal and its copies
     local ns = fresh()
-    local R, B = ns.Seals, ns.Block
+    local R, B = ns.Rules.Seal, ns.Block
     W.Enter(true)
     ok(B.SealView(W.now) == nil, "no seal before one is cast")
     W.Cast(20915)
@@ -108,8 +108,8 @@ end
 do -- the row of cooldowns
     local ns = fresh()
     local B = ns.Block
-    local list = B.Known()
-    ok(#list == 2 and list[1] == 20271 and list[2] == 20116, "only known spells, each at the rank the character has")
+    local list = B.Known(B.Out())
+    ok(#list == 2 and list[1].id == 20271 and list[2].id == 20116, "only known spells, each at the rank the character has")
     ok(not B.RowShown(W.now), "no row without a fight or an enemy")
     W.target = true
     W.Fire("PLAYER_TARGET_CHANGED")
@@ -122,14 +122,14 @@ do -- the row of cooldowns
     ok(row.seal.cd.cooldown[2] == 30, "with its 30 seconds as a sweep")
     W.known[879] = true
     W.Fire("SPELLS_CHANGED")
-    ok(row.count == 3 and row.icons[2].spell == 879, "a spell learned joins the row in its place")
+    ok(row.count == 3 and row.icons[3].spell == 879, "a spell learned joins the row in its place")
     -- Holy Strike, WoW Forever's own paladin attack, was missing from the row
     W.known[10333] = true
     W.Fire("SPELLS_CHANGED")
     ok(row.icons[1].spell == 10333 and row.icons[2].spell == 20271, "Holy Strike stands first in the row")
     for _, id in ipairs({ 24275, 853, 2812 }) do W.known[id] = true end
     W.Fire("SPELLS_CHANGED")
-    ok(row.count == B.MAX and #B.Known() == B.MAX, "the row never holds more than fits beside the seal")
+    ok(row.count == B.MAX and #B.Known(B.Out()) == B.MAX, "the row never holds more than fits beside the seal")
     ok(32 + B.MAX * 28 - 2 <= ns.Places.list.cooldowns.w, "and that many fit the plate")
     W.target = false
     W.Fire("PLAYER_TARGET_CHANGED")
@@ -156,17 +156,17 @@ do -- the swing bar
     ok(ns.frames.cooldowns ~= nil, "but the cooldowns")
 end
 
-do -- another class gets only the clock
-    local ns = fresh(function(w) w.class = "WARRIOR" end)
+do -- a character with no talent points yet has no tree: only the clock
+    local ns = fresh(function(w) w.class = "WARRIOR" w.tab = 0 end)
     W.target = true
     W.Fire("PLAYER_TARGET_CHANGED")
     W.Enter(true) W.Swing(3) W.Cast(20915)
-    ok(ns.frames.cooldowns == nil and ns.frames.swing == nil, "a warrior gets no paladin plates")
+    ok(ns.frames.cooldowns == nil and ns.frames.swing == nil, "without a tree no class plate")
     ok(ns.frames.timer and ns.frames.timer:IsShown(), "but the fight's time")
 end
 
 do -- the switches
-    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false } end)
+    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false, resource = false, points = false, procs = false, missing = false } end)
     W.target = true
     W.Enter(true) W.Cast(20915) W.Swing(3)
     ok(next(ns.frames) == nil, "what is switched off is never built")
@@ -234,6 +234,125 @@ do -- a guest of Pocket GUI's setup
     ns = fresh(function(w) w.locale = "zhCN" PocketGUI = {} end)
     W.Enter(true)
     ok(ns.frames.timer.text.font == STANDARD_TEXT_FONT, "the game's letters for Chinese")
+end
+
+do -- a Retribution paladin's tree: what lights up, the missing seal, the procs, the mana
+    local ns = fresh(function(w) w.known[10333] = true end)
+    local B = ns.Block
+    ok(ns.Tree() and ns.Tree().key == "retribution", "the rules have the tree of the talent tab")
+    ok(ns.frames.missing == nil, "no missing seal without something to fight")
+    W.target = true
+    W.Fire("PLAYER_TARGET_CHANGED")
+    local row = ns.frames.cooldowns
+    ok(row.icons[1].spell == 10333 and row.icons[2].spell == 20271, "the tree's cooldowns lead the row")
+    ok(row.icons[1].lit == true, "a cooldown that can be pressed is lit")
+    ok(row.icons[2].lit == false, "Judgement is not lit without a seal")
+    ok(ns.frames.missing and ns.frames.missing:IsShown() and ns.frames.missing.icon.tex.texture == "icon20915", "the square says that no seal is up")
+    W.Cast(20915)
+    ok(not ns.frames.missing:IsShown(), "and goes with the seal")
+    W.Enter(true)
+    W.Cast(10333)
+    ok(row.icons[1].lit == false, "a spell just cast is not lit")
+    W.Swing(3) W.Run(3) W.Swing(3) W.Run(3) W.Swing(3)
+    W.Run(.3)
+    ok(row.icons[2].lit == true, "Judgement lights up with three copies of the seal")
+    W.Run(8)
+    ok(row.icons[1].lit == true, "and Holy Strike again after its ten seconds")
+    local power = ns.frames.resource
+    ok(power and power:IsShown() and power.fill.value == W.SECRET, "the mana bar takes the hidden number as it is")
+    local procs = ns.frames.procs
+    local box
+    for _, f in ipairs(W.frames) do if f.groups then box = f end end
+    ok(procs and procs:IsShown() and box and box.unit == "player", "the game's own container draws the procs")
+    local g = box.groups[1]
+    ok(#box.groups == 1 and g.filter == "HELPFUL" and g.o.candidateFilters.includeSpellIDs[1] == 20050, "one group for each chance buff, by its ids")
+    ok(ns.frames.points == nil, "a paladin has no combo points")
+    W.Run(31)
+    ok(ns.frames.missing:IsShown(), "a seal that ran out in the fight is told there: our own clock knows it")
+    W.Enter(false) W.target = false W.Run(6)
+    ok(not row:IsShown() and not power:IsShown() and not procs:IsShown() and not ns.frames.missing:IsShown(), "all of it goes after the fight")
+end
+
+do -- a long buff that is not up is told wherever the character goes, but not at rest and never on a guess
+    local setup = function(w) w.tab = 2 w.names[25780] = "Righteous Fury" w.known[25780] = true end
+    local ns = fresh(setup)
+    local sq = ns.frames.missing
+    ok(sq and sq:IsShown() and sq.key == "righteousFury", "Righteous Fury is missed out of a fight")
+    W.buffs["Righteous Fury"] = { expirationTime = W.now + 900, duration = 1800 }
+    W.Fire("UNIT_AURA", "player") W.Run(.5)
+    ok(not sq:IsShown(), "and not once it is up")
+    ns = fresh(function(w) setup(w) w.resting = true end)
+    ok(ns.frames.missing == nil, "nothing is asked of a resting character")
+    ns = fresh(function(w) setup(w) w.hideAuras = true end)
+    ok(ns.frames.missing == nil, "a hidden answer is no missing buff")
+end
+
+do -- a rogue: energy, combo points, both hands
+    local ns = fresh(function(w) w.class = "ROGUE" w.tab = 2 end)
+    W.target = true
+    W.Fire("PLAYER_TARGET_CHANGED")
+    local power, points = ns.frames.resource, ns.frames.points
+    ok(power and power:IsShown() and power.fill.value == 40 and power.fill.color[2] == .85, "the energy bar")
+    ok(points and points:IsShown() and points.fill.value == 40, "the combo points as a bar the game fills")
+    W.power = 60
+    W.Fire("UNIT_POWER_UPDATE", "player")
+    ok(power.fill.value == 60, "the bar follows the power")
+    W.Fire("UNIT_POWER_UPDATE", W.SECRET)
+    W.Enter(true)
+    W.Swing(2, 1)
+    ok(ns.frames.swing and ns.frames.swing:IsShown(), "an off hand swing shows the bar where the tree has both hands")
+    ok(ns.frames.cooldowns.seal:IsShown() == false, "and no seal for a rogue")
+end
+
+do -- the player's own effects: counted by our own clock from the own cast
+    local ns = fresh(function(w) w.class = "MAGE" w.tab = 1 w.names[9001] = "Test Dot" w.known[9001] = true end, function(n)
+        local R = n.Rules
+        R.RANKS.testDot = { 9001 }
+        R.Class("MAGE", { timers = { testDot = { dur = 12, on = "target" } },
+            trees = { { key = "test", tab = 1, mana = true, dots = { "testDot" } } } })
+    end)
+    W.target = true
+    W.Enter(true)
+    local row = ns.frames.cooldowns
+    local b = row.fx[1]
+    ok(b and b:IsShown() and b.state == "missing" and b.alpha == .45 and b.tex.grey, "an effect that is not on the enemy is a dim square")
+    W.Cast(9001)
+    ok(b.state == "up" and b.time.text == "12" and b.alpha == 1, "the own cast starts its time")
+    W.Run(9.5)
+    ok(b.state == "low" and b.time.text == "3" and b.time.color[2] == .3, "the last seconds are red")
+    W.Cast(W.SECRET)
+    W.Fire("UNIT_AURA", "target")
+    ok(b.state == "low", "hidden answers change nothing")
+    W.Run(3)
+    ok(b.state == "missing" and b.time.text == "", "and it is missed again when the time is over")
+    ok(row.effects == 1 and row.count == 0 and not row.seal:IsShown(), "the row holds what the tree has")
+end
+
+do -- a rule that breaks takes only the class's plates away
+    local ns = fresh(function(w) w.class = "MAGE" w.tab = 1 end, function(n)
+        n.Rules.Class("MAGE", { timers = {}, trees = { { key = "test", tab = 1, mana = true, Next = function() error("broken") end } } })
+    end)
+    W.target = true
+    W.Enter(true)
+    ok(ns.Block.Out() == nil and ns.frames.timer:IsShown(), "the clock goes on")
+    ok(ns.frames.cooldowns and ns.frames.cooldowns.count == 0, "and the row is empty")
+end
+
+do -- the new plates: their places and Pocket GUI's setup
+    local got = {}
+    local ns = fresh(function(w) w.class = "ROGUE" w.tab = 1 PocketGUI = { api = 1, Place = function(t) got[t.key] = t end } end)
+    local P = ns.Places
+    local x, y, w, h = P.Box("resource")
+    ok(x == 407 and y == 524 and w == 210 and h == 12, "the power stands over the cast bar")
+    x, y = P.Box("points")
+    ok(x == 407 and y == 517, "the points over it")
+    x, y, w = P.Box("procs")
+    ok(x + w == 401 and y == 504, "the proc squares end left of the block")
+    x, y = P.Box("missing")
+    ok(x == 623 and y == 504, "the missing buff stands right of it")
+    ok(got["PocketCombat:points"].box() ~= nil and got["PocketCombat:resource"].title == "Power", "a rogue's plates join the setup")
+    ns = fresh(function(w) PocketGUI = { api = 1, Place = function(t) got[t.key] = t end } end)
+    ok(got["PocketCombat:points"].box() == nil and got["PocketCombat:resource"].box() ~= nil, "a paladin has the mana and no points")
 end
 
 print(("%d checks, %d failed"):format(count, fails))

@@ -1,16 +1,16 @@
 ## Interface: 16001
 ## Title: Pocket Combat
-## Notes: What a fight needs on a small screen: cooldowns, your seal, the swing and a fight timer.
-## Notes-ruRU: То, что нужно в бою на маленьком экране: перезарядки, печать, удар оружием и таймер боя.
-## Notes-deDE: Was ein Kampf auf einem kleinen Bildschirm braucht: Abklingzeiten, Siegel, Schlag und Kampfuhr.
-## Notes-esES: Lo que pide un combate en una pantalla pequeña: reutilizaciones, sello, golpe y reloj de combate.
-## Notes-esMX: Lo que pide un combate en una pantalla pequeña: reutilizaciones, sello, golpe y reloj de combate.
-## Notes-frFR: Ce qu'il faut en combat sur un petit écran : temps de recharge, sceau, coup et chrono du combat.
-## Notes-plPL: To, czego trzeba w walce na małym ekranie: odnowienia, pieczęć, cios i zegar walki.
-## Notes-ptBR: O que uma luta pede numa tela pequena: recargas, selo, golpe e relógio da luta.
-## Notes-zhCN: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
-## Notes-zhTW: 小屏幕上战斗所需：冷却、圣印、挥击和战斗计时。
-## Version: 0.1.1
+## Notes: What a fight needs on a small screen, for every class: cooldowns, your effects, power, swing, procs and a fight timer.
+## Notes-ruRU: То, что нужно в бою на маленьком экране, для каждого класса: перезарядки, свои эффекты, ресурс, удар, проки и таймер боя.
+## Notes-deDE: Was ein Kampf auf einem kleinen Bildschirm braucht, für jede Klasse: Abklingzeiten, eigene Effekte, Energie, Schlag, Procs und Kampfuhr.
+## Notes-esES: Lo que pide un combate en una pantalla pequeña, para cada clase: reutilizaciones, tus efectos, recurso, golpe, procs y reloj de combate.
+## Notes-esMX: Lo que pide un combate en una pantalla pequeña, para cada clase: reutilizaciones, tus efectos, recurso, golpe, procs y reloj de combate.
+## Notes-frFR: Ce qu'il faut en combat sur un petit écran, pour chaque classe : recharges, vos effets, ressource, coup, procs et chrono du combat.
+## Notes-plPL: To, czego trzeba w walce na małym ekranie, dla każdej klasy: odnowienia, własne efekty, zasób, cios, procy i zegar walki.
+## Notes-ptBR: O que uma luta pede numa tela pequena, para cada classe: recargas, seus efeitos, recurso, golpe, procs e relógio da luta.
+## Notes-zhCN: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
+## Notes-zhTW: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
+## Version: 0.2.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketCombat\icon
 ## OptionalDeps: PocketGUI
@@ -25,7 +25,22 @@ Locales\pl.lua
 Locales\pt.lua
 Locales\ru.lua
 Locales\zh.lua
+Rules\Spells.lua
+Rules\Extra.lua
+Rules\Track.lua
+Rules\Rules.lua
+Rules\Swing.lua
+Rules\Seals.lua
+Rules\Game.lua
+Rules\Classes\DRUID.lua
+Rules\Classes\HUNTER.lua
+Rules\Classes\MAGE.lua
+Rules\Classes\PALADIN.lua
+Rules\Classes\PRIEST.lua
+Rules\Classes\ROGUE.lua
+Rules\Classes\SHAMAN.lua
+Rules\Classes\WARLOCK.lua
+Rules\Classes\WARRIOR.lua
 Core.lua
-Seals.lua
 Places.lua
 Block.lua
