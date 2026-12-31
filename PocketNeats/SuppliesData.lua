@@ -182,11 +182,11 @@ select(2, ...).PN.BUFF_ITEMS = {
     [20452] = { "food", 45, { STRENGTH=20 }, dur=900 }, -- Smoked Desert Dumplings
     [20520] = { "rune", 0, { RESTORE=1200 }, res="mana" }, -- Dark Rune
     [20709] = { "drink", 0, { STAMINA=5 }, dur=900 }, -- Rumsey Rum Light
-    [20744] = { "weapon", 5, { HEALING=8, SPELL_DAMAGE=8 }, dur=1800, fits="any" }, -- Minor Wizard Oil
-    [20745] = { "weapon", 20, { HEALING=10, MP5=5 }, dur=1800, fits="any" }, -- Minor Mana Oil
-    [20746] = { "weapon", 30, { HEALING=16, SPELL_DAMAGE=16 }, dur=1800, fits="any" }, -- Lesser Wizard Oil
-    [20747] = { "weapon", 40, { HEALING=20, MP5=10 }, dur=1800, fits="any" }, -- Lesser Mana Oil
-    [20750] = { "weapon", 40, { HEALING=24, SPELL_DAMAGE=24 }, dur=1800, fits="any" }, -- Wizard Oil
+    [20744] = { "weapon", 5, { HEALING=8, SPELL_DAMAGE=8 }, dur=1800, fits="any", uses=5 }, -- Minor Wizard Oil
+    [20745] = { "weapon", 20, { HEALING=10, MP5=5 }, dur=1800, fits="any", uses=5 }, -- Minor Mana Oil
+    [20746] = { "weapon", 30, { HEALING=16, SPELL_DAMAGE=16 }, dur=1800, fits="any", uses=5 }, -- Lesser Wizard Oil
+    [20747] = { "weapon", 40, { HEALING=20, MP5=10 }, dur=1800, fits="any", uses=5 }, -- Lesser Mana Oil
+    [20750] = { "weapon", 40, { HEALING=24, SPELL_DAMAGE=24 }, dur=1800, fits="any", uses=5 }, -- Wizard Oil
     [21072] = { "food", 10, { SPELL_DAMAGE=4 }, dur=900 }, -- Smoked Sagefish
     [21114] = { "drink", 0, { STAMINA=10 }, dur=900 }, -- Rumsey Rum Dark
     [21151] = { "drink", 0, { STAMINA=15 }, dur=900 }, -- Rumsey Rum Black Label

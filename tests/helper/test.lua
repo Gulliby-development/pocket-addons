@@ -557,6 +557,27 @@ l = buffs("PALADIN", 18, "PALADIN_RETRIBUTION", nil, { [929] = 90 }) ok(l[929] a
 W.Pad("PADDDOWN") W.Run(1) W.Pad("PAD1") W.Run(2) ok(not W.boughtN and not ns.sending, "a press on it buys nothing")
 l = buffs("WARRIOR", 18, "WARRIOR_ARMS", nil, {}) ok(l.nonehealth and not l.nonemana, "a warrior is not told of mana")
 
+-- what is no commodity: one a purchase, the next one stands ready by itself
+do
+    local function oils(price, n, more) fresh(nil, { spec = "PALADIN_RETRIBUTION" }) W.class, W.level, W.money = "PALADIN", 40, 100000
+        W.Item{ id = 900, name = "Held", loc = "INVTYPE_2HWEAPON", class = 2, sub = 5, quality = 1, stats = {} } W.worn[16] = { id = 900, link = W.Link(900) }
+        W.Item{ id = 20750, name = "Wizard Oil", class = 0, sell = 1, single = true } W.List(20750, price, n) for _, p in ipairs(more or {}) do W.List(20750, p, 1) end
+        ns = W.Load() W.Fire("AUCTION_HOUSE_SHOW") W.Run(8) W.Pad("PADRSHOULDER") W.Pad("PADRSHOULDER") W.Run(60)
+        for _, v in ipairs(ns.Buffs.List()) do if v.row and v.row.id == 20750 then return v.row end end end
+    local B, o = nil, oils(500, 3) B = ns.Buffs ok(o and B.Next(o) == 1, "one oil has charges for two hours")
+    B.hours = 8 ok(B.Next(o) == 4, "four for eight") local money = W.money
+    local function press() W.press = true B.Press(o) W.press = false W.Run(2) end
+    press() ok(W.money == money and B.now.phase == "ready" and B.now.total == 500, "the first press only asks")
+    press() ok(W.money == money - 500 and B.now and B.now.phase == "ready" and B.note:find("1 из 4", 1, true), "bought, the next one is ready: " .. tostring(B.note))
+    press() press() ok(W.money == money - 1500 and #W.mail == 3 and not B.now, "each press buys one, though the lot's number changes each time") ok(B.Have(o) == 15, "counted by charges")
+    -- taken by someone else between the presses: the next lot, not a dead end
+    o = oils(500, 1, { 550 }) B = ns.Buffs B.hours = 8 money = W.money press() table.remove(W.listings, 1) press() ok(W.money == money and B.now and B.now.total == 550 and B.note:find("отказал", 1, true), "refused: the next lot stands ready")
+    press() ok(W.money == money - 550, "and is bought")
+    -- a much dearer one is not taken by the same run of presses
+    o = oils(500, 1, { 5000 }) B = ns.Buffs B.hours = 8 money = W.money press() press() ok(not B.now and W.money == money - 500, "a dear one asks again")
+    ok(#W.blocked == 0, "nothing blocked")
+end
+
 -- 19. Sharing the quests of a place
 local function shared() local out = {} for _, d in ipairs(W.did) do out[#out + 1] = d:match("^share (%d+)") end return table.concat(out, " ") end
 fresh() ns = W.Load() W.Log({ "Zone", 1, 2, 3, "Elsewhere", 4, 5, 6626, "Area722", 9 }) W.bound = 2 W.onMap = { { questID = 5 } }

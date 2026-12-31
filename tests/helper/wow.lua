@@ -208,7 +208,9 @@ C_AuctionHouse = {
         hw("PlaceBid")
         C_Timer.After(.3, function()
             for i, x in ipairs(W.listings) do if x.id == id and x.price == price then
-                table.remove(W.listings, i) W.money = W.money - price table.insert(W.mail, x.item)
+                -- one of it is bought; the rest of the same price stays under a new number
+                x.n, x.id, W.nextId = x.n - 1, W.nextId + 1, W.nextId + 1 if x.n <= 0 then table.remove(W.listings, i) end
+                W.money = W.money - price table.insert(W.mail, x.item)
                 W.Fire("PLAYER_MONEY") W.Fire("AUCTION_HOUSE_PURCHASE_COMPLETED", id) return
             end end
             W.Fire("AUCTION_HOUSE_SHOW_ERROR", 1)

@@ -170,12 +170,14 @@ local function perHour(o)
     return AN_HOUR[o.kind] or 3600 / (o.d.dur or 3600)
 end
 function B.Want(o) return max(1, ceil(B.hours * perHour(o))) end
-function B.Have(o) return (C_Item.GetItemCount(o.id) or 0) + (B.way[o.id] or 0) end
+-- In uses: one oil is good for several weapons, so it counts by its charges.
+local function uses(o) return o.d.uses or 1 end
+function B.Have(o) return (C_Item.GetItemCount(o.id, false, uses(o) > 1) or 0) + (B.way[o.id] or 0) * uses(o) end
 -- What a press buys: up to the stock, and with the stock there one more hour of it.
 function B.Next(o)
     local need = B.Want(o) - B.Have(o)
-    if need > 0 then return need end
-    return max(1, ceil(perHour(o))), true
+    if need > 0 then return ceil(need / uses(o)) end
+    return max(1, ceil(perHour(o) / uses(o))), true
 end
 
 function B.Ask()
@@ -237,6 +239,36 @@ local function waitFor(now, seconds, text)
         end
     end)
 end
+-- What is no commodity (an oil with charges) goes one a purchase, and a lot's number is good for one purchase only,
+-- also when more of it lie at the same price. So its lots are read anew before the first press that pays and after
+-- each one, and the next stands ready by itself: n pieces are n + 1 presses. dear: the most the next one may cost.
+local DEARER = 1.25
+local function arm(now)
+    if B.now ~= now or now.phase ~= "quote" then return end
+    if ns.Throttled() then return C_Timer.After(.1, function() arm(now) end) end
+    now.phase = "ready"
+    waitFor(now, 40, "")
+    ns.Refresh()
+end
+local function single(o, goal, got, dear, note)
+    local now = { o = o, n = 1, goal = goal, got = got, phase = "quote", first = dear }
+    B.now, B.note = now, note
+    waitFor(now, 12, note or L.AH_SILENT)
+    ns.AskNow()
+    ns.Search(C_AuctionHouse.MakeItemKey(o.id), function(lots)
+        if B.now ~= now then return end
+        if not lots then drop() return say(note or L.AH_SILENT) end
+        o.lots = lots
+        for _, l in ipairs(lots) do if not l.own then now.lot = l break end end
+        if not now.lot then drop() return say(note or L.AH_GONE) end
+        if not now.lot.id then drop() return ns.Refresh() end -- a commodity after all: the next press buys it as one
+        now.total = now.lot.price
+        now.first = dear or now.total
+        if now.total > now.first * DEARER or now.total > GetMoney() then drop() return say(note or L.NO_MONEY) end
+        arm(now)
+    end, true)
+    ns.Refresh()
+end
 function B.Press(o)
     if not o or not ns.atAuction then return end
     B.note = nil
@@ -255,32 +287,27 @@ function B.Press(o)
     local n = B.Next(o)
     local sum, got = B.Total(o.lots, n)
     if got == 0 then return say(L.AH_GONE) end
-    if sum > GetMoney() then return say(L.SHORT_OF:format(ns.Money(sum - GetMoney()))) end
-    if ns.Throttled() then return say(L.AH_BUSY) end
     local lot
     for _, l in ipairs(o.lots) do if not l.own then lot = l break end end
-    now = { o = o, n = got, commodity = not lot.id, lot = lot }
-    B.now = now
-    if now.commodity then
-        now.phase, ns.sending = "quote", now
-        C_AuctionHouse.StartCommoditiesPurchase(o.id, got)
-        waitFor(now, 8, L.AH_SILENT)
-    else
-        -- Sold as a single lot: one a purchase.
-        now.phase, now.n, now.total = "ready", 1, lot.price
-        waitFor(now, 40, "")
-    end
+    if lot.id then sum = lot.price end -- one a purchase: the money for one is enough
+    if sum > GetMoney() then return say(L.SHORT_OF:format(ns.Money(sum - GetMoney()))) end
+    if ns.Throttled() then return say(L.AH_BUSY) end
+    if lot.id then return single(o, n, 0) end
+    now = { o = o, n = got, commodity = true, phase = "quote" }
+    B.now, ns.sending = now, now
+    C_AuctionHouse.StartCommoditiesPurchase(o.id, got)
+    waitFor(now, 8, L.AH_SILENT)
     ns.Refresh()
 end
 ns.On("COMMODITY_PRICE_UPDATED", function(_, total)
     local now = B.now
-    if not now or now.phase ~= "quote" then return end
+    if not now or now.phase ~= "quote" or not now.commodity then return end
     now.phase, now.total, ns.sending = "ready", total or 0, nil
     waitFor(now, 40, "")
     ns.Refresh()
 end)
 ns.On("COMMODITY_PRICE_UNAVAILABLE", function()
-    if B.now and B.now.phase == "quote" then drop() say(L.QUOTE_LESS) end
+    if B.now and B.now.phase == "quote" and B.now.commodity then drop() say(L.QUOTE_LESS) end
 end)
 local function done()
     local now = B.now
@@ -298,10 +325,17 @@ local function done()
         o.lots[at].count, left = o.lots[at].count - take, left - take
         if o.lots[at].count <= 0 then table.remove(o.lots, at) end
     end
-    say(L.BOUGHT_N:format(o.info.name, now.n))
+    if now.commodity then return say(L.BOUGHT_N:format(o.info.name, now.n)) end
+    local got = now.got + 1
+    if got >= now.goal then return say(L.BOUGHT_N:format(o.info.name, got)) end
+    single(o, now.goal, got, now.first, L.BOUGHT_OF:format(o.info.name, got, now.goal))
 end
 local function failed()
-    if B.now and B.now.phase == "buying" then drop() say(L.AH_REFUSED) end
+    local now = B.now
+    if not now or now.phase ~= "buying" then return end
+    drop()
+    if now.commodity then return say(L.AH_REFUSED) end
+    single(now.o, now.goal, now.got, now.first, L.AH_REFUSED) -- someone was faster: the next lot
 end
 ns.On("COMMODITY_PURCHASE_SUCCEEDED", done)
 ns.On("COMMODITY_PURCHASE_FAILED", failed)
@@ -349,13 +383,13 @@ function B.List()
             if more then v.text = "|cff40d060" .. L.LASTS_H:format(floor(have / perHour(o) * 2) / 2) .. "|r  " .. v.text end
             if now and now.phase == "quote" then v.right = L.ASKING
             elseif now and now.phase == "buying" then v.right = L.BUYING
-            else v.right, v.dim = (more and L.ONE_MORE_H or "%s"):format(ns.Money(now and now.total or sum)), more and not now or sum > gold end
+            else v.right, v.dim = (more and L.ONE_MORE_H or "%s"):format(ns.Money(now and now.total or sum)), more and not now or (o.lots[1].id and o.unit or sum) > gold end
             v.detail = ("|cff9a9a9a%s.|r %s%s%s\n%s%s"):format(TITLE[o.kind],
                 gives(o) .. (o.kind == "sick" and ", " .. L.SICK or ""), o.d.dur and L.FOR_TIME:format(span(o.d.dur)) or "",
                 n == 2 and L.CHEAPER_THAN:format(picks[1].info.name) .. (o.kind == "elixir" and L.NO_STACK or "") or "",
                 have > 0 and L.HAVE_N:format(have) or "",
                 cheap and "|cff40d060" .. L.ADVICE .. "|r" or got < need and L.ONLY_N:format(got) or
-                    L.EACH:format(ns.Money(sum / max(1, got))) .. (more and L.TOP_UP or ""))
+                    (o.lots[1].id and L.ONE_BY_ONE or "") .. L.EACH:format(ns.Money(sum / max(1, got))) .. (more and L.TOP_UP or ""))
             out[#out + 1] = v
         end
     end
