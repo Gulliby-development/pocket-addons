@@ -1,8 +1,8 @@
 Pocket Combat is under the GPL-3.0 (GPL-3.0.txt).
 
-Seals.lua follows the seal rules of HIVE Combat (github.com/hive-guild/hive-combat), under the MIT License:
-which seals of WoW Forever leave a copy, how long a seal lasts, and when a swing is an extra attack.
-Its name, logo, sounds and pictures are not used.
+The files in Rules\ (the class rules of all nine classes, the spell ids, the seal and swing rules, the timers and
+the adapter to the game) follow or are taken from HIVE Combat 1.11.5 (github.com/hive-guild/hive-combat), under the
+MIT License; each of them says so at its top. Only its code is used: its name, logo, sounds, pictures and fonts are not.
 
   HIVE Combat                          Copyright (c) 2026 HIVE Guild
 

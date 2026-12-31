@@ -1,7 +1,9 @@
--- Pocket Combat: what a fight needs on a handheld's screen. 0.1 has a paladin's cooldowns and seal, the swing of a
--- Retribution paladin and a fight timer for everybody. It only reads the game and draws; it never casts.
+-- Pocket Combat: what a fight needs on a handheld's screen: cooldowns, the player's own effects, the power, the
+-- swing and a fight timer. The class rules are in Rules\ (ns.Rules); this file feeds them the game's events.
+-- It only reads the game and draws; it never casts.
 local ADDON, ns = ...
-ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, copies = 3 }
+ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, resource = true, points = true, procs = true, missing = true,
+    copies = 3 }
 ns.KEEP = 5 -- seconds the fight's time stays after the fight
 ns.FIGHT_MAX = 3600 -- a saved fight older than this is not this fight
 
@@ -75,6 +77,25 @@ function ns.KnownSpell(id)
     local mine = type(info) == "table" and ns.Num(info.spellID)
     if mine and known(mine) then return mine end
     if known(id) then return id end
+end
+
+---- The class rules: every event they ask for is handed on, each in a pcall, since the game may hide what it sends
+local R = ns.Rules
+local G = R.Game
+ns.On("PLAYER_LOGIN", function()
+    local class = ns.Class()
+    if not class then return end
+    -- a class without rules of its own yet still has its swings, and a paladin the seal
+    if not R.CLASSES[class] then R.Class(class, { timers = {}, trees = {} }) end
+    G.pref = ns.db
+    G.Start(class)
+end)
+for _, e in ipairs(R.EVENTS) do ns.On(e, function(...) pcall(G.OnEvent, e, ...) end) end
+ns.On("PLAYER_DEAD", function() R.Swings.Clear() end)
+-- The tree the rules have for the character now, nil without one
+function ns.Tree()
+    local class = ns.Class()
+    return class and R.Tree(class, ns.MainTab(), G.Form()) or nil
 end
 
 ---- The fight's time: from the moment the fight starts, kept a few seconds after it, found again after a reload
