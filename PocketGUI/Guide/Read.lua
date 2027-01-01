@@ -73,7 +73,7 @@ end
 -- state: "none" (no Polestar), "hidden" (Polestar's own hide: no arrow, no line, no pins), "away" (its full window
 -- shows), "paused" (Polestar's own pause; again = it runs under the hide too), "pick" (no guide),
 -- "ended", "step". A step: at, total, live, title, place, goals = { { i, text, cur, max, pic, now, tick, ticked } }, more, done,
--- note, next, others, share (0..1), undo, asks
+-- note, next, others, names (all who wait at the step), share (0..1), undo, asks
 function G.View()
     local P = G.P()
     if not P then return { state = "none" } end
@@ -124,7 +124,7 @@ function G.View()
         local here = num(C_Map.GetBestMapForUnit("player"))
         if here and here ~= group.map then v.place = clean(G.Ask(UI, "MapName", group.map)) end
     end
-    if others[1] then v.next, v.others = others[1], #others - 1
+    if others[1] then v.next, v.others, v.names = others[1], #others - 1, others
     elseif v.live then
         local snap = G.Ask(P.API, "GetProgressSnapshot")
         local up = type(snap) == "table" and snap.schemaVersion == 1 and type(snap.upcoming) == "table" and snap.upcoming[1]

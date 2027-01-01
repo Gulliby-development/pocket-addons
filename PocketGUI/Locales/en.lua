@@ -69,7 +69,7 @@ ns.T.en = {
         TITLE = "Polestar guide", LOOK = "looking ahead", THEN = "Then: %s", THEN_N = "Then: %s and %d more", MORE = "More goals: %d",
         PICK = "Pick a guide", PICK_D = "Polestar has no guide open", PAUSED = "The guide is paused", GO_ON = "Go on", ENDED = "This guide is done", ASKS = "Polestar has a question", ASK_GROUP = "This is for a group. Do it?", ASK_DUNGEON = "Dungeon: %s. Go?", YES = "Do it", NO = "Leave it",
         FOLD = "Back to the small guide", SKIP = "Skip", SURE = "Sure?", UNDO = "Undo", GUIDES = "Guides", FULL = "Polestar", DONE = "%d done",
-        O_goals = "Goals at once", O_note = "The guide's tip", O_note_D = "Two lines; a tap on them shows all of it", O_next = "What comes next",
+        O_goals = "Goals at once", O_note = "The guide's tip", O_note_D = "As much as there is room for; a tap folds it to two lines", O_next = "What comes next",
         O_quests = "Our quest list", Q_HIDE = "away", Q_UNDER = "under it, if it fits", O_quests_D = "While the guide leads",
         O_fight = "Smaller in a fight", O_fight_D = "Only the goal you are at", O_arrow = "Polestar's arrow in our place", O_arrow_D = "At the top, clear of our frames",
         O_macro = "Target macro in place of the button", O_macro_D = "PolestarTarget, general macros: put it on any button",

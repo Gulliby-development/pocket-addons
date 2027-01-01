@@ -69,7 +69,7 @@ ns.T.pl = {
         TITLE = "Poradnik Polestar", LOOK = "podgląd dalej", THEN = "Potem: %s", THEN_N = "Potem: %s i jeszcze %d", MORE = "Dalsze cele: %d",
         PICK = "Wybierz poradnik", PICK_D = "W Polestar nie jest otwarty żaden poradnik", PAUSED = "Poradnik jest wstrzymany", GO_ON = "Kontynuuj", ENDED = "Ten poradnik jest ukończony", ASKS = "Polestar o coś pyta", ASK_GROUP = "To zadanie dla grupy. Robimy?", ASK_DUNGEON = "Loch: %s. Idziemy?", YES = "Robię", NO = "Pomiń",
         FOLD = "Wróć do małego poradnika", SKIP = "Pomiń", SURE = "Na pewno?", UNDO = "Cofnij", GUIDES = "Poradniki", FULL = "Polestar", DONE = "Gotowe: %d",
-        O_goals = "Celów naraz", O_note = "Wskazówka poradnika", O_note_D = "Dwa wiersze, dotknięcie pokazuje całość", O_next = "Co będzie dalej",
+        O_goals = "Celów naraz", O_note = "Wskazówka poradnika", O_note_D = "Tyle, ile się zmieści; dotknięcie skraca do dwóch wierszy", O_next = "Co będzie dalej",
         O_quests = "Nasza lista zadań", Q_HIDE = "ukryj", Q_UNDER = "pod nim, jeśli się zmieści", O_quests_D = "Gdy prowadzi poradnik",
         O_fight = "Mniejszy w walce", O_fight_D = "Tylko bieżący cel", O_arrow = "Strzałka Polestar w naszym miejscu", O_arrow_D = "U góry, z dala od naszych ramek",
         O_macro = "Makro celu zamiast przycisku", O_macro_D = "PolestarTarget w makrach ogólnych: na dowolny przycisk",

@@ -63,7 +63,7 @@ ns.T.zh = {
         TITLE = "Polestar 攻略", LOOK = "预览后面", THEN = "然后：%s", THEN_N = "然后：%s，还有 %d 个", MORE = "还有 %d 个目标",
         PICK = "选择攻略", PICK_D = "Polestar 没有打开攻略", PAUSED = "攻略已暂停", GO_ON = "继续", ENDED = "这个攻略已完成", ASKS = "Polestar 有个问题", ASK_GROUP = "这需要组队，做吗？", ASK_DUNGEON = "地下城：%s，去吗？", YES = "做", NO = "不做",
         FOLD = "回到小攻略", SKIP = "跳过", SURE = "确定？", UNDO = "撤销", GUIDES = "攻略", FULL = "Polestar", DONE = "已完成 %d",
-        O_goals = "同时显示的目标", O_note = "攻略提示", O_note_D = "两行，点击显示全部", O_next = "接下来的内容",
+        O_goals = "同时显示的目标", O_note = "攻略提示", O_note_D = "有多少空间就显示多少；点击可收起为两行", O_next = "接下来的内容",
         O_quests = "我们的任务列表", Q_HIDE = "隐藏", Q_UNDER = "放得下就在下面", O_quests_D = "攻略指引时",
         O_fight = "战斗中缩小", O_fight_D = "只显示当前目标", O_arrow = "Polestar 箭头放在我们的位置", O_arrow_D = "在上方，不挡我们的框体",
         O_macro = "用目标宏代替按钮", O_macro_D = "通用宏 PolestarTarget，可放到任意按键",
