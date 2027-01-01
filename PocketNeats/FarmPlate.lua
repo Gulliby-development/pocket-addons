@@ -182,5 +182,10 @@ local ticker
 PN.On("PLAYER_ENTERING_WORLD", function()
     F.Refresh()
     -- the clock, the place beside the XP bar and the last loot's line follow once a second
-    ticker = ticker or C_Timer.NewTicker(1, function() PN.Safe(P.Draw) end)
+    ticker = ticker or C_Timer.NewTicker(1, function()
+        PN.Safe(P.Draw)
+        -- the open farm page has the same clock: without this it stands still until the next loot
+        local V = PN.V
+        if V.win and V.win:IsShown() and V.tab == V.FARM and not V.places and F.s and not F.Paused() then PN.Safe(V.Paint) end
+    end)
 end)
