@@ -120,9 +120,19 @@ function B.ReadSeal(now)
     if not left and S.Now(now) == key then return end -- the same seal and no time told: our clock stands
     S.Read(key, left, now, id)
 end
--- The own effects the row shows: on the target first, then on the player; never one only the game can draw
-function B.Effects(out)
+-- The own effects the row shows: a hunter's hawks, what is on the target, then on the player; never one only the
+-- game can draw
+function B.Effects(out, now)
     local list = {}
+    -- a hunter's hawks first: each with the seconds it still flies, by our own clock from the cast
+    if out and out.tree and out.tree.hawks and R.Hawks then
+        local ok, hawks = pcall(R.Hawks, now or GetTime())
+        for _, left in ipairs(ok and type(hawks) == "table" and hawks or {}) do
+            if type(left) == "number" and left > 0 and #list < B.FX then
+                list[#list + 1] = { key = "summonHawk", state = left <= R.LOW and "low" or "up", left = left }
+            end
+        end
+    end
     for _, from in ipairs(out and { out.dots, out.buffs } or {}) do
         for _, e in ipairs(from or {}) do
             if e.state ~= "game" and #list < B.FX then list[#list + 1] = e end

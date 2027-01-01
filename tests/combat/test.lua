@@ -355,5 +355,27 @@ do -- the new plates: their places and Pocket GUI's setup
     ok(got["PocketCombat:points"].box() == nil and got["PocketCombat:resource"].box() ~= nil, "a paladin has the mana and no points")
 end
 
+do -- a hunter's hawks: two at most, each with its own seconds
+    local ns = fresh(function(w) w.class = "HUNTER" w.tab = 2 end)
+    local ids = ns.Rules.RANKS.summonHawk
+    W.names[ids[1]] = "Summon Hawk" W.known[ids[1]] = true
+    W.Fire("SPELLS_CHANGED")
+    W.target = true
+    W.Enter(true)
+    local row = ns.frames.cooldowns
+    ok(row.effects == 0 or row.fx[1].key ~= "summonHawk", "no hawk before one is sent")
+    W.Cast(ids[1])
+    local b = row.fx[1]
+    ok(b and b.key == "summonHawk" and b.time.text == "18", "a hawk sent shows its 18 seconds")
+    W.Run(7) W.Cast(ids[1])
+    ok(row.fx[1].time.text == "11" and row.fx[2].key == "summonHawk" and row.fx[2].time.text == "18", "the second one stands beside it, the one that ends first in front")
+    W.Run(9)
+    ok(row.fx[1].state == "low" and row.fx[1].time.color[2] == .3, "its last seconds are red")
+    W.Run(3.5)
+    ok(row.fx[1].time.text == "6" and (row.effects < 2 or row.fx[2].key ~= "summonHawk"), "a hawk that flew off leaves the row")
+    W.Fire("PLAYER_DEAD")
+    ok(row.effects == 0 or row.fx[1].key ~= "summonHawk", "death ends them")
+end
+
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)

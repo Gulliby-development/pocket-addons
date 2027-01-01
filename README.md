@@ -89,7 +89,7 @@ The newest of the four. It puts what you need in a fight in the middle of the sc
 
 - **Fight timer.** How long the fight lasts. It stays a few seconds after the fight.
 - **Cooldowns.** A row of small icons with your tree's main spells, six at most. The game itself draws the dark sweep on them, and a gold edge marks one that is worth pressing now.
-- **Your own effects.** In the same row: what you keep on the enemy or on yourself, with its seconds. The last three seconds are red, and an effect that is gone is a dim square.
+- **Your own effects.** In the same row: what you keep on the enemy or on yourself, with its seconds. The last three seconds are red, and an effect that is gone is a dim square. A hunter's hawks stand there too, each with the seconds it still flies.
 - **Power and combo points.** A thin bar for your mana, rage or energy, and one for the combo points of a rogue or a cat.
 - **Swing bar.** Fills with each swing of your weapon or each shot, for the trees that fight that way.
 - **Procs.** Squares left of the cast bar: a buff that came by chance, or a spell you can only use right now.
