@@ -66,7 +66,7 @@ ns.T.fr = {
         LEVEL = "niveau %d", SENT = "Envoyé", LOCKED = "Le jeu n'autorise aucun message.", TIP = "Toucher : qui est en ligne", HOW = "Écris et appuie sur Entrée",
     },
     guide = {
-        TITLE = "Guide Polestar", LOOK = "vue de la suite", THEN = "Puis : %s", THEN_N = "Puis : %s et %d de plus", MORE = "Autres objectifs : %d",
+        TITLE = "Guide Polestar", LOOK = "vue de la suite", LOOT = "À ramasser : %s", LOOT_OF = "À ramasser : %s sur %s", THEN = "Puis : %s", THEN_N = "Puis : %s et %d de plus", MORE = "Autres objectifs : %d",
         PICK = "Choisir un guide", PICK_D = "Aucun guide n'est ouvert dans Polestar", PAUSED = "Le guide est en pause", GO_ON = "Continuer", ENDED = "Ce guide est terminé", ASKS = "Polestar pose une question", ASK_GROUP = "C'est pour un groupe. On le fait ?", ASK_DUNGEON = "Donjon : %s. On y va ?", YES = "Oui", NO = "Laisser",
         FOLD = "Revenir au petit guide", SKIP = "Passer", SURE = "Sûr ?", UNDO = "Annuler", GUIDES = "Guides", FULL = "Polestar", DONE = "Fait : %d",
         O_goals = "Objectifs à la fois", O_note = "Conseil du guide", O_note_D = "Autant que la place le permet ; un toucher le réduit à deux lignes", O_next = "Ce qui vient ensuite",

@@ -45,6 +45,16 @@ for _,q in ipairs{6365,844,869} do w.accept(q,{{required=7,fulfilled=2}},"q"..q)
 P.Engine.Skip() stub.advance(1) txt(G.View()) if P.Engine.UndoSkip then P.Engine.UndoSkip() end stub.advance(1) txt(G.View())
 for i=1,8 do P.Engine.Skip() stub.advance(.5) txt(G.View()) end
 for id in (arg[4] or ""):gmatch("[^,]+") do P.Engine.SetGuide(id) stub.advance(1) txt(G.View()) end
+do -- inside a dungeon, with Polestar's own sample run (its dungeon data is not in its repository) and its real window
+  local R,run=P.Dungeons.Run,P.Dungeons.Run.Model
+  local m=P.UI.DungeonTracker.Sample() R.Model=function() return m end
+  local function look(t) P.UI.DungeonTracker.Refresh() G.Draw() local T=PolestarDungeonTracker print(t,"its window",T and T:IsShown(),"ours",PocketGUIGuide.here:IsShown(),"step",PocketGUIGuide.title:IsShown()) end
+  G.Draw() look("dungeon")
+  local d=G.Dungeon() print(d.name,d.done.."/"..d.total) for _,l in ipairs(d.lines) do print("  ",l.kind,l.text,l.count,l.boss) end
+  HG.SetPart("guide",false) P.Set("ui.shown",false) print("our part off: its window",PolestarDungeonTracker:IsShown()) P.UI.DungeonTracker.Refresh() print("and after its refresh",PolestarDungeonTracker:IsShown())
+  HG.SetPart("guide",true) stub.advance(2) look("on again")
+  R.Model=run P.UI.DungeonTracker.Refresh() G.Draw() look("outside")
+end
 PocketGUIGuide.pause:GetScript("OnClick")() stub.advance(1) print("hide",G.View().state,"plate",PocketGUIGuide:IsShown(),"arrow gone",P.ArrowHidden())
 PocketGUIGuide.wide:GetScript("OnClick")() stub.advance(1) print("unhide",G.View().state,"hidden",P.Hidden(),"arrow gone",P.ArrowHidden())
 P.Set("ui.shown",true) stub.advance(1) print(G.View().state,PocketGUIGuide:IsShown())
