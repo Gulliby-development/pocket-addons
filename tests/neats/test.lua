@@ -214,6 +214,13 @@ W.Pad("PAD1") eq(has("Льняная ткань").amount, PN.Coins(52), "A: at t
 local total = F.Stats().total
 W.Pad("PAD3") W.Run(.5) ok(F.Paused() == "manual" and pf.stop[1].shown, "X pauses") W.Loot(4, 1) W.Run(1) eq(F.Stats().total, total, "a pause counts nothing")
 W.Pad("PAD3") eq(F.Paused(), nil, "and goes on")
+-- the window's clock goes on by itself after a pause, with no loot and no key
+do
+    local function clock() return V.win.fight:GetText() end
+    local was = clock() W.Run(5) local on = clock() ok(on ~= was, "the clock moves after Go on: " .. on)
+    V.sure = true W.Run(3) ok(V.sure and clock() ~= on, "and asks its question still") V.sure = nil
+    W.Pad("PAD3") was = clock() W.Run(5) eq(clock(), was, "a pause stands still") W.Pad("PAD3")
+end
 W.Pad("PADDRIGHT") ok(V.places and #V.list == 1 and V.list[1].name == "Степи", "places") W.Pad("PAD3") W.Pad("PADDLEFT") ok(not V.places, "back")
 -- a reload keeps the session, a new one asks twice
 F.events:GetScript("OnEvent")(F.events, "PLAYER_LOGOUT") F.events:GetScript("OnEvent")(F.events, "PLAYER_ENTERING_WORLD", false, true) eq(F.Stats().total, total, "a reload keeps it")
