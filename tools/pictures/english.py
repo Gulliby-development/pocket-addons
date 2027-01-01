@@ -6,6 +6,21 @@ import re
 import sys
 
 NAMES = {
+    "середине. Осторожно:...": "middle. Take care:...",
+    "Доберите клювы долгоногов": "Collect the plainstrider beaks",
+    "Доберите клювы...": "Collect the beaks...",
+    "Дарсок Быстрый Нож": "Darsok Swiftdagger",
+    "Свинокур-разведчик убит": "Razormane Scout slain",
+    "Свинокуры Степей": "The Barrens Quilboars",
+    "Собрать Ящики с припасами для Перекрестка": "Collect Supply Crates for the Crossroads",
+    "Ящики с припасами лежат в северо-восточной части лагеря Иглогривов: нужна группа из 3. Пропустите, если вы один.": "The supply crates lie in the north-east of the camp: bring a group of 3. Skip it when you are alone.",
+    "Вы приходите с заставы Far Watch Post. Заргх и Сергра Черный Шип стоят у таверны, Хелбрим и Газрог у северных ворот; Деврак, Торк и Дарсок на площадке башни.": "You come from the Far Watch Post. Zargh and Sergra stand at the inn, Helbrim and Gazrog at the north gate; Devrak, Thork and Darsok on the tower.",
+    "Водоискатели и терноплеты в западной половине, охотники в середине. Осторожно: пожиратели плоти и берсерки (18-19) элита; они стоят в северо-восточной части лагеря, рядом с ящиками.": "Water seekers and thornweavers in the western half, hunters in the middle. Take care: the flesh eaters are elite.",
+    "Водоискатели и терноплеты в": "Water seekers and thornweavers",
+    "западной половине, охотники в": "in the western half, hunters in the",
+    "они стоят в северо-восточной...": "they stand in the north-east...",
+    "плоти и берсерки (18-19) элита;": "and berserkers (18-19) are elite;",
+    "середине. Осторожно: пожиратели": "middle. Take care: flesh eaters",
     "Монастырь Алого ордена: Кладбище": "Scarlet Monastery: Graveyard",
     "Убить Водоискатель из племени Иглогривых": "Razormane Water Seeker slain",
     "Убить Терноплет из племени Иглогривых": "Razormane Thornweaver slain",

@@ -147,3 +147,27 @@ test("guide: the button for the step's creature is off, Polestar's macro is on a
     same(set["qol.targetButton"], true) same(set["qol.targetMacro"], true, "the macro stays on the bars")
     Polestar = keep
 end)
+
+test("guide: as tall as the free room under the map, and back again for the focus", function()
+    local was = UnitExists
+    local HG, G = load()
+    local f, W_, H_ = PocketGUIGuide, UIParent:GetWidth(), UIParent:GetHeight()
+    local left = W_ - 220
+    f.GetScale, f.GetTop, f.GetLeft = function() return 1 end, function() return H_ - 194 end, function() return left end
+    local focus = false
+    UnitExists = function(u) if u == "focus" then return focus end return was(u) end
+    local function look() G.Draw() return f.most end
+    local free = H_ - 194 - (768 - 520)
+    same(look(), free, "down to the effects over the target's box") same(f.used <= free, true)
+    same(f.then_:GetText():find("Торк") ~= nil, true, "everyone who waits at the step by name")
+    focus = true same(look(), math.max(222, H_ - 194 - (768 - 404)), "over the focus")
+    focus = W.Secret and W.Secret(true) or true look()
+    focus = false left = 100 same(look(), 222, "moved elsewhere: only what was always free") left = W_ - 220
+    f.GetTop = function() end same(look(), 222, "the client does not say where it is") f.GetTop = function() return H_ - 194 end
+    W.Fire("PLAYER_REGEN_DISABLED") same(look(), 222, "in a fight") W.Fire("PLAYER_REGEN_ENABLED") same(look(), free)
+    UnitExists = was forget()
+end)
+test("guide: who had the old three goals gets six, another number stays", function()
+    same(load({ goals = 3 }).DB("guide").goals, 6) same(load({ goals = 2 }).DB("guide").goals, 2) same(load({ goals = 3, roomy = true }).DB("guide").goals, 3)
+    forget()
+end)

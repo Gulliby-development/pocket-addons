@@ -6,9 +6,14 @@ local _, ns = ...
 local HG, G = ns.HG, ns.Guide
 local S, L = HG.S, G.L
 local KEY = "guide"
-local W, H, PAD, HEAD, MOST = 220, 222, 10, 32, 5
+local W, H, PAD, HEAD, MOST = 220, 222, 10, 32, 8
+-- How far down the plate may reach on the board, both counted from the screen's bottom since what stands there does too:
+-- the effects over the target's box begin at 526, the focus, while there is one, at 408 (Units). 162: the target's left end
+-- from the middle; a plate the player moved further left has other things under it and keeps the least height, H.
+local FLOOR, FOCUS, SIDE = 768 - 520, 768 - 404, 162
+local high = H -- how tall it may be now
 local f, page, rows, view, on = nil, nil, {}, nil, false
-local whole, menu, sure, inFight, asked = false, false, 0, false, false
+local short, menu, sure, inFight, asked = false, false, 0, false, false
 local heardOn -- Polestar's messages are heard once a session
 
 local function button(parent, w, h, text, fn)
@@ -59,7 +64,7 @@ local function build()
     f.back = CreateFrame("Frame", nil, f) -- as high as what is on it; the place itself keeps its size
     f.back:SetPoint("TOPLEFT") f.back:SetPoint("TOPRIGHT") f.back:SetFrameLevel(1)
     page = CreateFrame("Frame", nil, f) -- everything on it lies over the ground
-    page:SetAllPoints() page:SetFrameLevel(5) page:SetClipsChildren(true) -- a last guard, should a font be taller than we count
+    page:SetPoint("TOPLEFT") page:SetPoint("TOPRIGHT") page:SetHeight(H) page:SetFrameLevel(5) page:SetClipsChildren(true) -- a last guard, should a font be taller than we count
     f.box = S.Flat(f.back, .55)
     f.head = f.back:CreateTexture(nil, "BACKGROUND", nil, -6) -- a warm band behind the number of the step
     f.head:SetPoint("TOPLEFT", 2, -2) f.head:SetPoint("TOPRIGHT", -2, -2) f.head:SetHeight(HEAD - 2) f.head:SetColorTexture(0, 0, 0, .25)
@@ -89,7 +94,7 @@ local function build()
     f.more = S.Text(page, 11, S.MUTED) f.more:SetWidth(W - 2 * PAD) f.more:SetJustifyH("LEFT") f.more:SetWordWrap(false)
     f.note = CreateFrame("Button", nil, page) f.note:SetWidth(W - 2 * PAD)
     f.note.text = S.Text(f.note, 12, { .8, .75, .66 }) f.note.text:SetPoint("TOPLEFT") f.note.text:SetWidth(W - 2 * PAD) f.note.text:SetJustifyH("LEFT")
-    f.note:SetScript("OnClick", function() whole = not whole G.Draw() end)
+    f.note:SetScript("OnClick", function() short = not short G.Draw() end)
     f.then_ = S.Text(page, 12, S.TEXT) f.then_:SetWidth(W - 2 * PAD) f.then_:SetJustifyH("LEFT") f.then_:SetWordWrap(false)
 
     local third = math.floor((W - 4 * 4) / 3)
@@ -140,6 +145,15 @@ local function fill(r, g)
     r:SetHeight(h)
     return h
 end
+-- The room from the plate's top down to what stands under it. Never less than H: so much was always free
+local function room()
+    local s = f:GetScale()
+    local top, left, wide = HG.Num(f:GetTop()), HG.Num(f:GetLeft()), HG.Num(UIParent:GetWidth())
+    if inFight or not (top and left and wide) or left * s < wide / 2 + SIDE then return H end
+    local focus = UnitExists and UnitExists("focus")
+    local foot = (HG.Secret(focus) or focus) and FOCUS or FLOOR
+    return math.max(H, math.floor((top * s - foot) / s))
+end
 local function step(v, db)
     local small = inFight and db.fight
     f.step.text:SetText(v.at .. " / " .. v.total)
@@ -153,12 +167,14 @@ local function step(v, db)
     if v.place and not small then f.place:SetText(v.place) y = put(f.place, y, 13) end
     y = y + 2
 
-    -- The plate never grows past its place (H): what has to stand at the bottom is counted first, then the goals take
+    -- The plate never grows past its room (`high`): what has to stand at the bottom is counted first, then the goals take
     -- what is left, then the rest. The goal the arrow leads to always shows.
     local question = not small and v.asks and v.asks.answer and 0
     if question then f.ask.text:SetText(v.asks.text) question = tall(f.ask.text, 14) + 4 + 34 end
     local foot = 6 + (small and 0 or (menu and 38 or 0) + (v.asks and (question or 34) + 4 or 0))
-    local list, most, gone = {}, small and 1 or HG.Clamp(HG.Num(db.goals) or 3, 1, MOST), 0
+    local list, most, gone = {}, small and 1 or HG.Clamp(HG.Num(db.goals) or 6, 1, MOST), 0
+    -- from the fourth goal on they leave room for who comes next and two lines of the tip
+    local rest = small and 0 or (v.next and db.next and 18 or 0) + (v.note and db.note and 32 or 0)
     for _, g in ipairs(v.goals) do if g.now then list[1] = g end end
     for _, g in ipairs(v.goals) do if list[1] ~= g then list[#list + 1] = g end end
     local used, n = 0, 0
@@ -166,7 +182,7 @@ local function step(v, db)
         if n == most then break end
         local h = fill(row(n + 1), g)
         local more = #list > n + 1 and 16 or 0 -- the line that counts the others
-        if n > 0 and y + used + h + 1 + more + foot > H then break end
+        if n > 0 and y + used + h + 1 + more + foot + (n >= 3 and rest or 0) > high then break end
         used, n = used + h + 1, n + 1
     end
     gone = #list - n
@@ -177,15 +193,25 @@ local function step(v, db)
     local extra = {}
     if gone > 0 then extra[1] = L.MORE:format(gone) end
     if v.done > 0 then extra[#extra + 1] = L.DONE:format(v.done) end
-    if extra[1] and not small and y + 16 + foot <= H then f.more:SetText(table.concat(extra, ", ")) y = put(f.more, y + 2, 14) end
+    if extra[1] and not small and y + 16 + foot <= high then f.more:SetText(table.concat(extra, ", ")) y = put(f.more, y + 2, 14) end
     if not small then
-        if v.next and db.next and y + 18 + foot <= H then
-            f.then_:SetText(v.others and v.others > 0 and L.THEN_N:format(v.next, v.others) or L.THEN:format(v.next))
-            y = put(f.then_, y + 3, 15)
+        if v.next and db.next and y + 18 + foot <= high then
+            local all = v.others and v.others > 0
+            f.then_:SetWordWrap(false) f.then_:SetMaxLines(1)
+            f.then_:SetText(all and L.THEN_N:format(v.next, v.others) or L.THEN:format(v.next))
+            local one = tall(f.then_, 15)
+            if all and y + 3 * one + 32 + foot <= high then -- all who wait at this step by name, when three lines hold them
+                f.then_:SetWordWrap(true) f.then_:SetMaxLines(4)
+                f.then_:SetText(L.THEN:format(table.concat(v.names, ", ")))
+                if tall(f.then_, 15) > 3.5 * one then
+                    f.then_:SetWordWrap(false) f.then_:SetMaxLines(1) f.then_:SetText(L.THEN_N:format(v.next, v.others))
+                end
+            end
+            y = put(f.then_, y + 3, tall(f.then_, 15))
         end
-        local left = H - y - 4 - foot
+        local left = high - y - 4 - foot
         if v.note and db.note and left >= 28 then
-            f.note.text:SetMaxLines(whole and math.max(2, math.floor(left / 14)) or 2) f.note.text:SetText(v.note)
+            f.note.text:SetMaxLines(short and 2 or math.max(2, math.floor(left / 15))) f.note.text:SetText(v.note)
             local h = math.min(left, tall(f.note.text, 14))
             f.note:SetHeight(h)
             y = put(f.note, y + 4, h)
@@ -205,9 +231,10 @@ function G.Draw()
     asked = false
     if not f or not on then return end
     local db, v = HG.DB(KEY), G.View()
-    if view and (view.index ~= v.index or view.guide ~= v.guide) then whole = false end
+    if view and (view.index ~= v.index or view.guide ~= v.guide) then short = false end
     view = v
     for _, r in ipairs(parts) do r:Hide() end
+    high = room() page:SetHeight(high)
     local y
     if v.state == "step" then y = step(v, db)
     else
@@ -221,11 +248,11 @@ function G.Draw()
     end
     f:SetShown(y ~= nil)
     f.head:SetShown(v.state == "step")
-    if y then f.back:SetHeight(math.min(H, y)) end
-    f.used, y = y or 0, y and math.min(H, y)
+    if y then f.back:SetHeight(math.min(high, y)) end
+    f.used, f.most, y = y or 0, high, y and math.min(high, y)
     -- the quest list steps aside for the guide, or goes under it; under a paused one it always stands
     local list = db.quests == "under" or v.state == "hidden" or v.state == "paused"
-    if ns.Map and ns.Map.Beside then ns.Map.Beside(y and { frame = f.back, w = W, h = H, used = y, list = list, items = not db.buttons or db.quests == "under" or v.state ~= "step" } or nil) end
+    if ns.Map and ns.Map.Beside then ns.Map.Beside(y and { frame = f.back, w = W, h = H, room = high, used = y, list = list, items = not db.buttons or db.quests == "under" or v.state ~= "step" } or nil) end
 end
 function G.TestMenu(on) menu = on end -- for test/guide-sweep.lua
 function G.GoalShown() for _, r in ipairs(rows) do if r:IsShown() and r.mark:IsShown() then return true end end return false end
@@ -309,7 +336,7 @@ local function start()
     G.Soon()
 end
 HG.Part{ key = KEY, title = L.TITLE,
-    defaults = { goals = 3, note = true, next = true, quests = "hide", fight = true, arrow = true, look = true, buttons = true, macro = true, kept = {}, arrowAt = {}, buttonsAt = {} },
+    defaults = { goals = 6, roomy = false, note = true, next = true, quests = "hide", fight = true, arrow = true, look = true, buttons = true, macro = true, kept = {}, arrowAt = {}, buttonsAt = {} },
     options = {
         { key = "goals", text = L.O_goals, min = 1, max = MOST },
         { key = "next", text = L.O_next },
@@ -323,7 +350,13 @@ HG.Part{ key = KEY, title = L.TITLE,
     },
     changed = function(db) if on and G.P() then settle(db) G.Soon() end end,
     note = function() if not G.P() then return L.NONE end end,
-    enable = function() on = true start() end,
+    enable = function(db)
+        if not db.roomy then -- three goals were the most that fitted once; who chose another number keeps it
+            db.roomy = true
+            if db.goals == 3 then db.goals = 6 end
+        end
+        on = true start()
+    end,
     disable = function(db)
         on = false
         if f then f:Hide() end
@@ -336,6 +369,7 @@ HG.Part{ key = KEY, title = L.TITLE,
 -- Polestar reads its saved guide at the login too, maybe after us
 HG.On("PLAYER_ENTERING_WORLD", function() C_Timer.After(1, start) end, KEY)
 HG.On("DISPLAY_SIZE_CHANGED", function() if G.P() and f then settle(HG.DB(KEY)) end end, KEY)
+HG.On("PLAYER_FOCUS_CHANGED", function() G.Soon() end, KEY)
 HG.On("PLAYER_REGEN_DISABLED", function() inFight, menu = true, false G.Soon() end, KEY)
 HG.On("PLAYER_REGEN_ENABLED", function() inFight = false G.Soon() end, KEY)
 for _, e in ipairs({ "ZONE_CHANGED_NEW_AREA", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP" }) do HG.On(e, function() C_Timer.After(.3, G.Soon) end, KEY) end

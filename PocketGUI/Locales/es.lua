@@ -69,7 +69,7 @@ ns.T.es = {
         TITLE = "Guía de Polestar", LOOK = "mirando adelante", THEN = "Luego: %s", THEN_N = "Luego: %s y %d más", MORE = "Más objetivos: %d",
         PICK = "Elegir una guía", PICK_D = "Polestar no tiene ninguna guía abierta", PAUSED = "La guía está en pausa", GO_ON = "Continuar", ENDED = "Esta guía está terminada", ASKS = "Polestar pregunta algo", ASK_GROUP = "Esto es para un grupo. ¿Lo haces?", ASK_DUNGEON = "Mazmorra: %s. ¿Vamos?", YES = "Hacerlo", NO = "Dejarlo",
         FOLD = "Volver a la guía pequeña", SKIP = "Omitir", SURE = "¿Seguro?", UNDO = "Deshacer", GUIDES = "Guías", FULL = "Polestar", DONE = "Hecho: %d",
-        O_goals = "Objetivos a la vez", O_note = "Consejo de la guía", O_note_D = "Dos líneas, un toque lo muestra entero", O_next = "Lo que viene después",
+        O_goals = "Objetivos a la vez", O_note = "Consejo de la guía", O_note_D = "Todo lo que quepa; un toque lo reduce a dos líneas", O_next = "Lo que viene después",
         O_quests = "Nuestra lista de misiones", Q_HIDE = "quitar", Q_UNDER = "debajo, si cabe", O_quests_D = "Mientras la guía dirige",
         O_fight = "Más pequeña en combate", O_fight_D = "Solo el objetivo en el que estás", O_arrow = "Flecha de Polestar en nuestro sitio", O_arrow_D = "Arriba, sin tapar nuestros marcos",
         O_macro = "Macro de objetivo en vez del botón", O_macro_D = "PolestarTarget, macros generales: ponla en cualquier botón",

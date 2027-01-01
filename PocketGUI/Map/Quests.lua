@@ -7,7 +7,7 @@ local W, H, ITEM, MOST, LINES = 200, 200, 28, 4, 3
 local f, items, mode, asked, tracker, hooked
 local rows = {}
 local GAP = 6
-local beside -- while the guide leads (Guide/Guide.lua): { frame, w, h, used, list = the list stands under it,
+local beside -- while the guide leads (Guide/Guide.lua): { frame, w, h, room = how far down both may reach, used, list = the list stands under it,
 -- items = our quest item buttons stay too, else Polestar shows its own }
 local function under() if beside and beside.list then f:ClearAllPoints() f:SetPoint("TOPRIGHT", beside.frame, "BOTTOMRIGHT", 0, -GAP) end end
 
@@ -165,7 +165,7 @@ end
 
 local function room() -- how tall the list may be
     if not beside then return H end
-    return beside.list and math.min(H, beside.h - beside.used - GAP) or 0
+    return beside.list and math.min(H, (beside.room or beside.h) - beside.used - GAP) or 0
 end
 function M.QuestDraw()
     asked = false
@@ -204,7 +204,7 @@ function M.QuestDraw()
 end
 -- The guide came, went or changed its height
 function M.Beside(t)
-    local same = (t ~= nil) == (beside ~= nil) and (not t or t.list == beside.list and t.items == beside.items and t.used == beside.used)
+    local same = (t ~= nil) == (beside ~= nil) and (not t or t.list == beside.list and t.items == beside.items and t.used == beside.used and t.room == beside.room)
     beside = t
     if same or not f then return end
     under() -- the list itself is not protected: in a fight only the items wait

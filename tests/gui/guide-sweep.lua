@@ -31,6 +31,11 @@ PocketGUIDB = nil
 stub.fire("ADDON_LOADED", "PocketGUI") stub.fire("PLAYER_LOGIN") stub.fire("PLAYER_ENTERING_WORLD") stub.advance(3)
 local HG, G = ns.HG, ns.Guide
 local E, view = P.Engine, P.Engine.GetStepView
+-- where the plate stands on a 768 high screen, under the map: the fake client knows no places
+local f = PocketGUIGuide
+f.GetScale, f.GetTop, f.GetLeft = function() return 1 end, function() return 574 end, function() return 804 end
+UIParent.GetWidth, UIParent.GetHeight = function() return 1024 end, function() return 768 end
+UnitExists = function() return false end
 local shown, asks -- the step made to look open, whatever this character may do
 E.GetStepIndex = function() return shown and shown.index end
 E.GetStepView = function() return shown end
@@ -50,7 +55,7 @@ for _, h in ipairs(P.Guides.List()) do
                     G.TestMenu(set[3]) G.Draw()
                     local y = PocketGUIGuide.used
                     if y > most then most = y tall = { h.id, i, set[1], y } end
-                    if y > 284 then over = over + 1 end
+                    if y > PocketGUIGuide.most then over = over + 1 end
                     local now for _, g in ipairs(G.View().goals) do now = now or g.now end if now and not G.GoalShown() then lost = lost + 1 end
                 end
                 steps = steps + 1
@@ -58,4 +63,4 @@ for _, h in ipairs(P.Guides.List()) do
         end
     end
 end
-print("guides", guides, "steps", steps, "tallest", most, "over 284:", over, "without its goal:", lost, unpack(tall))
+print("guides", guides, "steps", steps, "tallest", most, "over its room:", over, "without its goal:", lost, unpack(tall))
