@@ -95,6 +95,10 @@ local function build()
     f.note = CreateFrame("Button", nil, page) f.note:SetWidth(W - 2 * PAD)
     f.note.text = S.Text(f.note, 12, { .8, .75, .66 }) f.note.text:SetPoint("TOPLEFT") f.note.text:SetWidth(W - 2 * PAD) f.note.text:SetJustifyH("LEFT")
     f.note:SetScript("OnClick", function() short = not short G.Draw() end)
+    f.hereLine = page:CreateTexture(nil, "ARTWORK") f.hereLine:SetSize(W - 4, 1) f.hereLine:SetColorTexture(S.GOLD[1], S.GOLD[2], S.GOLD[3], .5)
+    f.here = S.Text(page, 13, S.GOLD, true) f.here:SetJustifyH("LEFT") f.here:SetWordWrap(false)
+    f.hereCount = S.Text(page, 13, S.TEXT, true)
+    f.hereMore = S.Text(page, 11, S.MUTED) f.hereMore:SetWidth(W - 2 * PAD) f.hereMore:SetJustifyH("LEFT") f.hereMore:SetWordWrap(false)
     f.then_ = S.Text(page, 12, S.TEXT) f.then_:SetWidth(W - 2 * PAD) f.then_:SetJustifyH("LEFT") f.then_:SetWordWrap(false)
 
     local third = math.floor((W - 4 * 4) / 3)
@@ -154,7 +158,55 @@ local function room()
     local foot = (HG.Secret(focus) or focus) and FOCUS or FLOOR
     return math.max(H, math.floor((top * s - foot) / s))
 end
-local function step(v, db)
+-- What is left to do in the dungeon we are in, under the step: its name and how many quests are done, then a line for each
+-- thing. measure: only says how high it is. Lines that do not fit are counted; finished quests go without a word, the head counts them.
+local lines = {}
+local function line(i)
+    local r = lines[i]
+    if r then return r end
+    r = CreateFrame("Frame", nil, page)
+    r:SetWidth(W - 2 * PAD)
+    r.count = S.Text(r, 12, S.GOLD, true) r.count:SetPoint("TOPRIGHT") r.count:SetJustifyH("RIGHT")
+    r.text = S.Text(r, 12, S.TEXT) r.text:SetJustifyH("LEFT") r.text:SetMaxLines(2)
+    lines[i] = r
+    return r
+end
+local LOOK = { loot = { S.WARN, 0 }, quest = { S.GOLD, 0 }, goal = { S.TEXT, 8 }, ready = { S.GOOD, 0 } }
+local TICK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t "
+local BOSS = "|cffb09e85%s|r"
+local function here(d, y, most, measure)
+    local top = y
+    f.hereCount:SetText(d.total > 0 and d.done .. "/" .. d.total or "")
+    f.here:SetWidth(W - 2 * PAD - 8 - math.ceil(HG.Num(f.hereCount:GetStringWidth()) or 24))
+    f.here:SetText(d.name)
+    if not measure then put(f.hereLine, y + 5, 1, 2) f.hereCount:ClearAllPoints() f.hereCount:SetPoint("TOPRIGHT", -PAD, -y - 10) f.hereCount:Show() end
+    if measure then y = y + 10 + tall(f.here, 15) + 3 else y = put(f.here, y + 10, tall(f.here, 15) + 3) end
+    local n, left = #d.lines, 0
+    local shown = 0
+    for i, l in ipairs(d.lines) do
+        local r, look = line(i), LOOK[l.kind]
+        r.count:SetText(l.count or "")
+        local wide = W - 2 * PAD - look[2] - (l.count and math.ceil(HG.Num(r.count:GetStringWidth()) or 30) + 6 or 0)
+        local boss = l.boss and BOSS:format(l.boss)
+        r.text:ClearAllPoints() r.text:SetPoint("TOPLEFT", look[2], 0) r.text:SetWidth(wide)
+        r.text:SetText(l.kind == "loot" and (boss and L.LOOT_OF:format(l.text, boss) or L.LOOT:format(l.text)) or boss and l.text .. " (" .. boss .. ")" or l.kind == "ready" and TICK .. l.text or l.text)
+        r.text:SetTextColor(unpack(look[1]))
+        local h = tall(r.text, 14) + 2
+        if left > 0 or y + h + (i < n and 16 or 0) > most then -- once one does not fit, none after it: the order stays
+            if l.kind ~= "ready" and l.kind ~= "quest" then left = left + 1 elseif left == 0 then left = .5 end
+        else
+            r:SetHeight(h) y = y + h shown = i
+            if not measure then put(r, y - h, h) end
+        end
+    end
+    left = math.floor(left)
+    if shown > 0 and left > 0 and d.lines[shown].kind == "quest" then -- a quest's name alone at the end says nothing
+        y = y - lines[shown]:GetHeight() lines[shown]:Hide()
+    end
+    if left > 0 and not measure then f.hereMore:SetText(L.MORE:format(left)) y = put(f.hereMore, y, 14) end
+    return measure and y - top or y
+end
+local function step(v, db, d)
     local small = inFight and db.fight
     f.step.text:SetText(v.at .. " / " .. v.total)
     f.step.text:SetTextColor(unpack(v.live and S.TEXT or S.WARN))
@@ -177,12 +229,14 @@ local function step(v, db)
     local rest = small and 0 or (v.next and db.next and 18 or 0) + (v.note and db.note and 32 or 0)
     for _, g in ipairs(v.goals) do if g.now then list[1] = g end end
     for _, g in ipairs(v.goals) do if list[1] ~= g then list[#list + 1] = g end end
+    -- in a dungeon its own list comes before further goals of the step, as far as both fit
+    local inside = d and here(d, 0, 1e4, true) or 0
     local used, n = 0, 0
     for _, g in ipairs(list) do
         if n == most then break end
         local h = fill(row(n + 1), g)
         local more = #list > n + 1 and 16 or 0 -- the line that counts the others
-        if n > 0 and y + used + h + 1 + more + foot + (n >= 3 and rest or 0) > high then break end
+        if n > 0 and y + used + h + 1 + more + foot + inside + (n >= 3 and rest or 0) > high then break end
         used, n = used + h + 1, n + 1
     end
     gone = #list - n
@@ -194,6 +248,7 @@ local function step(v, db)
     if gone > 0 then extra[1] = L.MORE:format(gone) end
     if v.done > 0 then extra[#extra + 1] = L.DONE:format(v.done) end
     if extra[1] and not small and y + 16 + foot <= high then f.more:SetText(table.concat(extra, ", ")) y = put(f.more, y + 2, 14) end
+    if d and y + 50 + foot <= high then y = here(d, y, high - foot) end
     if not small then
         if v.next and db.next and y + 18 + foot <= high then
             local all = v.others and v.others > 0
@@ -234,9 +289,11 @@ function G.Draw()
     if view and (view.index ~= v.index or view.guide ~= v.guide) then short = false end
     view = v
     for _, r in ipairs(parts) do r:Hide() end
+    for _, r in ipairs(lines) do r:Hide() end
     high = room() page:SetHeight(high)
     local y
-    if v.state == "step" then y = step(v, db)
+    local d = v.state ~= "away" and G.Dungeon() or nil
+    if v.state == "step" then y = step(v, db, d)
     else
         for _, r in ipairs(rows) do r:Hide() end
         if v.state == "pick" then f.title:SetText(L.PICK_D) y = put(f.title, 8, tall(f.title, 15) + 6) y = wide(L.PICK, function() bind("Menu") end, y)
@@ -246,6 +303,8 @@ function G.Draw()
         elseif v.state == "ended" then f.title:SetText(L.ENDED) y = put(f.title, 8, tall(f.title, 15) + 6) y = wide(v.asks and L.ASKS or L.PICK, v.asks and function() full(true) end or function() bind("Menu") end, y)
         elseif v.state == "away" then y = wide(L.FOLD, function() full(false) end, PAD) end
     end
+    if d and y and v.state ~= "step" then y = here(d, y - 4, high - 6) + 6 end
+    G.DungeonWindow(d ~= nil and y ~= nil)
     f:SetShown(y ~= nil)
     f.head:SetShown(v.state == "step")
     if y then f.back:SetHeight(math.min(high, y)) end
@@ -322,12 +381,12 @@ local function start()
     if not (on and G.P()) then return end
     if not f then
         build()
-        parts = { f.prev, f.next, f.pause, f.dots, f.step, f.line, f.track, f.title, f.place, f.more, f.note, f.then_, f.menu, f.wide, f.ask }
+        parts = { f.prev, f.next, f.pause, f.dots, f.step, f.line, f.track, f.title, f.place, f.more, f.note, f.then_, f.menu, f.wide, f.ask, f.here, f.hereCount, f.hereLine, f.hereMore }
         guests()
     end
     if not heardOn then
         heardOn = true
-        for _, m in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "TABS_CHANGED", "STEP_UPDATED", "SETTING_CHANGED", "POLESTAR_HIDDEN", "POLESTAR_PAUSED", "STEP_UNDO_CHANGED", "WAYPOINT_CHANGED", "ROUTE_CHOICE" }) do
+        for _, m in ipairs({ "GUIDE_CHANGED", "STEP_CHANGED", "TABS_CHANGED", "STEP_UPDATED", "SETTING_CHANGED", "POLESTAR_HIDDEN", "POLESTAR_PAUSED", "STEP_UNDO_CHANGED", "WAYPOINT_CHANGED", "ROUTE_CHOICE", "DUNGEON_RUN_CHANGED" }) do
             G.Ask(G.P(), "On", m, G.Soon)
         end
     end
@@ -360,6 +419,7 @@ HG.Part{ key = KEY, title = L.TITLE,
     disable = function(db)
         on = false
         if f then f:Hide() end
+        G.DungeonWindow(false)
         if ns.Map and ns.Map.Beside then ns.Map.Beside(nil) end
         if not G.P() then return end
         settle({ arrow = false, buttons = false, buttonsWas = db.buttonsWas })

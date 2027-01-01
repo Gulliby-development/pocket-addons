@@ -171,3 +171,48 @@ test("guide: who had the old three goals gets six, another number stays", functi
     same(load({ goals = 3 }).DB("guide").goals, 6) same(load({ goals = 2 }).DB("guide").goals, 2) same(load({ goals = 3, roomy = true }).DB("guide").goals, 3)
     forget()
 end)
+
+local function run()
+    return { name = "Тюрьма", loot = { { itemName = "Рука Декстрена", boss = "Декстрен Вард" } }, quests = {
+        { id = 1, title = "Преступление", done = true, objectives = {} },
+        { id = 2, title = "Бунт в Тюрьме", done = false, objectives = { { text = "Узник", cur = 4, max = 10 }, { text = "Каторжник", cur = 8, max = 8, done = true }, { text = "Голова Базила", cur = 0, max = 1, boss = "Базил Тредд" } } } } }
+end
+local function inside(model)
+    local window = CreateFrame("Frame", "PolestarDungeonTracker") window:Hide()
+    Polestar.Dungeons = { Run = { Model = function() return model[1] end } }
+    Polestar.UI.DungeonTracker = { Refresh = function() window:SetShown(model[1] ~= nil and not state.hidden) end }
+    return window
+end
+test("guide: in a dungeon the plate has Polestar's quests for it under the step, and its window steps aside", function()
+    local HG, G = load()
+    local f, model = PocketGUIGuide, {}
+    local window = inside(model)
+    f.GetScale, f.GetTop, f.GetLeft = function() return 1 end, function() return UIParent:GetHeight() - 194 end, function() return UIParent:GetWidth() - 220 end
+    G.Draw() same(f.here:IsShown(), false, "outside nothing of it")
+    model[1] = run()
+    local d = G.Dungeon()
+    same(d.done, 1) same(d.total, 2) same(#d.lines, 5) same(d.lines[1].kind, "loot") same(d.lines[2].text, "Бунт в Тюрьме") same(d.lines[3].count, "4/10") same(d.lines[4].boss, "Базил Тредд") same(d.lines[5].kind, "ready")
+    G.Draw() same(f.here:IsShown(), true) same(f.here:GetText(), "Тюрьма") same(f.hereCount:GetText(), "1/2")
+    same(f.title:IsShown(), true, "the step stays") same(f.title:GetText(), "Заргх") same(G.GoalShown(), true) same(f.used <= f.most, true)
+    Polestar.UI.DungeonTracker.Refresh() same(window:IsShown(), false, "one window, not two")
+    for _, fight in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do W.Fire(fight) W.Run(.3) same(f.here:IsShown(), true, "in a fight too") same(f.used <= f.most, true) end
+    for i = 1, 30 do model[1].quests[2].objectives[i] = { text = "Узник " .. i, cur = 1, max = 9 } end
+    G.Draw() same(f.used <= f.most, true, "far more than fits") same(f.hereMore:IsShown(), true) same(G.GoalShown(), true)
+    state.none = true G.Draw() same(f.here:IsShown(), true, "without a guide too") state.none = nil
+    set["ui.shown"] = true Polestar.Set("x", 1) W.Run(.3) same(window:IsShown(), true, "Polestar's full window has its own list") Polestar.Set("ui.shown", false) W.Run(.3) same(window:IsShown(), false)
+    model[1] = nil G.Draw() same(f.here:IsShown(), false)
+    model[1] = run() G.Draw() same(window:IsShown(), false)
+    HG.SetPart("guide", false) same(window:IsShown(), true, "our part off: its window is back")
+    PolestarDungeonTracker = nil forget()
+end)
+test("guide: the dungeon list: switched off in Polestar, odd answers, an older Polestar", function()
+    local _, G = load()
+    same(G.Dungeon(), nil)
+    local model = { run() } inside(model)
+    set["trackers.dungeon.enabled"] = false same(G.Dungeon(), nil) set["trackers.dungeon.enabled"] = nil
+    state.hidden = true same(G.Dungeon(), nil) state.hidden = nil
+    for _, odd in ipairs({ 5, {}, { quests = 3, loot = "x" }, { quests = { 5, {}, { title = "A", objectives = { 3, {} } } }, loot = { 1, {} } } }) do model[1] = odd G.Dungeon() G.Draw() end
+    Polestar.Dungeons = { Run = { Model = function() error("no") end } } same(G.Dungeon(), nil) G.Draw()
+    Polestar.UI.DungeonTracker = nil G.Draw()
+    PolestarDungeonTracker = nil forget()
+end)

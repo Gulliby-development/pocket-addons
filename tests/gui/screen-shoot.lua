@@ -344,7 +344,13 @@ local function guide(i) local st = poleState() if Polestar then st.at, st.live =
 if Polestar then
     sketch() guide(1) save("guide") guide(2) save("guide-kill") poleState().group = 5 guide(3) ns.Guide.Draw() PocketGUIGuide.dots._OnClick() save("guide-ask")
     PocketGUIGuide.dots._OnClick() poleState().group = nil TargetFrame:Show() TargetFrameToT:Show() world.target = { name = "Кабан-секач", class = "WARRIOR", level = 22, hp = 412, max = 980, power = 30, pmax = 100, token = "RAGE", reaction = 2 } world.targettarget = world.player W.Fire("PLAYER_TARGET_CHANGED") guide(4) if ns.HG.ShowTip then ns.HG.ShowTip({ lines = { { type = 0, leftText = "Кабан-секач", leftColor = { r = .95, g = .45, b = .35 } }, { type = 0, leftText = "Уровень 22, животное" }, { type = 8, leftText = "Клык кабана: 3/8" }, { type = 8, leftText = "Копыто: 0/4" }, { type = 8, leftText = "Ухо: 1/3" } } }) end save("guide-most")
-    world.target, world.targettarget = nil, nil TargetFrame:Hide() TargetFrameToT:Hide() W.Fire("PLAYER_TARGET_CHANGED") HG.DB("guide").quests = "under" ns.Guide.Soon() guide(2) save("guide-quests") PocketGUIGuide.pause._OnClick() W.Run(.5) save("guide-paused") PocketGUIGuide.wide._OnClick() W.Run(.5) HG.DB("guide").quests = "hide"
+    world.target, world.targettarget = nil, nil TargetFrame:Hide() TargetFrameToT:Hide() W.Fire("PLAYER_TARGET_CHANGED") if Polestar then -- inside a dungeon
+        Polestar.Dungeons = { Run = { Model = function() return { name = "Тюрьма", loot = { { itemName = "Рука Декстрена Варда", boss = "Декстрен Вард" } }, quests = {
+            { title = "Преступление и наказание", done = true }, { title = "Бунт в Тюрьме", objectives = { { text = "Заключённый Братства", cur = 4, max = 10 }, { text = "Каторжник Братства", cur = 2, max = 8 } } },
+            { title = "Что посеешь", objectives = { { text = "Голова Таргорра", cur = 0, max = 1, boss = "Таргорр Ужасный" } } } } } end } }
+        guide(3) save("guide-dungeon") guide(2) save("guide-dungeon-full") Polestar.Dungeons = nil
+    end
+    HG.DB("guide").quests = "under" ns.Guide.Soon() guide(2) save("guide-quests") PocketGUIGuide.pause._OnClick() W.Run(.5) save("guide-paused") PocketGUIGuide.wide._OnClick() W.Run(.5) HG.DB("guide").quests = "hide"
 end
 world.target, world.targettarget = BOAR, world.player both()
 world.pet = { name = "Серый волк", level = 20, hp = 610, max = 740, power = 100, pmax = 100 } PetFrame:Show() -- in every picture from here on

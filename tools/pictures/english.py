@@ -6,6 +6,16 @@ import re
 import sys
 
 NAMES = {
+    "Рука Декстрена Варда": "Hand of Dextren Ward",
+    "Декстрен Вард": "Dextren Ward",
+    "Преступление и наказание": "Crime and Punishment",
+    "Бунт в Тюрьме": "Quell The Uprising",
+    "Заключённый Братства": "Defias Prisoner",
+    "Каторжник Братства": "Defias Convict",
+    "Что посеешь": "What Comes Around...",
+    "Голова Таргорра": "Head of Targorr",
+    "Таргорр Ужасный": "Targorr the Dread",
+    "Тюрьма": "The Stockade",
     "середине. Осторожно:...": "middle. Take care:...",
     "Доберите клювы долгоногов": "Collect the plainstrider beaks",
     "Доберите клювы...": "Collect the beaks...",

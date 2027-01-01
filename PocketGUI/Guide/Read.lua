@@ -133,6 +133,55 @@ function G.View()
     return v
 end
 
+-- Inside a dungeon or a raid: what Polestar's "Quests here" has (its Dungeons.Run.Model), as plain lines for our plate.
+-- nil outside, without a quest for the place, when the player switched Polestar's dungeon tracker off or hid Polestar.
+-- { name, done, total, lines = { { kind = "loot" | "quest" | "goal" | "ready", text, boss, count } } }: what a dead boss
+-- just dropped first, then the open quests with what is left of them, then the ones ready to hand in
+function G.Dungeon()
+    local P = G.P()
+    if not P or G.Ask(P, "Hidden") or G.Ask(P, "Get", "trackers.dungeon.enabled") == false then return end
+    local m = type(P.Dungeons) == "table" and G.Ask(P.Dungeons.Run, "Model")
+    if type(m) ~= "table" then return end
+    local d, ready = { name = clean(m.name) or "", done = 0, total = 0, lines = {} }, {}
+    local function add(kind, text, boss, count) if text then d.lines[#d.lines + 1] = { kind = kind, text = text, boss = clean(boss), count = count } end end
+    for _, e in ipairs(type(m.loot) == "table" and m.loot or {}) do if type(e) == "table" then add("loot", clean(e.itemName), e.boss) end end
+    for _, q in ipairs(type(m.quests) == "table" and m.quests or {}) do
+        local title = type(q) == "table" and clean(q.title)
+        if title then
+            d.total = d.total + 1
+            if q.done then d.done = d.done + 1 ready[#ready + 1] = title
+            else
+                add("quest", title)
+                for _, o in ipairs(type(q.objectives) == "table" and q.objectives or {}) do
+                    if type(o) == "table" and not o.done then
+                        local cur, max = num(o.cur), num(o.max)
+                        add("goal", clean(o.text), o.boss, max and (max > 1 or cur) and (cur or 0) .. "/" .. max or nil)
+                    end
+                end
+            end
+        end
+    end
+    for _, title in ipairs(ready) do add("ready", title) end
+    return d.lines[1] and d or nil
+end
+-- Its own floating window of the same steps aside while our plate shows it. It is not switched off: then Polestar would
+-- also take the run's quest item from its button, and its full window would lose the list.
+local stands, hooked = false, {}
+local function floating() return _G.PolestarDungeonTracker end
+function G.DungeonWindow(ours)
+    local P = G.P()
+    local T = P and type(P.UI) == "table" and P.UI.DungeonTracker
+    local was = stands
+    stands = ours
+    if type(T) ~= "table" then return end
+    local function away() local w = floating() if stands and type(w) == "table" and w.IsShown and w:IsShown() then w:Hide() end end
+    if type(T.Refresh) == "function" and not hooked[T] then
+        hooked[T] = true
+        hooksecurefunc(T, "Refresh", away) -- it builds and shows its window there
+    end
+    if ours then away() elseif was then G.Ask(T, "Refresh") end
+end
+
 ---------------------------------------------------------------------------
 -- Polestar's own settings we change: the player's value is kept and comes back, like a game setting of HG.CVar
 function G.Put(path, value)
