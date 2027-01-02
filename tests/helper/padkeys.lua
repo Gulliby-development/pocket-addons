@@ -43,6 +43,15 @@ function P.Install(W, knows)
     GetMacroInfo = function(i) local m = P.macros[i] if m then return m[1], m[2], m[3] end end
     GetMacroIndexByName = function(n) for i, m in pairs(P.macros) do if m[1] == n then return i end end return 0 end
     PickupMacro = function(i) calm("PickupMacro") local m = P.macros[i] held = m and { "macro", i, m[1], m[2] } end
+    -- the spellbook's button for a row of spells; P.Flyout(id, name, ids) puts one into the book
+    Enum.SpellBookItemType.Flyout = 4
+    P.flyouts = {}
+    P.Flyout = function(id, name, ids) P.flyouts[id] = { name, ids } W.book[#W.book + 1] = { flyout = id } end
+    C_SpellBook.GetSpellBookItemType = function(i) return W.book[i].flyout and 4 or W.book[i].future and 2 or 1 end
+    C_SpellBook.GetSpellBookItemInfo = function(i) local b = W.book[i] return b.flyout and { actionID = b.flyout, iconID = "Interface\\Icons\\Spell_Holy_FistOfJustice", name = P.flyouts[b.flyout][1] } or { spellID = b.id, name = b.name } end
+    C_SpellBook.PickupSpellBookItem = function(i) calm("PickupSpellBookItem") held = { "flyout", W.book[i].flyout } end
+    GetFlyoutInfo = function(id) local f = P.flyouts[id] if f then return f[1], "", #f[2], true end end
+    GetFlyoutSlotInfo = function(id, n) local s = P.flyouts[id][2][n] return s, nil, s ~= 6940, P.NAMES[s] end
     PickupAction = function(a) calm("PickupAction") held, bars[a] = bars[a], nil end
     PlaceAction = function(a) calm("PlaceAction") assert(a >= FIRST and a < FIRST + 84, "no such place") local was = bars[a] bars[a], held = held, was end
 end
