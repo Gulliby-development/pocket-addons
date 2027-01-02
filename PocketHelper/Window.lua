@@ -19,8 +19,8 @@ local function text(parent, font, justify)
     f:SetWordWrap(false)
     return f
 end
-local PAD = { a = "PAD1", b = "PAD2", x = "PAD3", y = "PAD4", lb = "PADLSHOULDER", rb = "PADRSHOULDER" }
-local PLAIN = { a = "A", b = "B", x = "X", y = "Y", lb = "LB", rb = "RB" }
+local PAD = { rt = "PADRTRIGGER", lt = "PADLTRIGGER", a = "PAD1", b = "PAD2", x = "PAD3", y = "PAD4", lb = "PADLSHOULDER", rb = "PADRSHOULDER" }
+local PLAIN = { rt = "RT", lt = "LT", a = "A", b = "B", x = "X", y = "Y", lb = "LB", rb = "RB" }
 -- The picture the game itself shows for a button of this pad.
 local function key(k)
     local ok, s = pcall(GetBindingText or error, PAD[k], "KEY_ABBR")
@@ -39,7 +39,7 @@ local function press(what)
     end
     local fn, v = t[what:upper()], current(list())
     -- A new search or a new order starts at the top.
-    win.chosen = (what ~= "y" or t == ns.Auto or t == ns.SlotTab or t == ns.Clean) and not (what == "x" and t == ns.Upgrades) and v and v.name or nil
+    win.chosen = (what ~= "y" or t == ns.Auto or t == ns.SlotTab or t == ns.Clean or t == ns.PadKeys) and not (what == "x" and t == ns.Upgrades) and v and v.name or nil
     if fn then fn(v) end
 end
 function ns.ChooseRow(name) if win then win.chosen, index = name, name and index or 1 end end
@@ -48,10 +48,11 @@ local function pickTab(i)
     if tabs[tab].Shown then tabs[tab].Shown() end
     ns.Refresh()
 end
-local function move(by)
+local function move(by, dx)
     local rows = list()
     if #rows == 0 then return end
-    index = math.max(1, math.min(#rows, index + by))
+    local t = tabs[tab]
+    index = t.Step and t.Step(index, dx or 0, dx and 0 or by) or math.max(1, math.min(#rows, index + by))
     win.chosen = rows[index].name
     ns.Refresh()
 end
@@ -69,6 +70,7 @@ function ns.PadDown(button)
         held, again = MOVE[button], GetTime() + .4
         move(held)
     elseif PRESS[button] then press(PRESS[button])
+    elseif (button == "PADDLEFT" or button == "PADDRIGHT") and tabs[tab].Step then move(0, button == "PADDLEFT" and -1 or 1)
     elseif (button == "PADDLEFT" or button == "PADDRIGHT") and tabs[tab].Side
         -- false: this tab has no use for it here, so it turns the tabs
         and tabs[tab].Side(button == "PADDLEFT" and -1 or 1, current(list())) ~= false then return
@@ -281,6 +283,79 @@ local function drawSides(c)
     end
 end
 
+---- The board of the buttons tab -------------------------------------------------------------------
+local board
+local function buildBoard()
+    board = CreateFrame("Frame", nil, win)
+    board:SetPoint("TOPLEFT", 16, -60)
+    board:SetSize(W - 32, 424)
+    board.cells = {}
+    local pads = { R = key("rt"), L = key("lt"), B = key("lt") .. " + " .. key("rt") }
+    for i, layer in ipairs(ns.PadKeys.LAYERS) do
+        local right, low = (i - 1) % 2, i > 2 and 1 or 0
+        local back = box(board, .13, .115, .095)
+        back:SetPoint("TOPLEFT", right * 418, -low * 214)
+        back:SetSize(410, 206)
+        local head = text(board, "GameFontHighlight")
+        head:SetPoint("TOPLEFT", right * 418 + 12, -low * 214 - 8)
+        head:SetWidth(386)
+        head:SetText((pads[layer] and pads[layer] .. "  " or "") .. ns.PadKeys.Head(layer))
+    end
+    -- without a trigger these four do what the game gave them
+    for i, k in ipairs({ "x", "y", "b", "a" }) do
+        local f = text(board, "GameFontHighlightLarge", "CENTER")
+        local x, y = ns.PadKeys.Spot("N", 4 + i)
+        f:SetPoint("CENTER", board, "TOPLEFT", x, -y)
+        f:SetText(key(k))
+        f:SetAlpha(.5)
+    end
+    local own = text(board, "GameFontHighlight", "CENTER")
+    own:SetPoint("BOTTOM", board, "TOPLEFT", 290, -202)
+    own:SetWidth(230)
+    own:SetText(ns.L.K_GAMES)
+    own:SetAlpha(.7)
+    for i = 1, 28 do
+        local b = CreateFrame("Button", nil, board)
+        b:SetSize(44, 44)
+        b.edge = box(b, .3, .25, .18)
+        b.edge:SetAllPoints()
+        b.back = b:CreateTexture(nil, "BORDER")
+        b.back:SetColorTexture(.06, .05, .04, 1)
+        b.icon = b:CreateTexture(nil, "ARTWORK")
+        b.icon:SetTexCoord(.07, .93, .07, .93)
+        b:SetScript("OnClick", function(self)
+            index, win.chosen = self.index, self.name
+            ns.Refresh()
+        end)
+        board.cells[i] = b
+    end
+end
+local function drawBoard(t, rows)
+    if t.Board and not board then buildBoard() end
+    if not board then return end
+    board:SetShown(t.Board and #rows > 0 or false)
+    if not t.Board then return end
+    for i, b in ipairs(board.cells) do
+        local v = rows[i]
+        b:SetShown(v and true or false)
+        if v then
+            local x, y = t.Spot(v.layer, v.button)
+            local on, wide = i == index, i == index and 4 or 2
+            b.index, b.name = i, v.name
+            b:ClearAllPoints()
+            b:SetPoint("CENTER", board, "TOPLEFT", x, -y)
+            b.edge:SetColorTexture(on and 1 or .3, on and .85 or .25, on and .4 or .18, 1)
+            for _, r in ipairs({ b.back, b.icon }) do
+                r:ClearAllPoints()
+                r:SetPoint("TOPLEFT", wide, -wide)
+                r:SetPoint("BOTTOMRIGHT", -wide, wide)
+            end
+            b.icon:SetShown(v.icon and true or false)
+            b.icon:SetTexture(v.icon)
+        end
+    end
+end
+
 ---- Drawing -----------------------------------------------------------------------------------
 function ns.Refresh() ns.Later("draw", 0, ns.Draw) end
 function ns.Draw()
@@ -310,7 +385,7 @@ function ns.Draw()
     win.rb:SetText(key("rb"))
     win.place:SetText(#rows > fit and L.OF:format(index, #rows) or "")
     for i, r in ipairs(win.rows) do
-        local v = i <= fit and rows[top + i]
+        local v = i <= fit and not t.Board and rows[top + i]
         r:SetShown(v and true or false)
         if v then
             r.index, r.name = top + i, v.name
@@ -331,7 +406,10 @@ function ns.Draw()
     win.empty:SetText(not (t.Progress and t.Progress()) and t.empty or "")
     local v = rows[index]
     drawSides(v and v.compare)
+    drawBoard(t, rows)
     win.detail:SetText(v and v.detail or "")
+    win.detail:SetPoint("TOPLEFT", 20, -(t.Board and 490 or 66 + ROWS * ROW)) -- under the board
+    win.detail:SetHeight(t.Board and 22 or 44)
     win.status:SetText(t.Status() or "")
 
     local share = t.Progress and t.Progress()
@@ -405,6 +483,7 @@ end
 local function useTabs()
     local was = tabs and tabs[tab]
     tabs = ns.atAuction and { ns.Post, ns.Upgrades, ns.Buffs, ns.Group, ns.Say, ns.Auto } or { ns.Group, ns.Say, ns.Clean, ns.SlotTab, ns.Auto }
+    if not ns.atAuction and ns.PadKeys.Fits() then table.insert(tabs, 5, ns.PadKeys) end
     tab = 1
     for i, t in ipairs(tabs) do if t == was then tab = i end end
 end

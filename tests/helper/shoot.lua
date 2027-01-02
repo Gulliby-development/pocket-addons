@@ -106,6 +106,12 @@ for _, t in ipairs({ { 9001, "Клык равнинного волка", "INV_Mi
 W.QuestLog{ "Степи", { 50001, "Угроза с равнин", 9, text = "2/8 Клык равнинного волка" }, { 50002, "Высокое задание", 19 }, { 50008, "Послание вождя в Перекрёсток", 10 }, "Дуротар", { 50003, "Маленькое поручение", 5 }, { 50005, "Проводи меня домой", 7, state = "failed" } }
 PocketHelper_Clean() W.Run(1) save("clean") for i = 1, 9 do W.Pad("PADDDOWN") end W.Run(1) save("cleanlow")
 W.Pad("PAD3") W.Run(1) W.Pad("PADDDOWN") W.Run(1) save("cleanlist") for i = 1, 3 do W.Pad("PADDDOWN") end W.Pad("PAD1") W.Run(1) save("cleanoff")
+-- The buttons tab: an undead paladin with a macro and a potion of his own
+ns.Close() W.Run(1)
+local P = dofile(ROOT .. "/tests/helper/padkeys.lua") P.Install(W) ns.cdb.spec = "PALADIN_PROTECTION"
+P.bars[501], P.bars[502] = { "spell", 635 }, { "spell", 20271 }
+P.bars[506] = { "macro", 1, "Potion", I .. "INV_Potion_54" }
+ns.OpenOn("PadKeys") W.Run(1) save("keys") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PAD1") W.Run(1) save("keysdone")
 -- The column beside the trade window (the game's window is only a gray box here)
 ns.Close()
 W.worn = {}

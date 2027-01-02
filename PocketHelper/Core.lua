@@ -48,6 +48,7 @@ function ns.Load()
     if type(cdb.slots) ~= "table" then cdb.slots = {} end
     if type(cdb.loose) ~= "table" then cdb.loose = {} end
     if type(cdb.ranks) ~= "table" then cdb.ranks = {} end -- spell name -> the best rank seen
+    cdb.padKeys = ns.PadKeys.Mend(cdb.padKeys) -- what the buttons held before ours
     if type(db.phrases) ~= "table" then db.phrases = {} end
     for i = #db.phrases, 1, -1 do if type(db.phrases[i]) ~= "string" then table.remove(db.phrases, i) end end
     -- The cleaner's own: what to clean, what the player kept; per character the level and the last run.
