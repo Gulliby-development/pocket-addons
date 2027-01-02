@@ -10,7 +10,7 @@
 ## Notes-ptBR: Melhorias, comerciante, leilão, grupos, talentos e missões sozinhos, para o controle.
 ## Notes-zhCN: 自动处理装备提升、商人、拍卖行、组队、天赋和任务，为手柄设计。
 ## Notes-zhTW: 自动处理装备提升、商人、拍卖行、组队、天赋和任务，为手柄设计。
-## Version: 2.18.0
+## Version: 2.18.1
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketHelper\icon
 ## OptionalDeps: PocketGUI, PocketPrices, Polestar, EllesmereUI, EllesmereUIQoL, EllesmereUIQuestTracker, EllesmereUIFriends, RXPGuides, Gulli-QuestCleaner, Gulli-VendorFlip, Auctionator, auxForever, NaowhForever, TradeSkillMaster, Hammerprice

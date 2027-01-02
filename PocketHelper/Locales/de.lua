@@ -214,6 +214,9 @@ ns.T.de = {
     K_APPLY = "Belegen",
     K_UNDO = "Zurück",
     K_SPEC = "Andere Skillung",
+    K_HEALTH = "Heiltrank",
+    K_MANA = "Manatrank",
+    K_KEPT = "Platz für dein Makro freigehalten",
     -- Window
     NOW_WORN = "Jetzt angelegt", NEW = "Neu", FROM_BAG = " aus der Tasche", EMPTY = "leer", CLOSE = "Schließen", KEY_SAY = "Fertige Sätze öffnen", NOT_IN_FIGHT = "im Kampf öffnet sich das Fenster nicht",
     KEY_OPEN = "Fenster öffnen", KEY_SEARCH = "Spieler für die Gruppe suchen",
