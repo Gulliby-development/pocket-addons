@@ -53,8 +53,8 @@ P.PALADIN = {
             R = { { "bulwark", "protection" }, { "shield", "protection" }, { "right", "justice" }, HANDS,
                 { "crusader", "justice" }, WISDOM, LIGHT, { "fury", "command" } },
             L = left(CLEANSE, { "judgement", "stun" }, { "heal" }, { "flash" }),
-            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "might", "cannibalize", "sacrifice" }, { "righteousFury" }, { "wrath", "exorcism" }, { "stun", "swift", "exorcism" }, MOUNT },
-            rest = { "swift", "exorcism", "protection" } },
+            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "might", "cannibalize", "sacrifice" }, { "righteousFury" }, { "wrath", "exorcism" }, { "shock", "stun", "swift", "exorcism" }, MOUNT },
+            rest = { "stun", "swift", "exorcism", "protection" } },
         PALADIN_RETRIBUTION = {
             N = { { "holyStrike" }, { "judgement" }, { "consecration", "exorcism" }, { "shock", "wrath", "exorcism" } },
             R = { { "repentance", "stun" }, { "shield", "protection" }, { "crusader", "justice" }, HANDS,
@@ -81,18 +81,18 @@ P.WARRIOR = {
         heroic = 78, cleave = 845, execute = 5308, mortal = 12294, bloodthirst = 23881, overpower = 7384, revenge = 6572, victory = 402927,
         thunder = 6343, demo = 1160, whirl = 1680, block = 2565, retaliation = 20230, wall = 871, reckless = 1719, battle = 6673,
         bloodrage = 2687, bzrage = 18499, hamstring = 1715, fear = 5246, spear = 1310222, swings = 1329555, slam = 23922, stand = 12975,
-        sweeping = 12292, wish = 12328, howl = 12323, blow = 12809, challenge = 1161,
+        sweeping = 12292, wish = 12328, howl = 12323, blow = 12809, challenge = 1161, heavy = 1464,
     },
     nomana = true,
     own = { flyout = 269, spells = { 2457, 71, 2458 } },
     rest = { "victory", "bzrage", "sunder", "rend", "thunder", "hamstring", "revenge", "block", "howl", "blow", "mocking", "challenge", "taunt", "disarm", "fear" },
     plans = {
         WARRIOR_ARMS = {
-            N = { { "overpower", "rend" }, { "whirl", "thunder" }, { "execute", "sunder" }, { "mortal", "heroic" } },
-            R = { { "charge" }, { "sweeping", "howl" }, { "intercept" }, { "hamstring" }, { "heroic" }, { "cleave" }, { "spear", "victory" }, { "rend" } },
+            N = { { "overpower", "rend" }, { "heavy", "thunder" }, { "execute", "sunder" }, { "mortal", "heroic" } },
+            R = { { "charge" }, { "sweeping", "howl" }, { "intercept" }, { "whirl", "hamstring" }, { "heroic" }, { "cleave" }, { "spear", "victory" }, { "rend" } },
             L = WAR_LEFT,
             B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, MOUNT },
-            rest = { "thunder", "sunder" } },
+            rest = { "thunder", "sunder", "hamstring" } },
         WARRIOR_FURY = {
             N = { { "whirl", "overpower" }, { "execute", "thunder" }, { "overpower", "rend" }, { "bloodthirst", "heroic" } },
             R = { { "charge" }, { "wish", "howl" }, { "intercept" }, { "hamstring" }, { "heroic" }, { "cleave" }, { "swings", "victory" }, { "sunder" } },
@@ -100,8 +100,8 @@ P.WARRIOR = {
             B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, MOUNT },
             rest = { "thunder", "rend" } },
         WARRIOR_PROTECTION = {
-            N = { { "revenge", "rend" }, { "thunder" }, { "slam", "block" }, { "sunder", "heroic" } },
-            R = { { "charge" }, { "wall" }, { "intercept" }, { "stand" }, { "heroic" }, { "cleave" }, { "taunt" }, { "block" } },
+            N = { { "revenge", "rend" }, { "block", "thunder" }, { "slam", "thunder" }, { "sunder", "heroic" } },
+            R = { { "charge" }, { "wall" }, { "intercept" }, { "stand" }, { "heroic" }, { "cleave" }, { "taunt" }, { "thunder" } },
             L = WAR_LEFT,
             B = { { "retaliation" }, { "mocking" }, { "reckless" }, { "challenge" }, { "disarm" }, { "blow" }, { "execute", "fear" }, MOUNT },
             rest = { "fear", "hamstring", "bzrage", "overpower" } },
@@ -112,7 +112,7 @@ P.WARRIOR = {
 -- The traps are the four letters of the left trigger, both melee strikes stand together, and so does what is for the pet
 -- (the cross of both triggers; its orders and skills have the game's own buttons).
 local HUN_LEFT = left({ "freezing" }, { "frostTrap" }, { "immolation" }, { "explosive" })
-local HUN_BOTH = { { "call" }, { "revive" }, { "feed" }, { "mend", "dismiss" }, { "mark" }, { "volley" }, { "aspects", "hawk" }, MOUNT }
+local HUN_BOTH = { { "call" }, { "revive" }, { "feed" }, { "mend", "trueshot", "dismiss" }, { "mark" }, { "volley" }, { "aspects", "hawk" }, MOUNT }
 P.HUNTER = {
     spells = {
         mark = 1130, serpent = 1978, viper = 3034, scorpid = 3043, conc = 5116, tranq = 19801, scatter = 19503, wyvern = 19386,
@@ -126,9 +126,9 @@ P.HUNTER = {
     rest = { "scatter", "wing", "monkey", "cheetah", "viper", "disengage", "deterrence", "tranq", "flare", "distract", "scorpid", "trueshot", "scare", "dismiss", "eagle" },
     plans = {
         HUNTER_BEASTMASTERY = {
-            N = { { "serpent" }, { "multi", "conc" }, { "summon", "arcane" }, { "auto" } },
-            R = { { "bestial", "mend" }, { "rapid" }, { "intim", "mend" }, { "feign" }, { "raptor" }, { "mongoose" }, { "conc" }, { "arcane" } },
-            L = HUN_LEFT, B = HUN_BOTH, rest = { "mend" } },
+            N = { { "aimed", "serpent" }, { "multi", "conc" }, { "summon", "arcane" }, { "auto" } },
+            R = { { "bestial", "mend" }, { "rapid" }, { "intim", "mend" }, { "feign" }, { "raptor" }, { "serpent", "mongoose" }, { "conc" }, { "arcane" } },
+            L = HUN_LEFT, B = HUN_BOTH, rest = { "mend", "mongoose" } },
         HUNTER_MARKSMANSHIP = {
             N = { { "sniper", "serpent" }, { "multi", "conc" }, { "aimed", "arcane" }, { "auto" } },
             R = { { "mend" }, { "rapid" }, { "serpent", "scatter" }, { "feign" }, { "raptor" }, { "mongoose" }, { "conc" }, { "arcane" } },
@@ -187,7 +187,7 @@ P.PRIEST = {
             B = priest({ "ward" }), rest = {} },
         PRIEST_HOLY = {
             N = { { "renew" }, { "mending", "shield" }, HEAL, { "flash", "smite" } },
-            R = { { "fade" }, { "scream" }, { "well", "focus" }, { "desperate", "chastise" }, { "shield" }, { "grace", "fire" }, { "nova", "blast" }, { "poh" } },
+            R = { { "fade" }, { "scream" }, { "penance", "well", "focus" }, { "desperate", "chastise" }, { "shield" }, { "grace", "fire" }, { "nova", "blast" }, { "poh" } },
             L = left({ "dispel" }, { "abolish", "cure" }, { "pain" }, { "smite" }),
             B = priest({ "ward" }), rest = {} },
         PRIEST_SHADOW = {
@@ -257,7 +257,7 @@ P.MAGE = {
             L = MAG_LEFT, B = mage(), rest = { "cone" } },
         MAGE_ARCANE = {
             N = { { "blast" }, { "missiles" }, { "awrath", "scorch" }, { "ablast", "frostbolt", "fireball" } },
-            R = { { "blink" }, { "block", "mshield" }, { "power", "mshield" }, { "nova" }, { "cone" }, { "aoe" }, { "blizzard" }, { "strike" } },
+            R = { { "blink" }, { "block", "mshield" }, { "power", "mshield" }, { "nova" }, { "pyro", "cone" }, { "aoe" }, { "blizzard" }, { "strike" } },
             L = MAG_LEFT, B = mage(nil, { "pom", "fireWard" }), rest = { "fireWard" } },
     },
 }
@@ -292,7 +292,7 @@ P.WARLOCK = {
         WARLOCK_DEMONOLOGY = warlock({ { "corruption" }, { "doom", "agony" }, { "immolate" }, { "bolt" } },
             { "searing" }, { "soulfire", "shoot" }, { "drain" }, { "dsoul" }, { "feldom", "imp" }, { "sacrifice", "link", "agony", "rain" }),
         WARLOCK_DESTRUCTION = warlock({ { "immolate" }, { "conflag", "corruption" }, { "incinerate", "searing" }, { "bolt" } },
-            { "sburn", "agony" }, { "soulfire", "shoot" }, { "rain", "drain" }, { "corruption", "dsoul" }, { "havoc", "doom", "imp" }, { "agony", "drain", "dsoul" }),
+            { "sburn", "drain" }, { "doom", "agony" }, { "rain", "dsoul" }, { "corruption", "shoot" }, { "havoc", "imp" }, { "soulfire", "agony", "drain", "dsoul" }),
     },
 }
 
