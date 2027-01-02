@@ -24,7 +24,38 @@ function ns.Mend(db)
     db.copies = c and c >= 1 and c <= 9 and math.floor(c) or ns.DEFAULTS.copies
     if type(db.places) ~= "table" then db.places = {} end
     if type(db.fight) ~= "table" or not ns.Num(db.fight.at) then db.fight = nil end
+    if type(db.errors) ~= "table" then db.errors = {} end
+    if type(db.last) ~= "table" then db.last = nil end
+    for i = #db.errors, 1, -1 do
+        local e = db.errors[i]
+        if type(e) ~= "table" or type(e.text) ~= "string" or not ns.Num(e.n) then table.remove(db.errors, i) end
+    end
+    while #db.errors > ns.ERRORS_MAX do table.remove(db.errors) end
     return db
+end
+
+-- What went wrong, kept in the saved variables (newest first, a repeat counts up), so a fault on a handheld with no
+-- error window can be read afterwards. One part that fails never stops the others.
+ns.ERRORS_MAX = 12
+function ns.Fail(where, err)
+    local db = ns.db
+    if type(db) ~= "table" or type(db.errors) ~= "table" then return end
+    local text = ns.Secret(err) and "hidden" or tostring(err):sub(1, 300)
+    for i, e in ipairs(db.errors) do
+        if e.where == where and e.text == text then
+            e.n, e.at = e.n + 1, time()
+            table.insert(db.errors, 1, table.remove(db.errors, i))
+            return
+        end
+    end
+    table.insert(db.errors, 1, { where = where, text = text, n = 1, at = time() })
+    while #db.errors > ns.ERRORS_MAX do table.remove(db.errors) end
+end
+-- Runs fn; an error goes to the list and gives false
+function ns.Try(where, fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then ns.Fail(where, err) end
+    return ok, err
 end
 
 local frame, handlers = CreateFrame("Frame"), {}
@@ -37,7 +68,7 @@ function ns.On(event, fn)
 end
 frame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" and ... ~= ADDON then return end
-    for _, fn in ipairs(handlers[event] or {}) do fn(...) end
+    for _, fn in ipairs(handlers[event] or {}) do ns.Try(event, fn, ...) end
 end)
 ns.On("ADDON_LOADED", function()
     PocketCombatDB = ns.Mend(PocketCombatDB)
@@ -46,9 +77,40 @@ end)
 
 ---- Who plays
 function ns.Class() local _, class = UnitClass("player") return ns.Str(class) end
+-- The tab with the most points of the talents that are on now. With two sets of talents the game's GetSpecializationInfo
+-- tells of the first set, so the points come from the active set itself, as the game's talent window counts them.
+local TAB = { [26] = 1, [256] = 2, [257] = 3, [594] = 1, [267] = 2, [184] = 3, [50] = 1, [163] = 2, [51] = 3, [253] = 1, [38] = 2, [39] = 3,
+    [613] = 1, [56] = 2, [78] = 3, [375] = 1, [373] = 2, [374] = 3, [237] = 1, [8] = 2, [6] = 3, [355] = 1, [354] = 2, [593] = 3, [574] = 1, [134] = 2, [573] = 3 } -- skill line -> tab
+function ns.ActiveTab()
+    local S, T = C_SpecializationInfo, C_Traits
+    if not (S and S.GetActiveSpecGroup and S.GetCombatConfigIDForSpecGroup and T and T.GetConfigInfo and T.GetGroupDisplayInfoByTreeID and T.GetGroupCurrencyInfo) then return nil end
+    local ok, best = pcall(function()
+        local id = S.GetCombatConfigIDForSpecGroup(S.GetActiveSpecGroup())
+        local info, tab, most = id and T.GetConfigInfo(id), nil, 0
+        for _, tree in ipairs(info and info.treeIDs or {}) do
+            local tabs, groups = {}, {}
+            for i, shown in ipairs(T.GetGroupDisplayInfoByTreeID(tree) or {}) do
+                groups[#groups + 1], tabs[shown.groupID] = shown.groupID, TAB[shown.skillLineID] or i
+            end
+            for _, g in ipairs(#groups > 0 and T.GetGroupCurrencyInfo(id, groups) or {}) do
+                local spent = 0
+                for _, c in ipairs(g.currencyInfos or {}) do spent = spent + (c.spent or 0) end
+                if spent > most and tabs[g.traitNodeGroupID] then tab, most = tabs[g.traitNodeGroupID], spent end
+            end
+        end
+        return tab
+    end)
+    return ok and best or nil
+end
+-- The number of the active set, for the calls that take it.
+function ns.ActiveGroup()
+    local S = C_SpecializationInfo
+    local ok, n = pcall(function() return S.GetActiveSpecGroup() end)
+    return ok and type(n) == "number" and n or nil
+end
 local function tabPoints(i)
     if C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo then
-        local ok, _, _, _, _, _, _, points = pcall(C_SpecializationInfo.GetSpecializationInfo, i)
+        local ok, _, _, _, _, _, _, points = pcall(C_SpecializationInfo.GetSpecializationInfo, i, false, false, nil, nil, ns.ActiveGroup())
         if ok and ns.Num(points) then return points end
     end
     if GetTalentTabInfo then
@@ -59,8 +121,8 @@ end
 local main -- false: nothing spent yet
 function ns.MainTab()
     if main == nil then
-        local best, most = false, 0
-        for i = 1, 3 do local p = tabPoints(i) or 0 if p > most then best, most = i, p end end
+        local best, most = ns.ActiveTab() or false, 0
+        for i = 1, best and 0 or 3 do local p = tabPoints(i) or 0 if p > most then best, most = i, p end end
         main = best
     end
     return main or nil
@@ -90,7 +152,19 @@ ns.On("PLAYER_LOGIN", function()
     G.pref = ns.db
     G.Start(class)
 end)
-for _, e in ipairs(R.EVENTS) do ns.On(e, function(...) pcall(G.OnEvent, e, ...) end) end
+ns.seen = { swings = 0 } -- what this fight told, for the note of the last fight (Block.lua)
+for _, e in ipairs(R.EVENTS) do
+    if e == "PLAYER_SWING" then
+        ns.On(e, function(span, kind, ...)
+            ns.seen.swings, ns.seen.swing = ns.seen.swings + 1, (ns.Secret(span) and "hidden" or type(span)) .. "," .. (ns.Secret(kind) and "hidden" or type(kind))
+            -- a swing told without its hand is the main hand's
+            if ns.Num(span) and not ns.Secret(kind) and kind == nil then kind = 0 end
+            ns.Try("rules " .. e, G.OnEvent, e, span, kind, ...)
+        end)
+    else
+        ns.On(e, function(...) ns.Try("rules " .. e, G.OnEvent, e, ...) end)
+    end
+end
 ns.On("PLAYER_DEAD", function() R.Swings.Clear() end)
 -- The tree the rules have for the character now, nil without one
 function ns.Tree()
@@ -122,7 +196,7 @@ ns.On("PLAYER_ENTERING_WORLD", function()
     elseif not fighting then ns.db.fight = nil end
     redraw()
 end)
-for _, e in ipairs({ "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED" }) do
+for _, e in ipairs({ "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED" }) do
     ns.On(e, function() main = nil redraw() end)
 end
 function ns.Fighting() return ns.fight.start ~= nil and ns.fight.stop == nil end
