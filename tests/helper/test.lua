@@ -883,6 +883,7 @@ do
     ok(K.Slot("N", 1, 1) == 501 and K.Slot("N", 5, 1) == nil and K.Slot("L", 1, 1) == 505 and K.Slot("R", 1, 1) == 513 and K.Slot("B", 8, 1) == 528 and K.Slot("N", 1, 2) == 529, "the game's own places")
     bars[501], bars[502] = { "macro", 7, "Pull" }, { "spell", 635 } -- the macro has the best button, Holy Light another good one
     bars[506], bars[513] = { "item", 118 }, { "spell", 2018 }
+    bars[520], bars[528] = { "spell", 465 }, { "spell", 7294 } -- auras on the buttons go
     bars[600] = { "spell", 1 } -- another page
     local before = copy(bars)
     PocketHelper_Toggle() ns.OpenOn("PadKeys") W.Run(1)
@@ -892,6 +893,12 @@ do
     ok(bars[504][2] == 10332, "the best rank")
     ok(on(K, "R", 8) == "Seal of Fury" and on(K, "R", 2) == "Templar's Bulwark" and on(K, "L", 8) == "Will of the Forsaken" and on(K, "L", 1) == "Cannibalize", "right trigger, racials on the left one")
     ok(on(K, "B", 7) == "Summon Warhorse" and on(K, "B", 5) == "Blessing of Freedom" and on(K, "B", 8) == "Cleanse", "both triggers")
+    ok(on(K, "R", 5) == "Seal of the Crusader" and on(K, "R", 3) == "Seal of Righteousness" and on(K, "R", 6) == "Seal of Wisdom" and on(K, "R", 7) == "Seal of Light" and on(K, "R", 1) == "Hammer of Justice", "the seals together")
+    local function apart() for a, b in pairs(bars) do
+        local name = b[1] == "spell" and P.NAMES[b[2]] or ""
+        ok(not name:find(" Aura$") and (not name:find("^Seal ") or a >= 517 and a <= 520 or a == 515), name .. " on " .. a)
+    end end
+    apart()
     ok(bars[506][2] == 118 and bars[600][2] == 1, "an item on a trigger stays, another page too")
     local macro, smith, seen = 0, 0, {}
     for a, b in pairs(bars) do
@@ -906,16 +913,23 @@ do
     W.Pad("PAD3") W.Run(1) ok(alike(before, bars) and not ns.cdb.padKeys, "the old buttons are back")
     -- a button he changed since stays as he made it
     K.Apply() bars[503] = { "spell", 635 } K.Undo() ok(bars[503][2] == 635 and bars[502][2] == 635 and bars[501][1] == "macro", "his later change stays")
+    -- two places for potions: kept free, filled with his macros, wherever those are now
+    K.Undo() bars[506] = nil K.Apply() ok(not bars[506] and not bars[507] and K.List()[14].ghost and K.List()[15].ghost, "two places stay free") K.Undo()
+    P.macros = { [1] = { "MP", 1, "#showtooltip\n/use Minor Mana Potion" }, [121] = { "Pots", 1, "/use item:929" }, [122] = { "Healing", 1, "/cast Holy Light" } }
+    before = copy(bars) K.Apply() ok(bars[506][2] == 121 and bars[507][2] == 1, "his macros are put there") K.Undo() ok(alike(before, bars), "and taken off again")
+    bars[504], bars[527] = { "macro", 121, "Pots" }, { "item", 2455 } before = copy(bars)
+    K.Apply() ok(bars[506][2] == 121 and bars[527][2] == 2455 and bars[507], "from a good button to its place; a mana potion on another trigger stays, so no second place") K.Undo() ok(alike(before, bars), "back")
+    bars[504], bars[527], P.macros = nil, nil, {} bars[504] = { "spell", 635 }
     -- the other specs, and the page that shows
     P.page = 2 W.Pad("PAD4") W.Run(1) ok(K.Spec() == "PALADIN_RETRIBUTION", "Y: another spec") K.Apply()
-    ok(on(K, "N", 1) == "Holy Strike" and bars[529][2] == 10332 and on(K, "L", 8) == "Will of the Forsaken", "on the second page") P.page = nil
-    K.Undo() W.Pad("PAD4") W.Run(1) K.Apply() ok(on(K, "N", 1) == "Flash of Light", "Holy") K.Undo()
+    ok(on(K, "N", 1) == "Holy Strike" and bars[529][2] == 10332 and on(K, "L", 8) == "Will of the Forsaken", "on the second page") K.Undo() P.page = nil K.Apply() apart()
+    K.Undo() W.Pad("PAD4") W.Run(1) K.Apply() ok(on(K, "N", 1) == "Flash of Light", "Holy") apart() K.Undo()
     -- a fight, something on the cursor, a spell the game does not give
     W.combat = true K.Apply() K.Undo() W.combat = false
     C_Spell.PickupSpell(635) local held = copy(bars) K.Apply() ok(alike(held, bars), "not over a full cursor") ClearCursor()
     P.refused = 1279399 K.Apply() ok(K.note and not on(K, "B", 7), "a refused one leaves its place alone: " .. tostring(K.note)) P.refused = nil
     -- a low level: no gaps among the good buttons, and every macro he can have
-    K, bars = start(nil, { 679, 20271, 635, 21084, 465, 498 }) W.spells = {} K.Apply()
+    K, bars = start(nil, { 679, 20271, 635, 21084, 465, 498 }) W.spells = {} K.Apply() apart()
     for i = 1, 4 do ok(bars[500 + i], "the cross is full") end
     K, bars = start() for a = 501, 528 do bars[a] = { "macro", a, "M" .. a } end before = copy(bars)
     K.Apply() ok(alike(before, bars), "a bar full of his own things stays")

@@ -214,6 +214,9 @@ ns.T.zh = {
     K_APPLY = "设置",
     K_UNDO = "恢复",
     K_SPEC = "其他专精",
+    K_HEALTH = "治疗药水",
+    K_MANA = "法力药水",
+    K_KEPT = "为你的宏保留的位置",
     -- Window
     NOW_WORN = "当前装备", NEW = "新", FROM_BAG = "（背包）", EMPTY = "空", CLOSE = "关闭", KEY_SAY = "打开常用短语", NOT_IN_FIGHT = "战斗中无法打开窗口",
     KEY_OPEN = "打开窗口", KEY_SEARCH = "为队伍搜索玩家",

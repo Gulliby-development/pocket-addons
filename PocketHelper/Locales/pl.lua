@@ -214,6 +214,9 @@ ns.T.pl = {
     K_APPLY = "Przypisz",
     K_UNDO = "Cofnij",
     K_SPEC = "Inna spec.",
+    K_HEALTH = "Mikstura lecznicza",
+    K_MANA = "Mikstura many",
+    K_KEPT = "miejsce na twoje makro",
     -- Window
     NOW_WORN = "Teraz założone", NEW = "Nowe", FROM_BAG = " z torby", EMPTY = "puste", CLOSE = "Zamknij", KEY_SAY = "Otwórz gotowe zdania", NOT_IN_FIGHT = "w walce okno się nie otwiera",
     KEY_OPEN = "Otwórz okno", KEY_SEARCH = "Szukaj graczy do drużyny",

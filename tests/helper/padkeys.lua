@@ -12,7 +12,7 @@ local P = { NAMES = {
     -- an undead paladin of level 45, Protection
     KNOWS = { 10332, 20271, 26573, 20925, 879, 24275, 1311649, 20166, 20165, 21084, 21082, 20164, 25780, 1311015, 642, 498, 633, 853, 19750, 635, 4987, 1152, 7328, 2878,
         19740, 19742, 20217, 1038, 1044, 1022, 7294, 465, 19746, 19876, 19888, 19891, 7744, 20577 } }
-P.ICONS = { [10332] = "INV_Sword_01", [20271] = "Spell_Holy_RighteousFury", [26573] = "Spell_Holy_InnerFire", [20925] = "Spell_Holy_BlessingOfProtection", [879] = "Spell_Holy_Excorcism_02", [24275] = "Ability_ThunderClap",
+P.ICONS = { [21082] = "Spell_Holy_HolySmite", [6940] = "Spell_Holy_SealOfSacrifice", [10332] = "INV_Sword_01", [20271] = "Spell_Holy_RighteousFury", [26573] = "Spell_Holy_InnerFire", [20925] = "Spell_Holy_BlessingOfProtection", [879] = "Spell_Holy_Excorcism_02", [24275] = "Ability_ThunderClap",
     [1311649] = "Spell_Holy_SealOfFury", [20166] = "Spell_Holy_RighteousnessAura", [20165] = "Spell_Holy_HealingAura", [21084] = "Ability_ThunderBolt", [25780] = "Spell_Holy_SealOfFury", [1311015] = "INV_Shield_05",
     [642] = "Spell_Holy_DivineIntervention", [498] = "Spell_Holy_Restoration", [633] = "Spell_Holy_LayOnHands", [853] = "Spell_Holy_SealOfMight", [19750] = "Spell_Holy_FlashHeal", [635] = "Spell_Holy_HolyBolt",
     [4987] = "Spell_Holy_Renew", [7328] = "Spell_Holy_Resurrection", [19740] = "Spell_Holy_FistOfJustice", [19742] = "Spell_Holy_SealOfWisdom", [20217] = "Spell_Magic_MageArmor", [1038] = "Spell_Holy_SealOfSalvation",
@@ -37,6 +37,12 @@ function P.Install(W, knows)
     ClearCursor = function() held = nil end
     C_Spell.PickupSpell = function(id) calm("PickupSpell") if id ~= P.refused then held = { "spell", id } end end
     C_Spell.GetSpellTexture = function(id) return "Interface\\Icons\\" .. (P.ICONS[id] or "INV_Misc_QuestionMark") end
+    P.macros = {} -- index -> { name, icon, body }; the character's own from 121 on
+    MAX_ACCOUNT_MACROS = 120
+    GetNumMacros = function() local a, b = 0, 0 for i in pairs(P.macros) do if i > 120 then b = b + 1 else a = a + 1 end end return a, b end
+    GetMacroInfo = function(i) local m = P.macros[i] if m then return m[1], m[2], m[3] end end
+    GetMacroIndexByName = function(n) for i, m in pairs(P.macros) do if m[1] == n then return i end end return 0 end
+    PickupMacro = function(i) calm("PickupMacro") local m = P.macros[i] held = m and { "macro", i, m[1], m[2] } end
     PickupAction = function(a) calm("PickupAction") held, bars[a] = bars[a], nil end
     PlaceAction = function(a) calm("PlaceAction") assert(a >= FIRST and a < FIRST + 84, "no such place") local was = bars[a] bars[a], held = held, was end
 end

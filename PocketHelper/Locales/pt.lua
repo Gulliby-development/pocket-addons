@@ -214,6 +214,9 @@ ns.T.pt = {
     K_APPLY = "Atribuir",
     K_UNDO = "Desfazer",
     K_SPEC = "Outra spec",
+    K_HEALTH = "Poção de cura",
+    K_MANA = "Poção de mana",
+    K_KEPT = "lugar guardado para a sua macro",
     -- Window
     NOW_WORN = "Equipado agora", NEW = "Novo", FROM_BAG = " da bolsa", EMPTY = "vazio", CLOSE = "Fechar", KEY_SAY = "Abrir as frases prontas", NOT_IN_FIGHT = "a janela não abre em combate",
     KEY_OPEN = "Abrir a janela", KEY_SEARCH = "Procurar jogadores para o grupo",

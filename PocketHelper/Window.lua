@@ -352,6 +352,7 @@ local function drawBoard(t, rows)
             end
             b.icon:SetShown(v.icon and true or false)
             b.icon:SetTexture(v.icon)
+            b.icon:SetAlpha(v.ghost and .35 or 1)
         end
     end
 end

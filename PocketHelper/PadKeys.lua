@@ -42,31 +42,36 @@ local S = {
 }
 local MOUNT, HORSE = { "forsaken", "charger", "horse", "warhorse" }, { forsaken = true, charger = true, horse = true, warhorse = true }
 local RACIAL, MEAL = { "will", "stoneform", "perception" }, { "cannibalize" }
--- For others and for the road: the same for every spec.
-local BOTH = { { "might" }, { "kings" }, { "redemption" }, { "salvation", "blight" }, { "freedom" }, { "bop" }, MOUNT, { "cleanse", "purify" } }
+-- Seals stand together, in every spec on the same place: the four letters of the right trigger, a fifth on the cross right
+-- beside them. Auras are on no button: the game has a bar of its own for them, and one found on a button goes.
+-- The left trigger's cross keeps two places for the macros of a healing and a mana potion (POTS).
+local SEAL = { fury = true, wisdom = true, light = true, command = true, right = true, crusader = true, justice = true }
+local POTS, POT = { health = { 2, 3, 4, 1 }, mana = { 3, 4, 1, 2 } }, {}
+local WISDOM, LIGHT = { "wisdom" }, { "light" }
 local PLANS = {
     PALADIN_PROTECTION = {
         N = { { "holyShield", "judgement" }, { "consecration", "exorcism" }, { "hammer", "judgement", "swift" }, { "holyStrike" } },
-        R = { { "stun" }, { "bulwark", "shield", "protection" }, { "flash", "heal" }, { "hands" },
-            { "judgement", "swift", "exorcism" }, { "wisdom" }, { "light" }, { "fury", "right" } },
-        L = { MEAL, { "righteousFury" }, { "bwisdom" }, { "retribution", "devotion" }, { "swift", "exorcism" }, { "wrath", "exorcism" }, { "shield", "protection" }, RACIAL },
-        B = { BOTH[1], BOTH[2], BOTH[3], { "heal", "salvation" }, BOTH[5], BOTH[6], BOTH[7], BOTH[8] }, rest = { "exorcism", "sanctuary", "devotion", "protection" } },
+        R = { { "judgement", "stun" }, { "bulwark", "shield", "protection" }, { "right", "justice" }, { "hands" },
+            { "crusader", "justice" }, WISDOM, LIGHT, { "fury", "command" } },
+        L = { MEAL, POT, POT, { "flash", "heal" }, { "stun", "swift", "exorcism" }, { "wrath", "exorcism" }, { "shield", "protection" }, RACIAL },
+        B = { { "bwisdom" }, { "righteousFury" }, { "kings", "might" }, { "heal" }, { "freedom" }, { "bop" }, MOUNT, { "cleanse", "purify" } },
+        rest = { "swift", "exorcism", "sanctuary", "protection" } },
     PALADIN_RETRIBUTION = {
-        N = { { "holyStrike" }, { "judgement" }, { "command", "right" }, { "consecration", "exorcism" } },
-        R = { { "repentance" }, { "flash", "heal" }, { "shield", "protection" }, { "hands" },
-            { "wrath", "shock", "exorcism" }, { "exorcism" }, { "stun" }, { "right", "crusader" } },
-        L = { MEAL, { "might" }, { "retribution", "devotion" }, { "heal" }, { "wisdom" }, { "light" }, { "protection" }, RACIAL },
-        B = { { "bwisdom" }, BOTH[2], BOTH[3], BOTH[4], BOTH[5], BOTH[6], BOTH[7], BOTH[8] }, rest = { "shock", "crusader", "swift", "devotion" } },
+        N = { { "holyStrike" }, { "judgement" }, { "consecration", "exorcism" }, { "shock", "wrath", "exorcism" } },
+        R = { { "repentance", "stun" }, { "shield", "protection" }, { "crusader", "justice" }, { "hands" },
+            { "right", "justice" }, WISDOM, LIGHT, { "command", "fury" } },
+        L = { MEAL, POT, POT, { "flash", "heal" }, { "exorcism" }, { "wrath", "swift" }, { "stun", "protection" }, RACIAL },
+        B = { { "might" }, { "bwisdom" }, { "kings" }, { "heal" }, { "freedom" }, { "bop" }, MOUNT, { "cleanse", "purify" } },
+        rest = { "swift", "protection" } },
     PALADIN_HOLY = {
-        N = { { "flash", "heal" }, { "shock" }, { "heal" }, { "vigil", "cleanse", "purify" } },
-        R = { { "stun" }, { "bop" }, { "shield", "protection" }, { "freedom" }, { "favor" }, { "oath" }, { "hands" }, { "cleanse", "purify" } },
-        L = { MEAL, { "bwisdom" }, { "concentration", "devotion" }, { "voice" }, { "judgement" }, { "wisdom" }, { "light" }, RACIAL },
-        B = { { "might" }, { "kings" }, { "redemption" }, { "salvation", "blight" }, { "holyStrike" }, { "right" }, MOUNT, { "consecration" } },
-        rest = { "protection", "devotion", "intervention" } },
+        N = { { "flash", "heal" }, { "shock", "cleanse", "purify" }, { "heal" }, { "vigil", "cleanse", "purify" } },
+        R = { { "favor" }, { "oath" }, { "cleanse", "purify" }, { "hands" }, { "right", "justice" }, WISDOM, LIGHT, { "crusader", "justice" } },
+        L = { MEAL, POT, POT, { "shield", "protection" }, { "judgement" }, { "stun" }, { "bop" }, RACIAL },
+        B = { { "might" }, { "kings" }, { "redemption" }, { "bwisdom" }, { "freedom" }, { "voice", "salvation" }, MOUNT, { "consecration" } },
+        rest = { "holyStrike", "protection", "intervention" } },
 }
 -- Last of all, where a button is still free.
-local REST = { "might", "bwisdom", "sacrifice", "salvation", "blight", "sanctuary", "concentration", "justice", "right", "crusader", "holyWrath", "turn",
-    "retribution", "devotion", "fire", "frost", "shadow", "intervention", "sense" }
+local REST = { "might", "bwisdom", "sacrifice", "salvation", "blight", "sanctuary", "redemption", "holyWrath", "turn", "intervention", "sense" }
 local SPEC = { "PALADIN_PROTECTION", "PALADIN_RETRIBUTION", "PALADIN_HOLY" }
 
 -- The layers are the gamepad interface's own; the plans are the paladin's so far.
@@ -114,6 +119,45 @@ local function onBar(slot, ours)
     return { mine = kind .. ":" .. tostring(id) .. ":" .. tostring(GetActionText and GetActionText(slot) or ""), name = type(name) == "string" and name or nil }
 end
 
+-- Is it for a healing or a mana potion? By the item, or for a macro that uses something by its name and lines.
+local function potOf(name, body)
+    for id in (body or ""):gmatch("item:(%d+)") do
+        local d = ns.BuffItems[tonumber(id)]
+        if d and (d[1] == "health" or d[1] == "mana") then return d[1] end
+    end
+    local all = (name .. "\n" .. (body or "")):lower()
+    if not all:find("/use", 1, true) or all:find("/cast", 1, true) then return nil end
+    local short = name:lower():match("^%s*(.-)%s*$")
+    return (short == "mp" or all:find("mana", 1, true)) and "mana" or (short == "hp" or all:find("heal", 1, true)) and "health" or nil
+end
+local function potOn(slot)
+    local kind, id = GetActionInfo(slot)
+    if kind == "item" then
+        local d = ns.BuffItems[id]
+        return d and POTS[d[1]] and d[1] or nil
+    elseif kind == "macro" and GetMacroIndexByName then
+        local name = GetActionText(slot)
+        local i = type(name) == "string" and GetMacroIndexByName(name) or 0
+        return i > 0 and potOf(name, (select(3, GetMacroInfo(i)))) or nil
+    end
+end
+-- kind -> the player's macro for it, { index, name, icon }.
+local function potMacros()
+    local out = {}
+    if not GetNumMacros then return out end
+    local all, own = GetNumMacros()
+    local first = MAX_ACCOUNT_MACROS or 120
+    local function look(from, n)
+        for i = from + 1, from + (n or 0) do
+            local name, icon, body = GetMacroInfo(i)
+            local kind = name and potOf(name, body)
+            if kind and not out[kind] then out[kind] = { index = i, name = name, icon = icon } end
+        end
+    end
+    look(first, own) look(0, all)
+    return out
+end
+
 ---- The plan -------------------------------------------------------------------------------------------------
 -- 28 places, each { layer, button, slot, now, spell, mine, from }; and how many known spells found no room.
 function K.Plan()
@@ -127,22 +171,42 @@ function K.Plan()
             out[#out + 1], at[p.name] = p, p
         end
     end
+    -- A potion on a trigger's layer stays there; for the others a place on the left trigger's cross is kept.
+    local pots, kept = {}, {}
+    for _, p in ipairs(out) do
+        local kind = p.now and p.now.mine and potOn(p.slot)
+        if kind and (not pots[kind] or pots[kind].layer == "N" or pots[kind].layer == "R") then pots[kind] = p end
+    end
+    for _, kind in ipairs({ "health", "mana" }) do
+        local has = pots[kind]
+        if not has or has.layer == "N" or has.layer == "R" then
+            for _, button in ipairs(POTS[kind]) do
+                local p = at["L" .. button]
+                if not (p.now and p.now.mine) and not p.pot then p.pot, kept[kind] = kind, p break end
+            end
+        end
+    end
     -- The player's own things: on a trigger's side layers they stay where the hand knows them.
     local moving = {}
     for _, p in ipairs(out) do
         if p.now and p.now.mine then
-            if p.layer == "L" or p.layer == "B" then p.mine = p.now else moving[#moving + 1] = p end
+            if p.layer == "L" or p.layer == "B" then p.mine = p.now else 
+                local kind = potOn(p.slot)
+                if kind and pots[kind] == p and kept[kind] then kept[kind].mine, kept[kind].from = p.now, p else moving[#moving + 1] = p end
+            end
         end
     end
     -- The others leave the best buttons for the far layers, from the last one back; no room there: they stay as well.
     local spare = {}
     for _, layer in ipairs({ "L", "B" }) do
-        for _, button in ipairs({ 4, 3, 1, 2 }) do if not at[layer .. button].mine then spare[#spare + 1] = at[layer .. button] end end
+        for _, button in ipairs({ 2, 4, 1, 3 }) do if not at[layer .. button].mine and not at[layer .. button].pot then spare[#spare + 1] = at[layer .. button] end end
     end
     for i = #moving, 1, -1 do
         local to = table.remove(spare)
         if to then to.mine, to.from = moving[i].now, moving[i] else moving[i].mine = moving[i].now end
     end
+    local macros = potMacros()
+    for kind, p in pairs(kept) do if not p.mine then p.macro = macros[kind] end end
     local function take(p, keys)
         for _, key in ipairs(keys) do
             if have[key] and not used[key] then
@@ -155,13 +219,14 @@ function K.Plan()
     local late = {}
     for _, p in ipairs(out) do
         local keys = plan[p.layer][p.button]
-        if p.mine then late[#late + 1] = keys else take(p, keys) end
+        if p.pot then -- kept for a potion
+        elseif p.mine then late[#late + 1] = keys else take(p, keys) end
         if p.name == "N4" then -- while little is learned, the best buttons take the next important ones
             for i = 1, 4 do
                 local good = at["N" .. i]
-                for _, button in ipairs({ 8, 5, 6, 7, 3, 2, 1, 4 }) do
+                for _, button in ipairs({ "R1", "R2", "R4", "L4", "B4" }) do
                     if good.mine or good.spell then break end
-                    take(good, plan.R[button])
+                    take(good, plan[button:sub(1, 1)][tonumber(button:sub(2))])
                 end
             end
         end
@@ -169,14 +234,15 @@ function K.Plan()
     for _, key in ipairs(plan.rest) do late[#late + 1] = { key } end
     for _, key in ipairs(REST) do late[#late + 1] = { key } end
     for _, p in ipairs(out) do
-        while not p.mine and not p.spell and #late > 0 do take(p, table.remove(late, 1)) end
+        while not p.mine and not p.pot and not p.spell and #late > 0 do take(p, table.remove(late, 1)) end
     end
     local left = {}
     for _, keys in ipairs(late) do
         for _, key in ipairs(keys) do if have[key] and not used[key] then used[key] = true left[#left + 1] = nameOf(have[key]) break end end
     end
+    for key in pairs(SEAL) do if have[key] and not used[key] then left[#left + 1] = nameOf(have[key]) end end
     for _, p in ipairs(out) do
-        p.change = p.from ~= nil or not p.mine and not (not p.spell and not p.now or p.spell and p.now and p.now.spell == p.spell)
+        p.change = p.from ~= nil or p.macro ~= nil or not p.mine and not (not p.spell and not p.now or p.spell and p.now and p.now.spell == p.spell)
     end
     return out, left, n
 end
@@ -213,9 +279,13 @@ function K.Apply()
         if p.change and not p.from then
             local was = p.now and p.now.spell or 0
             local done = true
-            if p.spell then done = put(p.spell, p.slot) else clear(p.slot) end
+            if p.macro then
+                PickupMacro(p.macro.index)
+                done = GetCursorInfo() ~= nil
+                if done then PlaceAction(p.slot) ClearCursor() end
+            elseif p.spell then done = put(p.spell, p.slot) else clear(p.slot) end
             if done then
-                undo.spells[#undo.spells + 1] = { slot = p.slot, was = was, now = p.spell or 0 }
+                undo.spells[#undo.spells + 1] = { slot = p.slot, was = was, now = p.spell or 0, mine = p.macro and (onBar(p.slot, {}) or {}).mine or nil }
                 changed = changed + 1
             else failed = failed + 1 end
         end
@@ -242,7 +312,7 @@ function K.Undo()
     end
     for _, s in ipairs(undo.spells) do
         local now = onBar(s.slot, ours)
-        local ok = s.now == 0 and not now or now and now.spell and same(now.spell, s.now)
+        local ok = s.mine and now and now.mine == s.mine or not s.mine and s.now == 0 and not now or now and now.spell and same(now.spell, s.now)
         if ok then if s.was > 0 then put(s.was, s.slot) else clear(s.slot) end end
     end
     ns.cdb.padKeys = nil
@@ -280,10 +350,11 @@ function K.List()
     cells, count, missed, shownPage = plan or {}, 0, left and #left or 0, n or 1
     for _, p in ipairs(cells) do
         if p.change then count = count + 1 end
-        p.title = p.mine and (p.mine.name or L.K_MINE) or p.spell and nameOf(p.spell) or L.K_FREE
-        p.icon = p.spell and C_Spell.GetSpellTexture(p.spell) or p.mine and GetActionTexture((p.from or p).slot) or nil
+        p.title = p.pot and not p.mine and not p.macro and (p.pot == "mana" and L.K_MANA or L.K_HEALTH) or p.macro and p.macro.name or p.mine and (p.mine.name or L.K_MINE) or p.spell and nameOf(p.spell) or L.K_FREE
+        p.ghost = p.pot and not p.mine and not p.macro
+        p.icon = p.ghost and "Interface\\Icons\\" .. (p.pot == "mana" and "INV_Potion_76" or "INV_Potion_54") or p.macro and p.macro.icon or p.spell and C_Spell.GetSpellTexture(p.spell) or p.mine and GetActionTexture((p.from or p).slot) or nil
         local now = p.now and (label(p.now) or L.K_MINE) or L.K_FREE
-        p.detail = "|cffffd700" .. p.title .. "|r  " .. (p.from and L.K_MOVED or p.mine and L.K_STAYS or not p.change and L.K_SAME or L.K_NOW:format(now))
+        p.detail = "|cffffd700" .. p.title .. "|r  " .. (p.ghost and L.K_KEPT or p.from and L.K_MOVED or p.mine and L.K_STAYS or not p.change and L.K_SAME or L.K_NOW:format(now))
     end
     return cells
 end

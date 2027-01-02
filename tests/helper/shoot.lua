@@ -110,7 +110,7 @@ W.Pad("PAD3") W.Run(1) W.Pad("PADDDOWN") W.Run(1) save("cleanlist") for i = 1, 3
 ns.Close() W.Run(1)
 local P = dofile(ROOT .. "/tests/helper/padkeys.lua") P.Install(W) ns.cdb.spec = "PALADIN_PROTECTION"
 P.bars[501], P.bars[502] = { "spell", 635 }, { "spell", 20271 }
-P.bars[506] = { "macro", 1, "Potion", I .. "INV_Potion_54" }
+P.macros = { [121] = { "Healing Potion", I .. "INV_Potion_54", "/use item:929" } }
 ns.OpenOn("PadKeys") W.Run(1) save("keys") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PAD1") W.Run(1) save("keysdone")
 -- The column beside the trade window (the game's window is only a gray box here)
 ns.Close()
