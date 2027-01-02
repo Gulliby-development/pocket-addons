@@ -1,0 +1,43 @@
+-- The gamepad bars for the buttons tab: what the tests and the pictures share. P(W) puts them in; P.bars is what they hold.
+local P = { NAMES = {
+    [679] = "Holy Strike", [407632] = "Hammer of the Righteous", [20271] = "Judgement", [1310994] = "Swift Judgement", [26573] = "Consecration", [20925] = "Holy Shield",
+    [879] = "Exorcism", [24275] = "Hammer of Wrath", [2812] = "Holy Wrath", [20473] = "Holy Shock", [20216] = "Divine Favor", [1310911] = "Light's Vigil", [1328548] = "Oath of Light", [1310897] = "Voice of Truth",
+    [1311649] = "Seal of Fury", [20166] = "Seal of Wisdom", [20165] = "Seal of Light", [20375] = "Seal of Command", [21084] = "Seal of Righteousness", [21082] = "Seal of the Crusader", [20164] = "Seal of Justice",
+    [25780] = "Righteous Fury", [1311015] = "Templar's Bulwark", [642] = "Divine Shield", [498] = "Divine Protection", [633] = "Lay on Hands", [853] = "Hammer of Justice", [20066] = "Repentance",
+    [19750] = "Flash of Light", [635] = "Holy Light", [4987] = "Cleanse", [1152] = "Purify", [7328] = "Redemption", [2878] = "Turn Undead", [19752] = "Divine Intervention", [5502] = "Sense Undead",
+    [19740] = "Blessing of Might", [19742] = "Blessing of Wisdom", [20217] = "Blessing of Kings", [20911] = "Blessing of Sanctuary", [1038] = "Blessing of Salvation", [19977] = "Blessing of Light", [1044] = "Blessing of Freedom", [1022] = "Blessing of Protection", [6940] = "Blessing of Sacrifice",
+    [7294] = "Retribution Aura", [465] = "Devotion Aura", [19746] = "Concentration Aura", [19876] = "Shadow Resistance Aura", [19888] = "Frost Resistance Aura", [19891] = "Fire Resistance Aura",
+    [23214] = "Summon Charger", [1296534] = "Summon Forsaken Charger", [13819] = "Summon Warhorse", [1279399] = "Summon Warhorse", [7744] = "Will of the Forsaken", [20577] = "Cannibalize", [20594] = "Stoneform", [20600] = "Perception",
+    [10332] = "Holy Strike", [2018] = "Blacksmithing" },
+    -- an undead paladin of level 45, Protection
+    KNOWS = { 10332, 20271, 26573, 20925, 879, 24275, 1311649, 20166, 20165, 21084, 21082, 20164, 25780, 1311015, 642, 498, 633, 853, 19750, 635, 4987, 1152, 7328, 2878,
+        19740, 19742, 20217, 1038, 1044, 1022, 7294, 465, 19746, 19876, 19888, 19891, 7744, 20577 } }
+P.ICONS = { [10332] = "INV_Sword_01", [20271] = "Spell_Holy_RighteousFury", [26573] = "Spell_Holy_InnerFire", [20925] = "Spell_Holy_BlessingOfProtection", [879] = "Spell_Holy_Excorcism_02", [24275] = "Ability_ThunderClap",
+    [1311649] = "Spell_Holy_SealOfFury", [20166] = "Spell_Holy_RighteousnessAura", [20165] = "Spell_Holy_HealingAura", [21084] = "Ability_ThunderBolt", [25780] = "Spell_Holy_SealOfFury", [1311015] = "INV_Shield_05",
+    [642] = "Spell_Holy_DivineIntervention", [498] = "Spell_Holy_Restoration", [633] = "Spell_Holy_LayOnHands", [853] = "Spell_Holy_SealOfMight", [19750] = "Spell_Holy_FlashHeal", [635] = "Spell_Holy_HolyBolt",
+    [4987] = "Spell_Holy_Renew", [7328] = "Spell_Holy_Resurrection", [19740] = "Spell_Holy_FistOfJustice", [19742] = "Spell_Holy_SealOfWisdom", [20217] = "Spell_Magic_MageArmor", [1038] = "Spell_Holy_SealOfSalvation",
+    [1044] = "Spell_Holy_SealOfValor", [1022] = "Spell_Holy_SealOfProtection", [7294] = "Spell_Holy_AuraOfLight", [1279399] = "Spell_Nature_Swiftness", [7744] = "Spell_Shadow_RaiseDead", [20577] = "Ability_Racial_Cannibalize" }
+local FIRST = 501
+function P.Install(W, knows)
+    P.bars = {}
+    local bars, held = P.bars, nil
+    W.class, W.spellNames, W.book = "PALADIN", P.NAMES, {}
+    for _, id in ipairs(knows or P.KNOWS) do W.book[#W.book + 1] = { id = id, name = P.NAMES[id] } end
+    W.book[#W.book + 1] = { id = 679, name = "Holy Strike", low = true }
+    W.book[#W.book + 1] = { id = 6940, name = "Blessing of Sacrifice", future = true }
+    W.spells = { [1279399] = true }
+    C_GamepadUI = { GetFirstGamepadActionStorageSlotIndex = function() return FIRST end, IsValidGamepadActionStorageSlotIndex = function(a) return a >= FIRST and a < FIRST + 84 end }
+    Enum.InputDeviceInterfaceType = { Gamepad = 2 } C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }
+    GamepadMainActionBarFrame = { PageUnit = { GetCurrentPage = function() return P.page or 1 end } }
+    local function calm(what) if W.combat then error("blocked in a fight: " .. what) end end
+    GetActionInfo = function(a) local b = bars[a] if b then return b[1], b[2] end end
+    GetActionText = function(a) return bars[a] and bars[a][3] end
+    GetActionTexture = function(a) return bars[a] and bars[a][4] end
+    GetCursorInfo = function() if held then return held[1], held[2] end end
+    ClearCursor = function() held = nil end
+    C_Spell.PickupSpell = function(id) calm("PickupSpell") if id ~= P.refused then held = { "spell", id } end end
+    C_Spell.GetSpellTexture = function(id) return "Interface\\Icons\\" .. (P.ICONS[id] or "INV_Misc_QuestionMark") end
+    PickupAction = function(a) calm("PickupAction") held, bars[a] = bars[a], nil end
+    PlaceAction = function(a) calm("PlaceAction") assert(a >= FIRST and a < FIRST + 84, "no such place") local was = bars[a] bars[a], held = held, was end
+end
+return P

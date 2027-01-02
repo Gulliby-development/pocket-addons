@@ -29,6 +29,10 @@ What a fight needs on the screen: plates that only read the game and draw, never
 - A class's spells are keys of `R.RANKS`, rank 1 first; the rank the character has is found by the spell's name (`R.Game.Rank`, `ns.KnownSpell`).
 - It has no window and no slash command yet. A setting gets its switch with the first settings page, never a slash command.
 
+## Pad buttons (Pocket Helper)
+
+`PocketHelper/PadKeys.lua` is the Buttons tab, for a class with a plan in `PLANS` (the paladin today) and only with the game's gamepad interface. The places follow `ActionBindingUtil.lua` of the client: without a trigger only the cross takes spells. It changes the bars only from the Assign press, out of a fight, and never takes off something that is not one of its own spells (a macro, item, mount or profession moves or stays). Every change can be undone. A new class gets its plans per spec, its spells in `S` and a case in the buttons tests, which fill the bars at random and check that nothing of the player's is lost.
+
 ## The game's limits
 
 - With the game's gamepad interface, a slash command or an addon that closes a game window can taint the pad and kill its buttons until a `/reload`. So: no `/ph` there, windows open from a button, and we never close or drive the game's own windows.

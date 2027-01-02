@@ -13,6 +13,7 @@ PICTURES = {
     "helper-upgrades": ("helper/one", HELPER),
     "helper-supplies": ("helper/buffs", HELPER),
     "helper-auto": ("helper/auto", HELPER),
+    "helper-keys": ("helper/keys", HELPER),
     "neats-damage": ("neats/players", NEATS),
     "neats-spells": ("neats/breakdown", NEATS),
     "neats-farm": ("neats/farm-page", NEATS),

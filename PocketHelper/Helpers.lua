@@ -75,6 +75,7 @@ local function bestRanks()
     end
     return out
 end
+ns.BestRanks = bestRanks
 local function eachAction(fn)
     for a = 1, 180 do fn(a) end
     local G = C_GamepadUI

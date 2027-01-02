@@ -870,4 +870,69 @@ do
     PocketPrices, Auctionator = keep, nil
 end
 
+-- the pad's buttons by the spec: what goes where, the player's own things, the way back
+do
+    local P, was = dofile("tests/helper/padkeys.lua"), { GetActionInfo, PlaceAction, GetCursorInfo, ClearCursor, PickupAction, GetActionText, GetActionTexture }
+    local function copy(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
+    local function alike(a, b) for k, v in pairs(a) do if not b[k] or b[k][1] ~= v[1] or b[k][2] ~= v[2] then return false end end for k in pairs(b) do if not a[k] then return false end end return true end
+    local function start(cdb, knows) fresh(nil, cdb) P.Install(W, knows) ns = W.Load() ns.cdb.spec = "PALADIN_PROTECTION" return ns.PadKeys, P.bars end
+    local function on(K, layer, button) local a = P.bars[K.Slot(layer, button, P.page or 1)] return a and (P.NAMES[a[2]] or a[3]) end
+    local K, bars = start({ padKeys = { spells = { 5 }, moves = {} } })
+    ok(ns.cdb.padKeys == nil, "a broken undo is dropped")
+    -- the same numbers as the game's ActionBindingUtil.lua: none 1-4, left 9-16, right 17-24, both 25-32, four kept by the game
+    ok(K.Slot("N", 1, 1) == 501 and K.Slot("N", 5, 1) == nil and K.Slot("L", 1, 1) == 505 and K.Slot("R", 1, 1) == 513 and K.Slot("B", 8, 1) == 528 and K.Slot("N", 1, 2) == 529, "the game's own places")
+    bars[501], bars[502] = { "macro", 7, "Pull" }, { "spell", 635 } -- the macro has the best button, Holy Light another good one
+    bars[506], bars[513] = { "item", 118 }, { "spell", 2018 }
+    bars[600] = { "spell", 1 } -- another page
+    local before = copy(bars)
+    PocketHelper_Toggle() ns.OpenOn("PadKeys") W.Run(1)
+    ok(#K.List() == 28 and next(bars) and alike(before, bars), "looking changes nothing")
+    W.Pad("PAD1") W.Run(1)
+    ok(on(K, "N", 1) == "Holy Shield" and on(K, "N", 2) == "Consecration" and on(K, "N", 3) == "Judgement" and on(K, "N", 4) == "Holy Strike", "the best on the cross; no Hammer of the Righteous yet: Judgement")
+    ok(bars[504][2] == 10332, "the best rank")
+    ok(on(K, "R", 8) == "Seal of Fury" and on(K, "R", 2) == "Templar's Bulwark" and on(K, "L", 8) == "Will of the Forsaken" and on(K, "L", 1) == "Cannibalize", "right trigger, racials on the left one")
+    ok(on(K, "B", 7) == "Summon Warhorse" and on(K, "B", 5) == "Blessing of Freedom" and on(K, "B", 8) == "Cleanse", "both triggers")
+    ok(bars[506][2] == 118 and bars[600][2] == 1, "an item on a trigger stays, another page too")
+    local macro, smith, seen = 0, 0, {}
+    for a, b in pairs(bars) do
+        if b[1] == "macro" then macro = a elseif b[2] == 2018 then smith = a end
+        local name = b[1] == "spell" and P.NAMES[b[2]]
+        ok(not name or not seen[name], "twice: " .. tostring(name)) seen[name or a] = true
+    end
+    ok(macro >= 505 and macro <= 528 and smith >= 505 and smith <= 528, "his macro and his craft moved, nothing of his is gone")
+    ok(not seen["Blessing of Sacrifice"], "nothing that is not learned")
+    local plan = K.Plan() for _, p in ipairs(plan) do ok(not p.change, "a second look finds nothing to change: " .. p.name) end
+    ok(K.Hints().a == nil and K.Hints().x, "only the way back is offered")
+    W.Pad("PAD3") W.Run(1) ok(alike(before, bars) and not ns.cdb.padKeys, "the old buttons are back")
+    -- a button he changed since stays as he made it
+    K.Apply() bars[503] = { "spell", 635 } K.Undo() ok(bars[503][2] == 635 and bars[502][2] == 635 and bars[501][1] == "macro", "his later change stays")
+    -- the other specs, and the page that shows
+    P.page = 2 W.Pad("PAD4") W.Run(1) ok(K.Spec() == "PALADIN_RETRIBUTION", "Y: another spec") K.Apply()
+    ok(on(K, "N", 1) == "Holy Strike" and bars[529][2] == 10332 and on(K, "L", 8) == "Will of the Forsaken", "on the second page") P.page = nil
+    K.Undo() W.Pad("PAD4") W.Run(1) K.Apply() ok(on(K, "N", 1) == "Flash of Light", "Holy") K.Undo()
+    -- a fight, something on the cursor, a spell the game does not give
+    W.combat = true K.Apply() K.Undo() W.combat = false
+    C_Spell.PickupSpell(635) local held = copy(bars) K.Apply() ok(alike(held, bars), "not over a full cursor") ClearCursor()
+    P.refused = 1279399 K.Apply() ok(K.note and not on(K, "B", 7), "a refused one leaves its place alone: " .. tostring(K.note)) P.refused = nil
+    -- a low level: no gaps among the good buttons, and every macro he can have
+    K, bars = start(nil, { 679, 20271, 635, 21084, 465, 498 }) W.spells = {} K.Apply()
+    for i = 1, 4 do ok(bars[500 + i], "the cross is full") end
+    K, bars = start() for a = 501, 528 do bars[a] = { "macro", a, "M" .. a } end before = copy(bars)
+    K.Apply() ok(alike(before, bars), "a bar full of his own things stays")
+    -- random bars: nothing of his is lost, and the way back is exact
+    math.randomseed(7)
+    local ids = {} for id in pairs(P.NAMES) do ids[#ids + 1] = id end table.sort(ids)
+    for round = 1, 200 do
+        for a = 501, 528 do local r = math.random(4) bars[a] = r == 1 and { "macro", a, "M" .. a } or r == 2 and { "spell", ids[math.random(#ids)] } or nil end
+        before = copy(bars) ns.cdb.padKeys = nil K.spec = ({ "PALADIN_PROTECTION", "PALADIN_RETRIBUTION", "PALADIN_HOLY" })[round % 3 + 1] K.Apply()
+        local mine = {} for _, b in pairs(bars) do if b[1] == "macro" then mine[b[2]] = true end end
+        for _, b in pairs(before) do ok(b[1] ~= "macro" or mine[b[2]], "a macro is lost") end
+        K.Undo() ok(alike(before, bars), "back as it was, round " .. round)
+    end
+    -- other classes have no such tab
+    W.class = "MAGE" ok(not K.Fits(), "the paladin only")
+    GetActionInfo, PlaceAction, GetCursorInfo, ClearCursor, PickupAction, GetActionText, GetActionTexture = unpack(was, 1, 7)
+    C_GamepadUI, GamepadMainActionBarFrame, C_InputInterfaceStyle = nil, nil, nil
+end
+
 io.write("ok, ", n, " checks\n")
