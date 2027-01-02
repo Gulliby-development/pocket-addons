@@ -134,31 +134,62 @@ local function learned()
     return have, ours, books
 end
 local function same(a, b) return a == b or a and b and nameOf(a) ~= nil and nameOf(a) == nameOf(b) end
--- What is on an action now: nil, or { spell = id } for one of ours, or { mine = what it is }.
+-- A mount on a button can be told as a mount of the journal, or as what the game made of the spell we put there.
+local function horse(kind, id, slot)
+    local mounts, M = data().mounts, C_MountJournal
+    if not mounts or kind == "spell" or kind == "macro" or kind == "item" then return nil end
+    if ns.cdb.padMount and ns.cdb.padMount == kind .. ":" .. tostring(id) then
+        for _, mount in pairs(mounts) do if owned(mount) then return mount end end
+    end
+    local ok, name, spell = pcall(function() return M.GetMountInfoByID(id) end)
+    local icon = GetActionTexture and GetActionTexture(slot)
+    for _, mount in pairs(mounts) do
+        if icon and owned(mount) and icon == C_Spell.GetSpellTexture(mount) then return mount end
+        if M and M.GetMountFromSpell and M.GetMountFromSpell(mount) == id and kind == "summonmount" or ok and spell and (spell == mount or name and name == nameOf(mount)) then return mount end
+    end
+end
+-- What is on an action now: nil, or { spell = id } for one of ours, or { mine = what it is }. A macro is known by its
+-- name, since the game gives the spell it would cast now in place of its number.
 local function onBar(slot, ours, books)
     local kind, id = GetActionInfo(slot)
     if not kind or ns.Secret(kind) or ns.Secret(id) then return nil end
     if kind == "spell" and ours[nameOf(id) or ""] then return { spell = id } end
     if kind == "flyout" and books and books[id] and books[id].ours then return { spell = -id, stays = books[id].stays } end
-    for _, mount in pairs(data().mounts or {}) do
-        local M = C_MountJournal
-        if kind == "summonmount" and M and M.GetMountFromSpell and M.GetMountFromSpell(mount) == id then return { spell = mount } end
-    end
-    local name = kind == "spell" and nameOf(id) or kind == "item" and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
-        or GetActionText and GetActionText(slot)
-    return { mine = kind .. ":" .. tostring(id) .. ":" .. tostring(GetActionText and GetActionText(slot) or ""), name = type(name) == "string" and name or nil }
+    local mount = horse(kind, id, slot)
+    if mount then return { spell = mount } end
+    local text = GetActionText and GetActionText(slot)
+    text = type(text) == "string" and text or ""
+    local name = kind == "spell" and nameOf(id) or kind == "item" and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id) or text
+    return { mine = kind .. ":" .. (kind == "macro" and "" or tostring(id)) .. ":" .. text, name = type(name) == "string" and name ~= "" and name or nil }
+end
+-- The same as a word that can be saved: "" for nothing.
+local function word(now) return not now and "" or now.spell and "=" .. now.spell or now.mine end
+local function macroNamed(name) local i = name ~= "" and GetMacroIndexByName and GetMacroIndexByName(name) or 0 return i > 0 and i or nil end
+-- Two buttons with the same thing have the same of this. nil when it could not be put back once it is off.
+local function twin(mine)
+    local kind, id, text = mine:match("^(%a+):([^:]*):(.*)$")
+    if kind == "item" then return C_Item.PickupItem and "item:" .. id end
+    local i = kind == "macro" and macroNamed(text)
+    local body = i and select(3, GetMacroInfo(i))
+    if not body then return nil end
+    -- a macro that only calls the class's own mount is that mount
+    local cast = ("\n" .. body:lower()):gsub("\n#[^\n]*", ""):match("^%s*/cast%s+([^\n;%[]-)%s*$")
+    for _, mount in pairs(data().mounts or {}) do if cast and cast == (nameOf(mount) or ""):lower() then return "mount" end end
+    return "macro:" .. (body:gsub("%s+", " "))
 end
 
--- Is it for a healing or a mana potion? By the item, or for a macro that uses something by its name and lines.
+-- Is it for a healing or a mana potion? Its name says so first: an addon that keeps such a macro up to date puts a mana
+-- potion into the healing one once the bags have no other. Then the item it uses, then its lines.
 local function potOf(name, body)
-    for id in (body or ""):gmatch("item:(%d+)") do
+    name, body = name:lower():match("^%s*(.-)%s*$"), (body or ""):lower()
+    if body:find("/cast", 1, true) or not body:find("/use", 1, true) then return nil end
+    if name == "mp" or name:find("mana", 1, true) then return "mana" end
+    if name == "hp" or name == "potion" or name:find("heal", 1, true) then return "health" end
+    for id in body:gmatch("item:(%d+)") do
         local d = ns.BuffItems[tonumber(id)]
         if d and (d[1] == "health" or d[1] == "mana") then return d[1] end
     end
-    local all = (name .. "\n" .. (body or "")):lower()
-    if not all:find("/use", 1, true) or all:find("/cast", 1, true) then return nil end
-    local short = name:lower():match("^%s*(.-)%s*$")
-    return (short == "mp" or all:find("mana", 1, true)) and "mana" or (short == "hp" or all:find("heal", 1, true)) and "health" or nil
+    return body:find("mana", 1, true) and "mana" or body:find("heal", 1, true) and "health" or nil
 end
 local function potOn(slot)
     local kind, id = GetActionInfo(slot)
@@ -167,8 +198,8 @@ local function potOn(slot)
         return d and POTS[d[1]] and d[1] or nil
     elseif kind == "macro" and GetMacroIndexByName then
         local name = GetActionText(slot)
-        local i = type(name) == "string" and GetMacroIndexByName(name) or 0
-        return i > 0 and potOf(name, (select(3, GetMacroInfo(i)))) or nil
+        local i = type(name) == "string" and macroNamed(name)
+        return i and potOf(name, (select(3, GetMacroInfo(i)))) or nil
     end
 end
 -- kind -> the player's macro for it, { index, name, icon }.
@@ -189,7 +220,13 @@ local function potMacros()
 end
 
 ---- The plan -------------------------------------------------------------------------------------------------
--- 28 places, each { layer, button, slot, now, spell, mine, from }; and how many known spells found no room.
+-- 28 places, each { layer, button, slot, now, spell, mine, from, macro }, and about them: left, the known spells without
+-- room; page; books; want, slot -> the word of what comes there; away and twice, the player's own things that go to
+-- another page, and those that stood there twice.
+--
+-- The plan comes first. What the player put there (a macro, an item) keeps its button when the plan leaves it free, else it
+-- takes a free one of the far layers, else the same button of another page. Nothing of his is lost: with no room anywhere
+-- it stays, and the spell goes without. The same thing on two buttons stays on one.
 function K.Plan()
     local have, ours, books = learned()
     local d, out, at, used, n = data(), {}, {}, {}, page()
@@ -202,44 +239,25 @@ function K.Plan()
             out[#out + 1], at[p.name] = p, p
         end
     end
-    -- A potion on a trigger's layer stays there; for the others a place on the left trigger's cross is kept.
-    local pots, kept = {}, {}
+    local about = { left = {}, page = n, books = books, want = {}, away = {}, twice = {} }
+    local function give(p, thing) p.mine, p.from, thing.done = thing.now, thing ~= p and thing or nil, true end
     for _, p in ipairs(out) do
-        local kind = p.now and p.now.mine and potOn(p.slot)
-        if kind and (not pots[kind] or pots[kind].layer == "N" or pots[kind].layer == "R") then pots[kind] = p end
+        if p.now and p.now.stays then p.spell, used[p.now.spell] = p.now.spell, true end
     end
-    for _, kind in ipairs(mana() and { "health", "mana" } or { "health" }) do
-        local has = pots[kind]
-        if not has or has.layer == "N" or has.layer == "R" then
-            for _, button in ipairs(POTS[kind]) do
-                local p = at["L" .. button]
-                if not (p.now and p.now.mine) and not p.pot then p.pot, kept[kind] = kind, p break end
-            end
-        end
-    end
-    -- The player's own things: on a trigger's side layers they stay where the hand knows them.
-    local moving = {}
-    for _, p in ipairs(out) do
-        if p.now and p.now.stays then p.spell, p.pot, used[p.now.spell] = p.now.spell, nil, true end
-        if p.now and p.now.mine then
-            if p.layer == "L" or p.layer == "B" then p.mine = p.now else 
-                local kind = potOn(p.slot)
-                if kind and pots[kind] == p and kept[kind] then kept[kind].mine, kept[kind].from = p.now, p else moving[#moving + 1] = p end
-            end
-        end
-    end
-    -- The others leave the best buttons for the far layers, from the last one back; no room there: they stay as well.
-    local spare = {}
-    for i, order in ipairs({ { 1, 4, 5, 6, 7, 8 }, { 1, 2, 3, 4, 8, 5, 6, 7 } }) do
-        local layer = i == 1 and "L" or "B"
-        for _, button in ipairs(order) do if not at[layer .. button].mine and not at[layer .. button].pot and not at[layer .. button].spell then spare[#spare + 1] = at[layer .. button] end end
-    end
-    for i = #moving, 1, -1 do
-        local to = table.remove(spare)
-        if to then to.mine, to.from = moving[i].now, moving[i] else moving[i].mine = moving[i].now end
-    end
+    -- The two potions: his own button for it, else his macro, else the place is kept.
     local macros = potMacros()
-    for kind, p in pairs(kept) do if not p.mine then p.macro = macros[kind] end end
+    for _, kind in ipairs(mana() and { "health", "mana" } or { "health" }) do
+        for _, button in ipairs(POTS[kind]) do
+            local p = at["L" .. button]
+            if not p.spell and not p.pot then
+                p.pot = kind
+                local thing = p.now and p.now.mine and potOn(p.slot) == kind and p
+                for _, o in ipairs(out) do if not thing and o.now and o.now.mine and potOn(o.slot) == kind then thing = o end end
+                if thing then give(p, thing) else p.macro = macros[kind] end
+                break
+            end
+        end
+    end
     -- Several keys may be one spell (ranks with names of their own on one client only), so what is used is the spell.
     local function take(p, keys)
         for _, key in ipairs(keys) do
@@ -251,37 +269,84 @@ function K.Plan()
             end
         end
     end
-    local late = {}
     for _, p in ipairs(out) do
-        local keys = plan[p.layer][p.button]
-        if p.pot or p.spell then -- kept for a potion, or what the game keeps there
-        elseif p.mine then late[#late + 1] = keys else take(p, keys) end
+        if not p.pot and not p.spell then take(p, plan[p.layer][p.button]) end
         if p.name == "N4" then -- while little is learned, the best buttons take the next important ones
             for i = 1, 4 do
                 local good = at["N" .. i]
                 for _, button in ipairs(d.fill or FILL) do
-                    if good.mine or good.spell then break end
+                    if good.spell then break end
                     take(good, plan[button:sub(1, 1)][tonumber(button:sub(2))])
                 end
             end
         end
     end
-    for _, key in ipairs(plan.rest) do late[#late + 1] = { key } end
-    for _, key in ipairs(d.rest) do late[#late + 1] = { key } end
+    -- His own things
+    local seen, rest = {}, {}
     for _, p in ipairs(out) do
-        while not p.mine and not p.pot and not p.spell and #late > 0 do take(p, table.remove(late, 1)) end
+        for _, mount in pairs(d.mounts or {}) do if p.spell == mount then seen.mount = true end end
     end
-    local left = {}
+    local function free(p) return not p.pot and not p.spell and not p.mine end
+    for _, p in ipairs(out) do if p.done then local t = twin(p.now.mine) if t then seen[t] = true end end end
+    for _, p in ipairs(out) do
+        if p.now and p.now.mine and not p.done then
+            local t = twin(p.now.mine)
+            if t and seen[t] then p.done = true about.twice[#about.twice + 1] = p.now.name or L.K_MINE
+            elseif free(p) and p.layer ~= "N" then give(p, p)
+            else rest[#rest + 1] = p end
+            if t then seen[t] = true end
+        end
+    end
+    -- what aims goes first to the few free buttons, then other macros, then what uses an item
+    local function rank(p)
+        local i = macroNamed(p.now.mine:match("^macro::(.*)$") or "")
+        local body = i and select(3, GetMacroInfo(i)) or ""
+        return body:find("/target", 1, true) and 1 or p.now.mine:find("^item") and 4 or body:find("/use", 1, true) and 3 or 2
+    end
+    for i, p in ipairs(rest) do p.rank = rank(p) * 100 + i end
+    table.sort(rest, function(a, b) return a.rank < b.rank end)
+    local pages = {}
+    for m = 1, 3 do if m ~= n then pages[#pages + 1] = m end end
+    for _, thing in ipairs(rest) do
+        for _, name in ipairs({ "B4", "B2", "B3", "B1", "B7", "B5", "B6", "B8", "L1", "L4", "L5", "L6", "L7", "L8" }) do
+            if not thing.done and free(at[name]) then give(at[name], thing) end
+        end
+        -- the same button of another page, else any free one there
+        for pass = 1, 2 do
+            for _, m in ipairs(pages) do
+                for _, p in ipairs(pass == 1 and { thing } or out) do
+                    local slot = K.Slot(p.layer, p.button, m)
+                    if not thing.done and slot and about.want[slot] == nil and not GetActionInfo(slot) then
+                        about.want[slot], thing.done = word(thing.now), true
+                        about.away[#about.away + 1] = (thing.now.name or L.K_MINE) .. " (" .. m .. ")"
+                    end
+                end
+            end
+        end
+        if not thing.done then
+            if thing.spell then used[thing.spell], about.left[#about.left + 1], thing.spell = nil, nameOf(thing.spell), nil end
+            thing.macro, thing.pot = nil, nil
+            give(thing, thing)
+        end
+    end
+    -- What is left of the spells fills what is left of the buttons.
+    local late = {}
+    for _, key in ipairs(plan.rest) do late[#late + 1] = key end
+    for _, key in ipairs(d.rest) do late[#late + 1] = key end
+    for _, p in ipairs(out) do
+        while free(p) and #late > 0 do take(p, { table.remove(late, 1) }) end
+    end
     local function missing(key)
         local id = have[key]
-        if id and not used[id] then used[id] = true left[#left + 1] = nameOf(id) return true end
+        if id and not used[id] then used[id] = true about.left[#about.left + 1] = nameOf(id) end
     end
-    for _, keys in ipairs(late) do for _, key in ipairs(keys) do if missing(key) then break end end end
+    for _, key in ipairs(late) do missing(key) end
     for _, key in ipairs(d.seals or {}) do missing(key) end
     for _, p in ipairs(out) do
-        p.change = p.from ~= nil or p.macro ~= nil or not p.mine and not (not p.spell and not p.now or p.spell and p.now and p.now.spell == p.spell)
+        local to = p.mine and p.mine.mine or p.spell and "=" .. p.spell or p.macro and "macro::" .. p.macro.name or ""
+        about.want[p.slot], p.change = to, to ~= word(p.now)
     end
-    return out, left, n, books
+    return out, about
 end
 
 ---- Putting it there ------------------------------------------------------------------------------------------
@@ -290,50 +355,76 @@ local function busy()
     if GetCursorInfo() then K.note = L.K_CURSOR ns.Refresh() return true end
 end
 local function clear(slot) if GetActionInfo(slot) then PickupAction(slot) ClearCursor() end end
--- False when the game gives nothing to the cursor: the place then stays as it was.
-local function put(id, slot)
-    if id < 0 then
+-- Takes what a word means onto the cursor. False when the game gives nothing.
+local function pick(what)
+    local id = tonumber(what:match("^=(%-?%d+)$"))
+    if id and id < 0 then
         local f = flyouts()[-id]
         if f then C_SpellBook.PickupSpellBookItem(f.slot, f.bank) end
-    else C_Spell.PickupSpell(id) end
-    if not GetCursorInfo() then return false end
-    PlaceAction(slot)
-    ClearCursor()
-    return true
+    elseif id then C_Spell.PickupSpell(id)
+    else
+        local kind, item, text = what:match("^(%a+):([^:]*):(.*)$")
+        if kind == "macro" and macroNamed(text) then PickupMacro(macroNamed(text))
+        elseif kind == "item" and C_Item.PickupItem then C_Item.PickupItem(tonumber(item)) end
+    end
+    return GetCursorInfo() ~= nil
 end
-local function carry(from, to) PickupAction(from) PlaceAction(to) ClearCursor() end
-
-function K.Apply()
-    if busy() then return end
-    local plan, left = K.Plan()
-    if not plan then return end
-    local undo, changed, failed = { spec = K.Spec(), spells = {}, moves = {} }, 0, 0
-    for _, p in ipairs(plan) do
-        if p.from then
-            undo.moves[#undo.moves + 1] = { from = p.from.slot, to = p.slot, mine = p.mine.mine, was = p.now and p.now.spell or 0 }
-            carry(p.from.slot, p.slot)
-            changed = changed + 1
+-- Makes the buttons as `want` says, slot -> word. What is the player's own changes places with what stands there, so it is
+-- never on the way to nowhere; then the spells. Returns what came there, slot -> { was, now }, and how many were refused.
+local function settle(want, ours, books)
+    local slots, was = {}, {}
+    for slot in pairs(want) do slots[#slots + 1] = slot was[slot] = word(onBar(slot, ours, books)) end
+    table.sort(slots)
+    local now, failed = {}, 0
+    for slot, w in pairs(was) do now[slot] = w end
+    local function own(w) return w ~= "" and w:sub(1, 1) ~= "=" end
+    for _, slot in ipairs(slots) do
+        if own(want[slot]) and now[slot] ~= want[slot] then
+            for _, from in ipairs(slots) do
+                if now[from] == want[slot] and want[from] ~= now[from] then
+                    PickupAction(from) PlaceAction(slot)
+                    if GetCursorInfo() then PlaceAction(from) end
+                    ClearCursor()
+                    now[from], now[slot] = now[slot], now[from]
+                    break
+                end
+            end
         end
     end
-    for _, p in ipairs(plan) do
-        if p.change and not p.from then
-            local was = p.now and p.now.spell or 0
-            local done = true
-            if p.macro then
-                PickupMacro(p.macro.index)
-                done = GetCursorInfo() ~= nil
-                if done then PlaceAction(p.slot) ClearCursor() end
-            elseif p.spell then done = put(p.spell, p.slot) else clear(p.slot) end
-            if done then
-                undo.spells[#undo.spells + 1] = { slot = p.slot, was = was, now = p.spell or 0, mine = p.macro and (onBar(p.slot, {}) or {}).mine or nil }
-                changed = changed + 1
+    for _, slot in ipairs(slots) do
+        local to = want[slot]
+        if now[slot] ~= to then
+            if to == "" then clear(slot) now[slot] = ""
+            elseif pick(to) then
+                PlaceAction(slot) ClearCursor()
+                now[slot] = to
+                -- the game may tell of a mount in its own way from now on
+                local kind, id = GetActionInfo(slot)
+                for _, mount in pairs(data().mounts or {}) do
+                    if to == "=" .. mount and kind and not ns.Secret(kind) and not ns.Secret(id) and kind ~= "spell" then ns.cdb.padMount = kind .. ":" .. tostring(id) end
+                end
             else failed = failed + 1 end
         end
     end
+    local done, n = {}, 0
+    for _, slot in ipairs(slots) do
+        if now[slot] ~= was[slot] then done[slot], n = { was[slot], now[slot] }, n + 1 end
+    end
+    return done, n, failed
+end
+
+function K.Apply()
+    if busy() then return end
+    local plan, about = K.Plan()
+    if not plan then return end
+    local _, ours, books = learned()
+    local done, changed, failed = settle(about.want, ours, books)
     if changed > 0 then
-        ns.cdb.padKeys = undo
+        ns.cdb.padKeys = { slots = done }
         ns.Print(L.K_DONE:format(changed))
-        if #left > 0 then ns.Print(L.K_LEFT .. table.concat(left, ", ")) end
+        if #about.twice > 0 then ns.Print(L.K_TWICE .. table.concat(about.twice, ", ")) end
+        if #about.away > 0 then ns.Print(L.K_AWAY .. table.concat(about.away, ", ")) end
+        if #about.left > 0 then ns.Print(L.K_LEFT .. table.concat(about.left, ", ")) end
     end
     K.note = failed > 0 and L.K_FAILED:format(failed) or changed > 0 and L.K_DONE:format(changed) or nil
     ns.Refresh()
@@ -343,33 +434,33 @@ function K.Undo()
     local undo = ns.cdb.padKeys
     if not undo or busy() then return end
     local _, ours, books = learned()
-    for _, m in ipairs(undo.moves) do
-        local now, there = onBar(m.to, ours, books), onBar(m.from, ours, books)
-        if now and now.mine == m.mine and not (there and there.mine) then
-            carry(m.to, m.from)
-            if m.was ~= 0 then put(m.was, m.to) else clear(m.to) end
-        end
+    local want = {}
+    for slot, s in pairs(undo.slots) do
+        local now = word(onBar(slot, ours, books))
+        local a, b = tonumber(now:match("^=(%-?%d+)$")), tonumber(s[2]:match("^=(%-?%d+)$"))
+        if now == s[2] or a and b and same(a, b) then want[slot] = s[1] end
     end
-    for _, s in ipairs(undo.spells) do
-        local now = onBar(s.slot, ours, books)
-        local ok = s.mine and now and now.mine == s.mine or not s.mine and s.now == 0 and not now or now and now.spell and same(now.spell, s.now)
-        if ok then if s.was ~= 0 then put(s.was, s.slot) else clear(s.slot) end end
-    end
+    settle(want, ours, books)
     ns.cdb.padKeys = nil
     K.note = L.K_UNDONE
     ns.Refresh()
 end
--- A saved undo is read as the file has it.
+-- A saved undo is read as the file has it; one of 2.19 and before is read too, unless it moved something.
 function K.Mend(u)
-    if type(u) ~= "table" or type(u.spells) ~= "table" or type(u.moves) ~= "table" then return nil end
-    local function all(list, keys)
-        for _, e in ipairs(list) do
-            if type(e) ~= "table" then return false end
-            for _, k in ipairs(keys) do if type(e[k]) ~= "number" then return false end end
+    if type(u) ~= "table" then return nil end
+    if type(u.spells) == "table" and type(u.moves) == "table" and next(u.moves) == nil then
+        local slots = {}
+        for _, e in ipairs(u.spells) do
+            if type(e) ~= "table" or type(e.slot) ~= "number" or type(e.was) ~= "number" or type(e.now) ~= "number" or e.mine then return nil end
+            slots[e.slot] = { e.was ~= 0 and "=" .. e.was or "", e.now ~= 0 and "=" .. e.now or "" }
         end
-        return true
+        u = { slots = slots }
     end
-    return all(u.spells, { "slot", "was", "now" }) and all(u.moves, { "from", "to", "was" }) and u or nil
+    if type(u.slots) ~= "table" or not next(u.slots) then return nil end
+    for slot, s in pairs(u.slots) do
+        if type(slot) ~= "number" or type(s) ~= "table" or type(s[1]) ~= "string" or type(s[2]) ~= "string" then return nil end
+    end
+    return u
 end
 
 ---- The tab ------------------------------------------------------------------------------------------------------
@@ -386,8 +477,9 @@ end
 local cells, count, missed, shownPage = {}, 0, 0, 1
 local function label(what) return what and (what.spell and nameOf(what.spell) or what.name) or nil end
 function K.List()
-    local plan, left, n, books = K.Plan()
-    cells, count, missed, shownPage = plan or {}, 0, left and #left or 0, n or 1
+    local plan, about = K.Plan()
+    cells, count, missed, shownPage = plan or {}, 0, about and #about.left or 0, about and about.page or 1
+    local books = about and about.books
     for _, p in ipairs(cells) do
         if p.change then count = count + 1 end
         p.title = p.pot and not p.mine and not p.macro and (p.pot == "mana" and L.K_MANA or L.K_HEALTH) or p.macro and p.macro.name or p.mine and (p.mine.name or L.K_MINE) or p.spell and nameOf(p.spell) or L.K_FREE

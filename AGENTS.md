@@ -31,12 +31,13 @@ What a fight needs on the screen: plates that only read the game and draw, never
 
 ## Pad buttons (Pocket Helper)
 
-`PocketHelper/PadKeys.lua` is the Buttons tab, for all nine classes and only with the game's gamepad interface; `PadPlans.lua` holds what goes where, class by class and spec by spec, as plain data. The places follow `ActionBindingUtil.lua` of the client: without a trigger only the cross takes spells. It changes the bars only from the Assign press, out of a fight, and never takes off something that is not one of its own spells (a macro, item, mount or profession moves or stays). Every change can be undone.
+`PocketHelper/PadKeys.lua` is the Buttons tab, for all nine classes and only with the game's gamepad interface; `PadPlans.lua` holds what goes where, class by class and spec by spec, as plain data. The places follow `ActionBindingUtil.lua` of the client: without a trigger only the cross takes spells. It changes the bars only from the Assign press, out of a fight, and every change can be undone.
 
 - The order is the same for every class: the most important on the cross, what is pressed walking on the right trigger, the rest on the left one, buffs and summons on both.
 - What is alike stands side by side (owner's words of 2027-01-02): a paladin's seals, racials, heals with the dispel, what saves your life, traps, curses, shocks, totems, interrupts.
 - What the game has a button of its own for (`own`: auras, stances, forms) is on none of ours. A row of spells of the spellbook (a flyout: blessings, aspects, demons, teleports) stands for its single spells (`groups`); any other row is the player's own.
-- The left trigger's cross keeps two places for potion macros (`POTS`), one for a class without mana.
+- The plan comes first (owner's word of 2027-01-02: old macros stood in the way of the blessings). What is the player's own (a macro, item, profession) keeps its button when the plan leaves it free, else it goes to a free far button, else to another page of the bar, and with no room anywhere it stays. It is never lost: `settle` lets things change places. The same thing on two buttons stays on one, and a macro that only calls the class's own mount counts as that mount.
+- The left trigger's cross keeps two places for potion macros (`POTS`), one for a class without mana. A macro's name says which it is before its item does, since other addons swap the item.
 - A stance or form can have a row of its own in place of a layer (the game's `GamepadStanceBarOverride`): then that row is filled for the stance that is on, and the window says so.
 - A new spell is a key in `spells` with any rank's id from the client's SkillLineAbility table and its place in a plan or in `rest`. The buttons tests check every plan, fill the bars at random for every spec and check that nothing of the player's is lost.
 
