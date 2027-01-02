@@ -219,7 +219,7 @@ ns.T.fr = {
     K_SPEC = "Autre spé",
     K_HEALTH = "Potion de soins",
     K_MANA = "Potion de mana",
-    K_KEPT = "place gardée pour ta macro",
+    K_FOOD = "Nourriture et boisson", K_MOUNT = "Monture", K_KEPT = "place gardée pour ta macro",
     -- Window
     NOW_WORN = "Équipé", NEW = "Nouveau", FROM_BAG = " du sac", EMPTY = "vide", CLOSE = "Fermer", KEY_SAY = "Ouvrir les phrases prêtes", NOT_IN_FIGHT = "la fenêtre ne s'ouvre pas en combat",
     KEY_OPEN = "Ouvrir la fenêtre", KEY_SEARCH = "Chercher des joueurs pour le groupe",

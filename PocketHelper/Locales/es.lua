@@ -219,7 +219,7 @@ ns.T.es = {
     K_SPEC = "Otra rama",
     K_HEALTH = "Poción de sanación",
     K_MANA = "Poción de maná",
-    K_KEPT = "sitio guardado para tu macro",
+    K_FOOD = "Comida y bebida", K_MOUNT = "Montura", K_KEPT = "sitio guardado para tu macro",
     -- Window
     NOW_WORN = "Equipado ahora", NEW = "Nuevo", FROM_BAG = " de la bolsa", EMPTY = "vacío", CLOSE = "Cerrar", KEY_SAY = "Abrir las frases listas", NOT_IN_FIGHT = "la ventana no se abre en combate",
     KEY_OPEN = "Abrir la ventana", KEY_SEARCH = "Buscar gente para el grupo",

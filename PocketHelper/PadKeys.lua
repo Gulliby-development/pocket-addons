@@ -41,8 +41,8 @@ function K.Slot(layer, button, onPage)
 end
 
 ---- What goes where: PadPlans.lua ---------------------------------------------------------------------
--- The left trigger's cross keeps two places for the macros of a healing and a mana potion, one for a class without mana.
-local POTS = { health = { 2, 3, 4, 1 }, mana = { 3, 4, 1, 2 } }
+-- The buttons that are the same for every class and spec: what comes there, a kind of the player's own things.
+local COMMON = { { "food", "L1" }, { "health", "L2" }, { "mana", "L3" }, { "mount", "B8" } }
 local FILL = { "R8", "R5", "R6", "R7", "L8", "L7", "R1", "R4", "L6", "L5" }
 local function data() return ns.PadPlans[ns.Class() or ""] end
 local function mana() local d = data() return d and not d.nomana end
@@ -178,32 +178,44 @@ local function twin(mine)
     return "macro:" .. (body:gsub("%s+", " "))
 end
 
--- Is it for a healing or a mana potion? Its name says so first: an addon that keeps such a macro up to date puts a mana
--- potion into the healing one once the bags have no other. Then the item it uses, then its lines.
-local function potOf(name, body)
+-- What a macro is for: "health", "mana", "food" or "mount", else nil. Its name says so first: an addon that keeps such a
+-- macro up to date puts a mana potion into the healing one once the bags have no other. Then the item it uses, its lines.
+local function itemFor(id)
+    local d = ns.BuffItems[id]
+    if d and (d[1] == "health" or d[1] == "mana") then return d[1] end
+    local ok, _, _, _, _, _, class, sub = pcall(C_Item.GetItemInfoInstant, id)
+    return ok and class == 0 and sub == 5 and "food" or nil
+end
+local function macroFor(name, body)
     name, body = name:lower():match("^%s*(.-)%s*$"), (body or ""):lower()
+    for cast in body:gmatch("/cast%s+([^\n]+)") do
+        local M, spell = C_MountJournal, cast:gsub("%b[]", ""):match("^[%s!]*([^;]-)%s*$")
+        local info = M and M.GetMountFromSpell and spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spell)
+        if info and info.spellID and M.GetMountFromSpell(info.spellID) then return "mount" end
+    end
+    if name == "mount" and (body:find("/cast", 1, true) or body:find("mount", 1, true)) then return "mount" end
     if body:find("/cast", 1, true) or not body:find("/use", 1, true) then return nil end
+    if name:find("eat", 1, true) or name:find("food", 1, true) or name:find("drink", 1, true) then return "food" end
     if name == "mp" or name:find("mana", 1, true) then return "mana" end
     if name == "hp" or name == "potion" or name:find("heal", 1, true) then return "health" end
     for id in body:gmatch("item:(%d+)") do
-        local d = ns.BuffItems[tonumber(id)]
-        if d and (d[1] == "health" or d[1] == "mana") then return d[1] end
+        local kind = itemFor(tonumber(id))
+        if kind then return kind end
     end
     return body:find("mana", 1, true) and "mana" or body:find("heal", 1, true) and "health" or nil
 end
-local function potOn(slot)
+local function kindOn(slot)
     local kind, id = GetActionInfo(slot)
-    if kind == "item" then
-        local d = ns.BuffItems[id]
-        return d and POTS[d[1]] and d[1] or nil
-    elseif kind == "macro" and GetMacroIndexByName then
+    if kind == "item" then return itemFor(id)
+    elseif kind == "macro" then
         local name = GetActionText(slot)
         local i = type(name) == "string" and macroNamed(name)
-        return i and potOf(name, (select(3, GetMacroInfo(i)))) or nil
+        return i and macroFor(name, (select(3, GetMacroInfo(i)))) or nil
     end
+    return kind == "summonmount" and "mount" or nil
 end
 -- kind -> the player's macro for it, { index, name, icon }.
-local function potMacros()
+local function commonMacros()
     local out = {}
     if not GetNumMacros then return out end
     local all, own = GetNumMacros()
@@ -211,7 +223,7 @@ local function potMacros()
     local function look(from, n)
         for i = from + 1, from + (n or 0) do
             local name, icon, body = GetMacroInfo(i)
-            local kind = name and potOf(name, body)
+            local kind = name and macroFor(name, body)
             if kind and not out[kind] then out[kind] = { index = i, name = name, icon = icon } end
         end
     end
@@ -244,31 +256,30 @@ function K.Plan()
     for _, p in ipairs(out) do
         if p.now and p.now.stays then p.spell, used[p.now.spell] = p.now.spell, true end
     end
-    -- The two potions: his own button for it, else his macro, else the place is kept.
-    local macros = potMacros()
-    for _, kind in ipairs(mana() and { "health", "mana" } or { "health" }) do
-        for _, button in ipairs(POTS[kind]) do
-            local p = at["L" .. button]
-            if not p.spell and not p.pot then
-                p.pot = kind
-                local thing = p.now and p.now.mine and potOn(p.slot) == kind and p
-                for _, o in ipairs(out) do if not thing and o.now and o.now.mine and potOn(o.slot) == kind then thing = o end end
-                if thing then give(p, thing) else p.macro = macros[kind] end
-                break
-            end
-        end
-    end
     -- Several keys may be one spell (ranks with names of their own on one client only), so what is used is the spell.
     local function take(p, keys)
         for _, key in ipairs(keys) do
             local id = have[key]
             if id and not used[id] then
                 p.spell, used[id] = id, true
-                if d.mounts and d.mounts[key] then for other in pairs(d.mounts) do if have[other] then used[have[other]] = true end end end
                 return true
             end
         end
     end
+    -- The common buttons: the class's own mount, else the player's own button for it, else a macro of theirs; else the place
+    -- is kept. While there is no food macro, an undead's Cannibalize is the meal.
+    local macros = commonMacros()
+    for _, common in ipairs(COMMON) do
+        local kind, p = common[1], at[common[2]]
+        if not p.spell and (kind ~= "mana" or mana()) and not (kind == "mount" and take(p, ns.PadMounts)) then
+            p.pot = kind
+            local thing = p.now and p.now.mine and kindOn(p.slot) == kind and p
+            for _, o in ipairs(out) do if not thing and o.now and o.now.mine and not o.done and kindOn(o.slot) == kind then thing = o end end
+            if thing then give(p, thing) else p.macro = macros[kind] end
+            if kind == "food" and not thing and not p.macro and take(p, { "cannibalize" }) then p.pot = nil end
+        end
+    end
+    for key in pairs(d.mounts or {}) do if have[key] then used[have[key]] = true end end
     for _, p in ipairs(out) do
         if not p.pot and not p.spell then take(p, plan[p.layer][p.button]) end
         if p.name == "N4" then -- while little is learned, the best buttons take the next important ones
@@ -331,6 +342,7 @@ function K.Plan()
     end
     -- What is left of the spells fills what is left of the buttons.
     local late = {}
+    late[1] = "cannibalize"
     for _, key in ipairs(plan.rest) do late[#late + 1] = key end
     for _, key in ipairs(d.rest) do late[#late + 1] = key end
     for _, p in ipairs(out) do
@@ -474,6 +486,7 @@ function K.Spot(layer, button)
     local a = AT[(button - 1) % 4 + 1]
     return x + (button > 4 and 290 or 112) + a[1], y + 112 + a[2]
 end
+local KEPT = { health = { L.K_HEALTH, "INV_Potion_54" }, mana = { L.K_MANA, "INV_Potion_76" }, food = { L.K_FOOD, "INV_Misc_Food_15" }, mount = { L.K_MOUNT, "Ability_Mount_RidingHorse" } }
 local cells, count, missed, shownPage = {}, 0, 0, 1
 local function label(what) return what and (what.spell and nameOf(what.spell) or what.name) or nil end
 function K.List()
@@ -482,9 +495,9 @@ function K.List()
     local books = about and about.books
     for _, p in ipairs(cells) do
         if p.change then count = count + 1 end
-        p.title = p.pot and not p.mine and not p.macro and (p.pot == "mana" and L.K_MANA or L.K_HEALTH) or p.macro and p.macro.name or p.mine and (p.mine.name or L.K_MINE) or p.spell and nameOf(p.spell) or L.K_FREE
+        p.title = p.pot and not p.mine and not p.macro and KEPT[p.pot][1] or p.macro and p.macro.name or p.mine and (p.mine.name or L.K_MINE) or p.spell and nameOf(p.spell) or L.K_FREE
         p.ghost = p.pot and not p.mine and not p.macro
-        p.icon = p.ghost and "Interface\\Icons\\" .. (p.pot == "mana" and "INV_Potion_76" or "INV_Potion_54") or p.macro and p.macro.icon or p.spell and (p.spell < 0 and books[-p.spell] and books[-p.spell].icon or p.spell > 0 and C_Spell.GetSpellTexture(p.spell)) or p.mine and GetActionTexture((p.from or p).slot) or nil
+        p.icon = p.ghost and "Interface\\Icons\\" .. KEPT[p.pot][2] or p.macro and p.macro.icon or p.spell and (p.spell < 0 and books[-p.spell] and books[-p.spell].icon or p.spell > 0 and C_Spell.GetSpellTexture(p.spell)) or p.mine and GetActionTexture((p.from or p).slot) or nil
         local now = p.now and (label(p.now) or L.K_MINE) or L.K_FREE
         p.detail = "|cffffd700" .. p.title .. "|r  " .. (p.ghost and L.K_KEPT or p.from and L.K_MOVED or p.mine and L.K_STAYS or not p.change and L.K_SAME or L.K_NOW:format(now))
     end
