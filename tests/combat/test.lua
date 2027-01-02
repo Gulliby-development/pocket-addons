@@ -416,5 +416,36 @@ do -- a plate that fails is noted and takes no other with it; the last fight lea
     ok(true, "events go on")
 end
 
+do -- the copies of a seal matter only with Unsealed Wrath; each tree asks for its own seal
+    local talent
+    local function with(w) w.names[1311649] = "Seal of Fury" w.known[1311649] = true end
+    local ns = fresh(function(w) with(w) w.tab = 2 end, function(n) n.Rules.Game.Talent = function(key) if key == "unsealedWrath" then return talent end return 0 end end)
+    talent = 0
+    W.target = true
+    W.Fire("PLAYER_TARGET_CHANGED")
+    ok(ns.frames.missing.key == "sealOfFury", "Protection is asked for Seal of Fury")
+    W.Cast(20915)
+    ok(not ns.frames.missing:IsShown(), "any seal that is up is enough")
+    W.Enter(true) W.Swing(3) W.Run(3) W.Swing(3)
+    ok(ns.Block.SealView(W.now).copies == nil and ns.frames.cooldowns.seal.count.text == "", "no number on the seal without the talent")
+    ns = fresh(function(w) w.tab = 2 w.names[21084] = "Seal of Righteousness" end, function(n) n.Rules.Game.Talent = function() return 0 end end)
+    W.target = true
+    W.Fire("PLAYER_TARGET_CHANGED")
+    ok(ns.frames.missing.key == "sealOfRighteousness", "a seal the character lacks gives way to one it has")
+    ns = fresh(nil, function(n) n.Rules.Game.Talent = function(key) if key == "unsealedWrath" then return talent end return 0 end end)
+    talent = 0
+    W.target = true
+    W.Fire("PLAYER_TARGET_CHANGED")
+    ok(ns.frames.missing.key == "sealOfCommand", "Retribution is asked for Seal of Command")
+    W.Cast(20915)
+    W.Enter(true) W.Swing(3)
+    W.Run(.3)
+    ok(ns.Block.SealView(W.now).copies == nil, "Retribution without the talent has no number either")
+    ok(ns.frames.cooldowns.icons[1].spell == 20271 and ns.frames.cooldowns.icons[1].lit == true, "and Judgement does not wait for copies")
+    talent = 1
+    W.Run(.3)
+    ok(ns.Block.SealView(W.now).copies == 1 and ns.frames.cooldowns.icons[1].lit == false, "with the talent the swings count and Judgement waits")
+end
+
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)

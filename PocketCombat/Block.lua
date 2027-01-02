@@ -96,9 +96,11 @@ function B.SealView(now)
     if ns.Class() ~= "PALADIN" then return nil end
     local key, left, copies, id = S.Now(now)
     if not key then return nil end
-    -- the copies count only where the tree works with them
-    local tree = ns.Tree()
-    if not (tree and tree.seal or not tree and ns.Retribution()) then copies = nil end
+    -- the copies matter only with Unsealed Wrath, Retribution's last talent; where the game does not tell the
+    -- talents, a Retribution paladin is taken to have it
+    local counts = R.SealCopies and R.SealCopies(G)
+    if counts == nil then counts = ns.Retribution() end
+    if not counts then copies = nil end
     return { key = key, id = id, left = left, copies = copies, full = copies ~= nil and copies >= ns.db.copies }
 end
 -- Out of a fight the aura itself says which seal is up; a hidden or failed answer changes nothing
