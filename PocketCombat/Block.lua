@@ -432,6 +432,44 @@ local function showMissing(key)
     missing:Show()
 end
 
+---- A card: a word about what just happened, for a moment. The first kind: the own interrupt that stopped the cast,
+---- missed, or came with nothing to stop.
+B.CARD = 2.5
+B.CARD_WORD = { stopped = "STOPPED", missed = "MISSED", late = "LATE" }
+local card
+function B.Card(key, what)
+    local word = B.CARD_WORD[what]
+    if not word or not P.There("cards") then return end
+    if not card then
+        card = plate("cards")
+        card.icon = icon(card, P.list.cards.h)
+        put(card.icon, card, 0)
+        local back = card:CreateTexture(nil, "BACKGROUND")
+        back:SetColorTexture(0, 0, 0, .6)
+        back:SetAllPoints()
+        card.text = card:CreateFontString(nil, "OVERLAY")
+        P.Font(card.text, 12)
+        card.text:SetPoint("LEFT", card, "LEFT", P.list.cards.h + 4, 0)
+    end
+    card.icon.tex:SetTexture(keyTexture(key))
+    card.text:SetText(ns.L[word])
+    if what == "stopped" then card.text:SetTextColor(.3, 1, .3) else card.text:SetTextColor(1, .3, .3) end
+    card.what, card.key, card.ends = what, key, GetTime() + B.CARD
+    card:Show()
+end
+local kick -- the interrupt pressed last
+local function casting()
+    local ok, name = pcall(function() return UnitCastingInfo and UnitCastingInfo("target") or UnitChannelInfo and UnitChannelInfo("target") end)
+    if not ok or ns.Secret(name) then return nil end
+    return name ~= nil
+end
+function B.OnKick(id, now)
+    local I = R.Interrupt
+    local key = I and ns.Num(id) and I.Cast(id, now, casting(), ns.Str(C_Spell.GetSpellName(id)))
+    if key then kick = key end
+end
+function B.KickAnswer(what) if what and kick then B.Card(kick, what) ns.Refresh() end end
+
 ---- The swing: the kinds the tree names (0 main hand, 1 off hand, 2 shot); a Retribution paladin's main hand
 local MAIN = { W.MAIN }
 local kinds, kindsOf
@@ -532,8 +570,10 @@ function ns.Refresh()
     ns.Try("procs", drawProcs, active and tree and P.There("procs"), tree, out)
     ns.Try("missing", drawMissing, out, active)
     ns.Try("swing", drawSwing)
+    if R.Interrupt and kick then B.KickAnswer(R.Interrupt.Tick(now)) end
+    if card and card:IsShown() and now >= (card.ends or 0) then card:Hide() end
     B.FeedPower()
-    local ticking = text ~= nil or active
+    local ticking = text ~= nil or active or (card ~= nil and card:IsShown())
     if ticking and not driver then
         driver = CreateFrame("Frame")
         local wait = 0
@@ -556,7 +596,18 @@ local function refreshSoon()
 end
 
 local function mine(unit) return not ns.Secret(unit) and unit == "player" end
-ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit) if mine(unit) then ns.Refresh() end end)
+ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit, _, id)
+    if not mine(unit) then return end
+    B.OnKick(id, GetTime())
+    ns.Refresh()
+end)
+local function theirs(unit) return not ns.Secret(unit) and unit == "target" end
+ns.On("UNIT_SPELLCAST_INTERRUPTED", function(unit)
+    if theirs(unit) and R.Interrupt then B.KickAnswer(R.Interrupt.Cut(GetTime())) end
+end)
+ns.On("UNIT_COMBAT", function(unit, action)
+    if theirs(unit) and R.Interrupt and ns.Str(action) then B.KickAnswer(R.Interrupt.Miss(action, GetTime())) end
+end)
 ns.On("PLAYER_SWING", function() ns.Refresh() end)
 ns.On("SPELL_UPDATE_COOLDOWN", B.Cooldowns)
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_DEAD", "PLAYER_UPDATE_RESTING" }) do

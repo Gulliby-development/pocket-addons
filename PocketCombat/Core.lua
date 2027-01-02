@@ -2,7 +2,7 @@
 -- swing and a fight timer. The class rules are in Rules\ (ns.Rules); this file feeds them the game's events.
 -- It only reads the game and draws; it never casts.
 local ADDON, ns = ...
-ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, resource = true, points = true, procs = true, missing = true,
+ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, resource = true, points = true, procs = true, missing = true, cards = true,
     copies = 3 }
 ns.KEEP = 5 -- seconds the fight's time stays after the fight
 ns.FIGHT_MAX = 3600 -- a saved fight older than this is not this fight

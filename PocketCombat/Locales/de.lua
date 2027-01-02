@@ -8,5 +8,9 @@ ns.T.de = {
     RESOURCE = "Energie",
     POINTS = "Combopunkte",
     PROCS = "Procs",
+    CARDS = "Meldungen",
+    STOPPED = "Unterbrochen",
+    MISSED = "Verfehlt",
+    LATE = "Zu spät",
     MISSING = "Fehlender Buff",
 }

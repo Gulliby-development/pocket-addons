@@ -8,5 +8,9 @@ ns.T.es = {
     RESOURCE = "Recurso",
     POINTS = "Puntos de combo",
     PROCS = "Procs",
+    CARDS = "Avisos",
+    STOPPED = "Cortado",
+    MISSED = "Fallado",
+    LATE = "Tarde",
     MISSING = "Beneficio que falta",
 }

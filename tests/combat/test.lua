@@ -166,7 +166,7 @@ do -- a character with no talent points yet has no tree: only the clock
 end
 
 do -- the switches
-    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false, resource = false, points = false, procs = false, missing = false } end)
+    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false, resource = false, points = false, procs = false, missing = false, cards = false } end)
     W.target = true
     W.Enter(true) W.Cast(20915) W.Swing(3)
     ok(next(ns.frames) == nil, "what is switched off is never built")
@@ -520,6 +520,39 @@ do -- no next-step square on a handheld (the owner's word of 2027-01-02); a save
     ok(ns.frames.next == nil and ns.Places.list.next == nil and PocketCombatDB.next == nil, "the rules' advice is not drawn")
     local x, y = ns.Places.Box("missing")
     ok(x == 623 and y == 504, "the missing buff stands right of the block again")
+end
+
+do -- the own interrupt: stopped, missed, or nothing to stop
+    local function rogue(w) w.class = "ROGUE" w.tab = 2 w.names[1766] = "Kick" w.known[1766] = true end
+    local ns = fresh(rogue)
+    UnitCastingInfo = function() return W.casts end
+    W.target = true
+    W.Enter(true)
+    W.casts = "Fireball"
+    W.Cast(1766)
+    ok(ns.frames.cards == nil, "no card before the game answers")
+    W.Fire("UNIT_SPELLCAST_INTERRUPTED", "target")
+    local c = ns.frames.cards
+    ok(c and c:IsShown() and c.text.text == "Stopped" and c.icon.tex.texture == "icon1766", "a kick that stopped the cast says so")
+    W.Run(3)
+    ok(not c:IsShown(), "the card goes after a moment")
+    W.Cast(1766)
+    W.Fire("UNIT_COMBAT", "target", "DODGE")
+    ok(c:IsShown() and c.text.text == "Missed", "a kick that was dodged is a miss")
+    W.Run(3)
+    W.casts = nil
+    W.Cast(1766) W.Run(1)
+    ok(c:IsShown() and c.text.text == "Too late", "a kick at a target that casts nothing came too late")
+    W.Run(3)
+    W.casts = W.SECRET
+    W.Cast(1766) W.Run(1)
+    ok(not c:IsShown(), "where the game hides the target's cast, nothing is claimed")
+    W.Fire("UNIT_SPELLCAST_INTERRUPTED", W.SECRET)
+    W.Fire("UNIT_COMBAT", "target", W.SECRET)
+    ok(not c:IsShown(), "hidden answers change nothing")
+    local x, y = ns.Places.Box("cards")
+    ok(x == 295 and y == 468, "the card stands left of the block, over the proc squares")
+    UnitCastingInfo = nil
 end
 
 print(("%d checks, %d failed"):format(count, fails))
