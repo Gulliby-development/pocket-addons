@@ -463,5 +463,39 @@ do -- Hammer of Wrath in the row: dim until the target is low, lit with a thick 
     ok(how.wait == true and not how.edge:IsShown(), "and dim again")
 end
 
+do -- every spell a tree names is a key of the spell list, and a tree never names one twice in a list
+    local ns = fresh()
+    local R = ns.Rules
+    local bad = {}
+    for class, def in pairs(R.CLASSES) do
+        for _, tree in ipairs(def.trees) do
+            for _, list in ipairs({ "cooldowns", "dots", "buffs", "lit", "missing" }) do
+                local seen = {}
+                for _, x in ipairs(tree[list] or {}) do
+                    local key = R.Item(x)
+                    if not R.RANKS[key] and not (type(x) == "table" and (x.up or x.known == false)) then bad[#bad + 1] = class .. " " .. tostring(tree.key) .. " " .. list .. " " .. tostring(key) end
+                    if seen[key] and list ~= "missing" then bad[#bad + 1] = class .. " twice " .. tostring(key) end
+                    seen[key] = true
+                end
+            end
+            for _, p in ipairs(tree.procs or {}) do
+                if not R.RANKS[p.buff] then bad[#bad + 1] = class .. " proc " .. tostring(p.buff) end
+            end
+        end
+    end
+    ok(#bad == 0, "every key of every tree is known: " .. table.concat(bad, ", "))
+end
+
+do -- a tank's debuffs and a rogue's Garrote show their time and never nag
+    local ns = fresh(function(w) w.class = "WARRIOR" w.tab = 3 w.names[6343] = "Thunder Clap" w.known[6343] = true end)
+    W.target = true
+    W.Enter(true)
+    local row = ns.frames.cooldowns
+    local function fx(key) for i = 1, row.effects do if row.fx[i].key == key then return row.fx[i] end end end
+    ok(fx("thunderClap") == nil, "Thunder Clap is not asked for while it is not on the enemy")
+    W.Cast(6343)
+    ok(fx("thunderClap") and fx("thunderClap").time.text == "10", "once cast, its time shows")
+end
+
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)
