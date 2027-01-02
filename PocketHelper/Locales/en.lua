@@ -219,7 +219,7 @@ ns.T.en = {
     K_SPEC = "Other spec",
     K_HEALTH = "Healing potion",
     K_MANA = "Mana potion",
-    K_KEPT = "a place kept for your macro",
+    K_FOOD = "Food and drink", K_MOUNT = "Mount", K_KEPT = "a place kept for your macro",
     -- Window
     NOW_WORN = "Worn now", NEW = "New", FROM_BAG = " from the bags", EMPTY = "empty", CLOSE = "Close", KEY_SAY = "Open the ready phrases", NOT_IN_FIGHT = "the window does not open in a fight",
     KEY_OPEN = "Open the window", KEY_SEARCH = "Search players for the group",

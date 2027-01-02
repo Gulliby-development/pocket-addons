@@ -13,12 +13,15 @@ local _, ns = ...
 -- heals with the dispel, shocks, totems, what saves your life. The orders follow Method's guides for WoW Forever and the
 -- rules of Pocket Combat.
 
-local POT, MEAL = {}, { "cannibalize" }
+--
+-- Four buttons are the same for every class and spec (owner's word of 2027-01-02), PadKeys.lua fills them: food and drink,
+-- the healing and the mana potion on the left trigger's cross, and the mount as the last one of both triggers.
+local POT, FOOD, MOUNT = {}, {}, {}
 local RACIAL = { "will", "bloodFury", "berserking", "warStomp", "stoneform", "escape", "shadowmeld", "perception" }
-local MOUNT = { "forsaken", "charger", "horse", "warhorse", "dreadsteed", "felsteed" }
--- The left trigger's cross is the same for everybody: a meal and the racial, and between them the two potions.
-local function left(x, y, b, a, second) return { MEAL, POT, second or POT, RACIAL, x, y, b, a } end
+-- The left trigger's cross: food, healing potion, mana potion (or a spell for who has no mana), and the racial below.
+local function left(x, y, b, a, second) return { FOOD, POT, second or POT, RACIAL, x, y, b, a } end
 
+ns.PadMounts = { "forsaken", "charger", "horse", "warhorse", "dreadsteed", "felsteed" } -- the best first
 ns.PadRacials = { will = 7744, cannibalize = 20577, stoneform = 20594, perception = 20600, bloodFury = 20572, berserking = 20554,
     warStomp = 20549, escape = 20589, shadowmeld = 20580 }
 
@@ -50,20 +53,20 @@ P.PALADIN = {
             R = { { "bulwark", "protection" }, { "shield", "protection" }, { "right", "justice" }, HANDS,
                 { "crusader", "justice" }, WISDOM, LIGHT, { "fury", "command" } },
             L = left(CLEANSE, { "judgement", "stun" }, { "heal" }, { "flash" }),
-            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "might", "sacrifice" }, { "righteousFury" }, { "wrath", "exorcism" }, { "stun", "swift", "exorcism" }, MOUNT },
+            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "might", "cannibalize", "sacrifice" }, { "righteousFury" }, { "wrath", "exorcism" }, { "stun", "swift", "exorcism" }, MOUNT },
             rest = { "swift", "exorcism", "protection" } },
         PALADIN_RETRIBUTION = {
             N = { { "holyStrike" }, { "judgement" }, { "consecration", "exorcism" }, { "shock", "wrath", "exorcism" } },
             R = { { "repentance", "stun" }, { "shield", "protection" }, { "crusader", "justice" }, HANDS,
                 { "right", "justice" }, WISDOM, LIGHT, { "command", "fury" } },
             L = left(CLEANSE, { "exorcism", "stun" }, { "heal" }, { "flash" }),
-            B = { { "freedom" }, { "bop" }, { "blessings", "might" }, { "bwisdom", "sacrifice" }, { "kings" }, { "wrath", "swift" }, { "stun", "protection" }, MOUNT },
+            B = { { "freedom" }, { "bop" }, { "blessings", "might" }, { "bwisdom", "cannibalize", "sacrifice" }, { "kings" }, { "wrath", "swift" }, { "stun", "protection" }, MOUNT },
             rest = { "swift", "protection" } },
         PALADIN_HOLY = {
             N = { { "flash" }, { "heal" }, { "shock", "judgement" }, { "vigil", "voice" } },
             R = { { "judgement" }, { "shield", "protection" }, { "holyStrike" }, HANDS, { "right", "justice" }, WISDOM, LIGHT, { "crusader", "justice" } },
             L = left(CLEANSE, { "stun" }, { "favor" }, { "oath" }),
-            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "sacrifice" }, { "might" }, { "voice", "consecration" }, { "redemption" }, MOUNT },
+            B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "cannibalize", "sacrifice" }, { "might" }, { "voice", "consecration" }, { "redemption" }, MOUNT },
             rest = { "consecration", "protection", "intervention" } },
     },
 }
@@ -88,20 +91,20 @@ P.WARRIOR = {
             N = { { "overpower", "rend" }, { "whirl", "thunder" }, { "execute", "sunder" }, { "mortal", "heroic" } },
             R = { { "charge" }, { "sweeping", "howl" }, { "intercept" }, { "hamstring" }, { "heroic" }, { "cleave" }, { "spear", "victory" }, { "rend" } },
             L = WAR_LEFT,
-            B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, { "thunder", "sunder" } },
-            rest = { "sunder" } },
+            B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, MOUNT },
+            rest = { "thunder", "sunder" } },
         WARRIOR_FURY = {
             N = { { "whirl", "overpower" }, { "execute", "thunder" }, { "overpower", "rend" }, { "bloodthirst", "heroic" } },
             R = { { "charge" }, { "wish", "howl" }, { "intercept" }, { "hamstring" }, { "heroic" }, { "cleave" }, { "swings", "victory" }, { "sunder" } },
             L = WAR_LEFT,
-            B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, { "howl", "thunder" } },
-            rest = { "rend" } },
+            B = { { "retaliation" }, { "wall" }, { "reckless" }, { "bzrage" }, { "taunt" }, { "disarm" }, { "fear" }, MOUNT },
+            rest = { "thunder", "rend" } },
         WARRIOR_PROTECTION = {
             N = { { "revenge", "rend" }, { "thunder" }, { "slam", "block" }, { "sunder", "heroic" } },
             R = { { "charge" }, { "wall" }, { "intercept" }, { "stand" }, { "heroic" }, { "cleave" }, { "taunt" }, { "block" } },
             L = WAR_LEFT,
-            B = { { "retaliation" }, { "mocking" }, { "reckless" }, { "challenge" }, { "disarm" }, { "blow" }, { "fear" }, { "execute", "hamstring" } },
-            rest = { "hamstring", "bzrage", "overpower" } },
+            B = { { "retaliation" }, { "mocking" }, { "reckless" }, { "challenge" }, { "disarm" }, { "blow" }, { "execute", "fear" }, MOUNT },
+            rest = { "fear", "hamstring", "bzrage", "overpower" } },
     },
 }
 
@@ -109,7 +112,7 @@ P.WARRIOR = {
 -- The traps are the four letters of the left trigger, both melee strikes stand together, and so does what is for the pet
 -- (the cross of both triggers; its orders and skills have the game's own buttons).
 local HUN_LEFT = left({ "freezing" }, { "frostTrap" }, { "immolation" }, { "explosive" })
-local HUN_BOTH = { { "call" }, { "revive" }, { "feed" }, { "mend", "dismiss" }, { "mark" }, { "volley" }, { "scatter", "wing" }, { "aspects", "hawk" } }
+local HUN_BOTH = { { "call" }, { "revive" }, { "feed" }, { "mend", "dismiss" }, { "mark" }, { "volley" }, { "aspects", "hawk" }, MOUNT }
 P.HUNTER = {
     spells = {
         mark = 1130, serpent = 1978, viper = 3034, scorpid = 3043, conc = 5116, tranq = 19801, scatter = 19503, wyvern = 19386,
@@ -120,7 +123,7 @@ P.HUNTER = {
     },
     groups = { aspects = { by = { 13165, 13163, 5118 }, "hawk", "monkey", "cheetah" } },
     stays = { [253] = true }, -- the game does not let the aspects' button go from where it is
-    rest = { "monkey", "cheetah", "wing", "viper", "disengage", "deterrence", "tranq", "flare", "distract", "scorpid", "trueshot", "scare", "dismiss", "eagle" },
+    rest = { "scatter", "wing", "monkey", "cheetah", "viper", "disengage", "deterrence", "tranq", "flare", "distract", "scorpid", "trueshot", "scare", "dismiss", "eagle" },
     plans = {
         HUNTER_BEASTMASTERY = {
             N = { { "serpent" }, { "multi", "conc" }, { "summon", "arcane" }, { "auto" } },
@@ -143,7 +146,7 @@ P.HUNTER = {
 local ROG_LEFT = left({ "sap" }, { "garrote" }, { "ambush" }, { "cheap" }, { "stealth" })
 local function rogue(n, flurry, last, more)
     return { N = n, R = { { "evasion" }, { "sprint" }, { "vanish" }, flurry, { "kick" }, { "gouge" }, { "kidney" }, last }, L = ROG_LEFT,
-        B = { { "adrenaline", "mark" }, { "cold", "prep" }, { "prep", "premed" }, { "feint" }, { "blind" }, { "distract" }, { "expose" }, { "pick" } }, rest = more }
+        B = { { "adrenaline", "mark" }, { "cold", "prep" }, { "prep", "premed" }, { "feint" }, { "blind" }, { "distract" }, { "expose" }, MOUNT }, rest = more }
 end
 P.ROGUE = {
     spells = {
@@ -153,7 +156,7 @@ P.ROGUE = {
         ghostly = 14278, hemo = 16511, premed = 14183, prep = 14185, trap = 1842,
     },
     nomana = true,
-    rest = { "feint", "rupture", "backstab", "sinister", "trap" },
+    rest = { "pick", "feint", "rupture", "backstab", "sinister", "trap" },
     plans = {
         ROGUE_ASSASSINATION = rogue({ { "slice", "gouge" }, { "shank", "rupture" }, { "evis" }, { "mutilate", "sinister" } }, { "cold", "feint" }, { "rupture", "backstab" }, { "backstab" }),
         ROGUE_COMBAT = rogue({ { "slice", "gouge" }, { "shank", "rupture" }, { "evis" }, { "sinister" } }, { "flurry", "feint" }, { "riposte", "rupture" }, { "rupture" }),
@@ -165,7 +168,7 @@ P.ROGUE = {
 -- The dispels side by side on the left trigger, Fade with Psychic Scream on the right one's cross, the heals on its letters,
 -- and all the buffs on the cross of both.
 local HEAL = { "greater", "heal", "lesser" }
-local function priest(x, last) return { { "fort" }, { "spirit" }, { "inner" }, { "sprot" }, { "shackle" }, x, { "shoot" }, last } end
+local function priest(x) return { { "fort" }, { "spirit" }, { "inner" }, { "sprot" }, { "shoot" }, x, { "res" }, MOUNT } end
 P.PRIEST = {
     spells = {
         flash = 2061, lesser = 2050, heal = 2054, greater = 2060, renew = 139, shield = 17, penance = 402174, dispel = 527, abolish = 552, cure = 528,
@@ -175,23 +178,23 @@ P.PRIEST = {
         poh = 596, nova = 15237, well = 724, fade = 586, scream = 8122, sacrifice = 1277324, flashbang = 1277455, form = 15473, inner = 588,
         desperate = 19236, soothe = 453, control = 605, vision = 2096,
     },
-    rest = { "infusion", "focus", "shield", "renew", "blast", "fire", "pain", "smite", "silence", "ward", "plan", "pfort", "pspirit", "pprot", "burn", "flashbang", "levitate", "control", "soothe", "vision" },
+    rest = { "shackle", "infusion", "focus", "shield", "renew", "blast", "fire", "pain", "smite", "silence", "ward", "plan", "pfort", "pspirit", "pprot", "burn", "flashbang", "levitate", "control", "soothe", "vision" },
     plans = {
         PRIEST_DISCIPLINE = {
             N = { { "shield" }, { "penance", "renew" }, HEAL, { "flash", "smite" } },
             R = { { "fade" }, { "scream" }, { "infusion", "focus" }, { "desperate", "chastise" }, { "renew" }, { "mending", "grace" }, { "nova", "fire" }, { "poh" } },
             L = left({ "dispel" }, { "abolish", "cure" }, { "pain" }, { "smite" }),
-            B = priest({ "ward" }, { "res" }), rest = {} },
+            B = priest({ "ward" }), rest = {} },
         PRIEST_HOLY = {
             N = { { "renew" }, { "mending", "shield" }, HEAL, { "flash", "smite" } },
             R = { { "fade" }, { "scream" }, { "well", "focus" }, { "desperate", "chastise" }, { "shield" }, { "grace", "fire" }, { "nova", "blast" }, { "poh" } },
             L = left({ "dispel" }, { "abolish", "cure" }, { "pain" }, { "smite" }),
-            B = priest({ "ward" }, { "res" }), rest = {} },
+            B = priest({ "ward" }), rest = {} },
         PRIEST_SHADOW = {
             N = { { "pain" }, { "blast" }, { "death", "plague" }, { "flay", "smite" } },
             R = { { "fade" }, { "scream" }, { "sacrifice", "focus" }, { "desperate", "renew" }, { "plague", "fire" }, { "embrace" }, { "silence" }, { "shield" } },
             L = left({ "dispel" }, { "abolish", "cure" }, HEAL, { "flash" }),
-            B = priest({ "form", "ward" }, { "res" }), rest = { "renew" } },
+            B = priest({ "form", "ward" }), rest = { "renew" } },
     },
 }
 
@@ -200,7 +203,7 @@ P.PRIEST = {
 -- The shocks are side by side, both cures with both heals on the left trigger's letters, shield and weapon on the right cross.
 local SHA_LEFT = left({ "poison" }, { "disease" }, { "wave" }, { "lesser" })
 local SHIELD_L, SHIELD_W = { "lightning", "water" }, { "water", "lightning" }
-local function totems(last) return { { "strength", "stoneskin" }, { "windfury", "grace" }, { "mana", "healing" }, { "searing", "magma" }, { "grounding" }, { "tremor" }, { "earthbind" }, last } end
+local function totems(last) return { { "strength", "stoneskin" }, { "windfury", "grace" }, { "mana", "healing" }, { "searing", "magma" }, { "grounding" }, { "tremor" }, last or { "earthbind" }, MOUNT } end
 P.SHAMAN = {
     spells = {
         wave = 331, lesser = 8004, chain = 1064, riptide = 408521, poison = 526, disease = 2870, walk = 546, breath = 131, res = 2008, flame = 8050,
@@ -210,16 +213,16 @@ P.SHAMAN = {
         call = 66842, recall = 36936, tcall = 437009, lightning = 324, water = 408510, rock = 8017, tongue = 8024, frostWeapon = 8033, wfWeapon = 8232,
         wolf = 2645, far = 6196,
     },
-    rest = { "recall", "purge", "magma", "stoneskin", "claw", "healing", "grace", "tongueTotem", "cleansing", "diseaseTotem", "res", "tcall", "windwall", "frost", "walk", "breath", "far", "wfWeapon", "tongue" },
+    rest = { "purge", "earthbind", "recall", "magma", "stoneskin", "claw", "healing", "grace", "tongueTotem", "cleansing", "diseaseTotem", "res", "tcall", "windwall", "frost", "walk", "breath", "far", "wfWeapon", "tongue" },
     plans = {
         SHAMAN_ELEMENTAL = {
             N = { { "flame", "earth" }, { "cl", "earth" }, { "call", "searing" }, { "bolt" } },
             R = { SHIELD_W, { "wolf" }, { "mastery", "ns" }, { "tongue", "rock" }, { "earth" }, { "frost" }, { "nova" }, { "magma" } },
-            L = SHA_LEFT, B = totems({ "purge" }), rest = {} },
+            L = SHA_LEFT, B = totems(), rest = {} },
         SHAMAN_ENHANCEMENT = {
             N = { { "flame", "earth" }, { "nova", "searing" }, { "call", "searing" }, { "storm", "bolt" } },
             R = { SHIELD_L, { "wolf" }, { "farseer", "recall" }, { "wfWeapon", "rock" }, { "earth" }, { "frost" }, { "cl", "magma" }, { "bolt" } },
-            L = SHA_LEFT, B = totems({ "purge" }), rest = {} },
+            L = SHA_LEFT, B = totems(), rest = {} },
         SHAMAN_RESTORATION = {
             N = { { "riptide", "flame" }, { "chain", "earth" }, { "wave" }, { "lesser", "bolt" } },
             R = { SHIELD_W, { "wolf" }, { "tide", "recall" }, { "ns", "rock" }, { "earth" }, { "frost" }, { "call" }, { "flame" } },
@@ -232,7 +235,7 @@ P.SHAMAN = {
 -- spec but for the long cooldown), the buffs on the cross of both and what is conjured beside them.
 local GEM, ARMOR = { "ruby", "citrine", "jade", "agate" }, { "mageArmor", "ice", "frostArmor" }
 local MAG_LEFT = left({ "counter" }, { "poly" }, { "decurse" }, { "evocation" })
-local function mage(armor, long) return { { "intellect" }, armor or ARMOR, { "fireWard" }, long or { "frostWard" }, GEM, { "drink" }, { "food" }, { "teleports", "slow" } } end
+local function mage(armor, long) return { { "intellect" }, armor or ARMOR, { "teleports", "slow" }, long or { "fireWard" }, GEM, { "drink" }, { "food" }, MOUNT } end
 P.MAGE = {
     spells = {
         frostbolt = 116, fireball = 133, blast = 2136, scorch = 2948, missiles = 5143, ablast = 400574, awrath = 1326079, ffb = 401502, lance = 1312002,
@@ -242,7 +245,7 @@ P.MAGE = {
         frostArmor = 168, ice = 7302, mageArmor = 6117, agate = 759, jade = 3552, citrine = 10053, ruby = 10054, food = 587, drink = 5504, shoot = 5019,
     },
     groups = { teleports = { by = { 3561, 3562, 3563, 3565, 3566, 3567 } }, portals = { by = { 10059, 11416, 11417, 11418, 11419, 11420 } } },
-    rest = { "shoot", "portals", "slow", "mshield", "scorch", "missiles", "fireball", "frostbolt", "brilliance", "dampen", "amplify" },
+    rest = { "frostWard", "shoot", "portals", "slow", "mshield", "scorch", "missiles", "fireball", "frostbolt", "brilliance", "dampen", "amplify" },
     plans = {
         MAGE_FROST = {
             N = { { "nova" }, { "cone", "blast" }, { "lance", "blast" }, { "frostbolt", "fireball" } },
@@ -255,7 +258,7 @@ P.MAGE = {
         MAGE_ARCANE = {
             N = { { "blast" }, { "missiles" }, { "awrath", "scorch" }, { "ablast", "frostbolt", "fireball" } },
             R = { { "blink" }, { "block", "mshield" }, { "power", "mshield" }, { "nova" }, { "cone" }, { "aoe" }, { "blizzard" }, { "strike" } },
-            L = MAG_LEFT, B = mage(nil, { "pom", "frostWard" }), rest = { "frostWard" } },
+            L = MAG_LEFT, B = mage(nil, { "pom", "fireWard" }), rest = { "fireWard" } },
     },
 }
 
@@ -297,7 +300,7 @@ P.WARLOCK = {
 -- One row of buttons serves every form, and the forms have the game's own button. Both cures with both heals are the left
 -- trigger's letters, and the kit of the other form is the cross of both.
 local DRU_LEFT = left({ "poison", "cpoison" }, { "curse" }, { "regrowth", "touch" }, { "rejuv" })
-local function druid(cross, y, b) return { cross[1], cross[2], cross[3], cross[4], { "markWild" }, y or { "thorns" }, b or { "roots" }, { "rebirth", "revive" } } end
+local function druid(cross) return { cross[1], cross[2], cross[3], cross[4], { "markWild" }, { "thorns" }, { "rebirth", "revive" }, MOUNT } end
 local BEAR = { { "growl" }, { "swipe" }, { "bash" }, { "maul" } }
 local CAT = { { "rake" }, { "rip" }, { "bite" }, { "shred", "claw" } }
 local CHARGE, FAERIE = { "charge", "bearCharge" }, { "feralFire", "faerie" }
@@ -311,7 +314,7 @@ P.DRUID = {
         tiger = 5217, barkskin = 22812, frenzied = 22842, challenge = 5209, cower = 8998, soothe = 2908, grasp = 16689,
     },
     own = { flyout = 262, spells = { 768, 5487, 9634, 783, 1066, 24858 } },
-    rest = { "prowl", "dash", "roots", "innervate", "touch", "moonfire", "wrath", "demo", "enrage", "frenzied", "tiger", "faerie", "hibernate", "challenge", "gift", "grasp", "cower", "soothe", "tranquility" },
+    rest = { "roots", "prowl", "dash", "innervate", "touch", "moonfire", "wrath", "demo", "enrage", "frenzied", "tiger", "faerie", "hibernate", "challenge", "gift", "grasp", "cower", "soothe", "tranquility" },
     plans = {
         DRUID_FERALDPS = {
             N = { { "rake", "moonfire" }, { "rip" }, { "bite" }, { "shred", "claw", "wrath" } },
@@ -324,10 +327,10 @@ P.DRUID = {
         DRUID_BALANCE = {
             N = { { "moonfire" }, { "swarm", "faerie" }, { "star" }, { "wrath" } },
             R = { { "grasp" }, { "barkskin" }, { "innervate" }, { "ns", "touch" }, { "roots" }, { "hibernate" }, { "faerie" }, { "hurricane" } },
-            L = DRU_LEFT, B = druid({ { "prowl" }, { "dash" }, { "bash" }, { "touch" } }, nil, { "tranquility" }), rest = {} },
+            L = DRU_LEFT, B = druid({ { "prowl" }, { "dash" }, { "bash" }, { "touch" } }), rest = { "tranquility" } },
         DRUID_RESTORATION = {
             N = { { "rejuv" }, { "growth", "moonfire" }, { "touch" }, { "regrowth", "wrath" } },
             R = { { "ns", "grasp" }, { "barkskin" }, { "innervate" }, { "tranquility" }, { "swift", "faerie" }, { "swarm", "hurricane" }, { "moonfire" }, { "wrath" } },
-            L = left({ "poison", "cpoison" }, { "curse" }, { "roots" }, { "hibernate" }), B = druid({ { "prowl" }, { "dash" }, { "bash" }, { "growl" } }, nil, { "gift", "faerie" }), rest = {} },
+            L = left({ "poison", "cpoison" }, { "curse" }, { "roots" }, { "hibernate" }), B = druid({ { "prowl" }, { "dash" }, { "bash" }, { "growl" } }), rest = { "gift", "faerie" } },
     },
 }

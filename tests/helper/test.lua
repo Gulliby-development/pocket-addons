@@ -948,14 +948,14 @@ do
     bars[522], bars[523], bars[524], bars[527], bars[528] = { "macro", 1, "Mount" }, { "macro", 3, "Potion" }, { "macro", 4, "Mana Potion" }, { "macro", 2, "ddd" }, { "companion", 77, nil, C_Spell.GetSpellTexture(1279399) }
     P.mounts = { [1279399] = 77 }
     before = copy(bars) K.Apply()
-    ok(bars[506][3] == "Potion" and bars[507][3] == "Mana Potion" and on(K, "L", 1) == "Cannibalize" and on(K, "L", 4) == "Will of the Forsaken", "the potions by their names, the racials together")
+    ok(bars[506][3] == "Potion" and bars[507][3] == "Mana Potion" and bars[505][3] == "Eat & Drink" and on(K, "L", 4) == "Will of the Forsaken" and on(K, "B", 4) == "Cannibalize", "food, the potions by their names, the racial")
     ok(on(K, "B", 1) == "Blessing of Freedom" and on(K, "B", 2) == "Blessing of Protection" and bars[523][1] == "flyout" and bars[523][2] == 264, "the blessings are all there")
     local horses, lost = 0, { ["PolestarTarget"] = true, ["Mount"] = true, ["Eat & Drink"] = true }
     for a, b in pairs(bars) do
         if b[1] == "companion" or b[1] == "summonmount" or b[2] == 1279399 or b[3] == "ddd" then horses = horses + 1 ok(a == 528, "the horse has its place: " .. a) end
         if b[3] then lost[b[3]] = nil end
     end
-    ok(horses == 1 and not next(lost), "one horse of the class, and his other macros are on the bars") ok(bars[524][3] == "PolestarTarget", "what aims stays near")
+    ok(horses == 1 and not next(lost), "one horse of the class, and his other macros are on the bars") ok(on(K, "N", 1) == "Holy Shield", "and the plan stands")
     for _, p in ipairs(K.Plan()) do ok(not p.change, "nothing left to change: " .. p.name) end
     K.Undo() ok(alike(before, bars), "back as it was, the twins too") P.mounts = nil
     -- a low level: no gaps among the good buttons, and every macro he can have
@@ -974,6 +974,17 @@ do
         for _, b in pairs(before) do ok(b[1] ~= "macro" or mine[b[2]], "a macro is lost") end
         K.Undo() ok(alike(before, bars), "back as it was, round " .. round)
     end
+    -- the same four buttons for every class and spec: food, both potions, the mount
+    for class, info in pairs(ns.Classes) do for _, spec in ipairs({ info.tabs[1], info.tabs[2], info.tabs[3], info.extra }) do
+        fresh() P.Install(W, P.Learn(ns.PadPlans, ns.PadRacials, class), class) ns = W.Load() ns.cdb.spec = spec K, bars = ns.PadKeys, P.bars
+        P.macros = { [1] = { "Mount", 1, "/cast Blue Skeletal Horse" }, [2] = { "Eat & Drink", 1, "/use item:1645" }, [3] = { "Potion", 1, "/use item:929" }, [4] = { "Mana Potion", 1, "/use item:2455" } }
+        bars[501], bars[520] = { "macro", 3, "Potion" }, { "macro", 2, "Eat & Drink" }
+        K.Apply() local nomana = ns.PadPlans[class].nomana
+        ok(bars[505][3] == "Eat & Drink" and bars[506][3] == "Potion" and (nomana and bars[507][1] == "spell" or not nomana and bars[507][3] == "Mana Potion"), spec .. ": food and potions in their places")
+local racial for _, id in pairs(ns.PadRacials) do racial = racial or id == bars[508][2] end
+        ok((bars[528][3] == "Mount" or ns.PadPlans[class].mounts and bars[528][2] == 1279399) and racial, spec .. ": the mount and the racial")
+        K.Undo() ok(bars[501][3] == "Potion" and not bars[528], spec .. ": back")
+    end end
     -- two sets of talents: the one that is on counts; the game's own call tells of the first
     fresh() P.Install(W) W.tab, W.group, W.sets = 3, 2, { { 0, 5, 31 }, { 2, 32, 0 } } ns = W.Load() ns.cdb.spec = "AUTO"
     ok(ns.PadKeys.Spec() == "PALADIN_PROTECTION" and select(2, ns.Spec()) == "PALADIN_PROTECTION", "the second set is on") W.group = 1 ok(ns.PadKeys.Spec() == "PALADIN_RETRIBUTION", "the first again")
@@ -1007,7 +1018,7 @@ do
             K.Apply()
             for a = 501, 528 do
                 local b = bars[a]
-                ok(b or a == 506 or a == 507 and not d.nomana, spec .. ": an empty button " .. a)
+                ok(b or a == 506 or a == 528 or a == 507 and not d.nomana, spec .. ": an empty button " .. a)
                 ok(not b or b[1] == "macro" or not mine[b[2]] and not seen[b[2]], spec .. ": twice, or a form, on " .. a) if b then seen[b[2]] = true end
             end
             for a = 529, 584 do if bars[a] then seen[bars[a][2]] = true end end ok(bars[501][1] == "spell" and seen[7], spec .. ": his macro left the best button") K.List() K.Status()
@@ -1029,7 +1040,7 @@ do
     local function class(name, spec) fresh() P.Install(W, P.Learn(plans, racials, name), name) ns = W.Load() ns.cdb.spec = spec K, bars = ns.PadKeys, P.bars end
     class("HUNTER", "HUNTER_SURVIVAL") P.Flyout(253, "Aspects", { 13165, 13163, 5118 }) bars[501] = { "flyout", 253 } K.Apply()
     ok(bars[501][2] == 253, "the aspects stay") for _, b in pairs(bars) do ok(b[1] ~= "spell" or b[2] ~= 13165 and b[2] ~= 5118, "no single aspect") end K.Undo() ok(bars[501][2] == 253, "still")
-    bars[501] = nil K.Apply() ok(bars[528][1] == "flyout", "or they get their place") K.Undo()
+    bars[501] = nil K.Apply() ok(bars[527][1] == "flyout", "or they get their place") K.Undo()
     class("WARRIOR", "WARRIOR_ARMS") P.macros = { [121] = { "HP", 1, "/use item:929" }, [122] = { "MP", 1, "/use item:2455" } } K.Apply()
     ok(bars[506][1] == "macro" and bars[507][1] == "spell", "one potion for a warrior") K.Undo()
     -- a stance with a row of its own in place of the left trigger's: that row is filled, the one under it left alone
