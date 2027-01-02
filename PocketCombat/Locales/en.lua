@@ -8,5 +8,6 @@ ns.T.en = {
     RESOURCE = "Power",
     POINTS = "Combo points",
     PROCS = "Procs",
+    NEXT = "Next step",
     MISSING = "Missing buff",
 }

@@ -10,7 +10,7 @@
 ## Notes-ptBR: O que uma luta pede numa tela pequena, para cada classe: recargas, seus efeitos, recurso, golpe, procs e relógio da luta.
 ## Notes-zhCN: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
 ## Notes-zhTW: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
-## Version: 0.2.7
+## Version: 0.2.8
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketCombat\icon
 ## OptionalDeps: PocketGUI
