@@ -48,6 +48,26 @@ local function icon(parent, size)
     b.cd:SetAllPoints(b.tex)
     return b
 end
+-- A thick gold edge over the icon and its sweep: "press this now"
+local function edge(b, on)
+    if not on then if b.edge then b.edge:Hide() end return end
+    if not b.edge then
+        local f = CreateFrame("Frame", nil, b)
+        f:SetAllPoints()
+        if f.SetFrameLevel and b.cd.GetFrameLevel then f:SetFrameLevel((b.cd:GetFrameLevel() or 0) + 3) end
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = f:CreateTexture(nil, "OVERLAY")
+            t:SetColorTexture(1, .82, 0, 1)
+            if side == "TOP" or side == "BOTTOM" then
+                t:SetPoint(side .. "LEFT") t:SetPoint(side .. "RIGHT") t:SetHeight(2)
+            else
+                t:SetPoint("TOP" .. side) t:SetPoint("BOTTOM" .. side) t:SetWidth(2)
+            end
+        end
+        b.edge = f
+    end
+    b.edge:Show()
+end
 local function put(b, parent, x)
     if b.x == x then return end
     b.x = x
@@ -161,7 +181,20 @@ function B.Known(out, room)
         for _, c in ipairs(out.cooldowns or {}) do add(G.Rank(c.key) or nil, c.key, c.lit) end
     end
     -- the room that is left, and a character without a tree: the class's own list
-    for _, id in ipairs(B.SPELLS[ns.Class() or ""] or {}) do add(ns.KnownSpell(id)) end
+    for _, id in ipairs(B.SPELLS[ns.Class() or ""] or {}) do
+        local keys = R.KeysOf(id)
+        add(ns.KnownSpell(id), keys and keys[1])
+    end
+    -- a spell that waits for its moment (Hammer of Wrath under a fifth of the target's health): dim until then,
+    -- lit when the game says it can be used
+    if out then
+        local now, waits = {}, {}
+        for _, l in ipairs(out.lit or {}) do now[l.key] = true end
+        for _, x in ipairs(out.tree and out.tree.lit or {}) do waits[(R.Item(x))] = true end
+        for _, c in ipairs(list) do
+            if c.key and waits[c.key] then c.lit, c.wait = now[c.key] == true, now[c.key] ~= true end
+        end
+    end
     return list
 end
 local row
@@ -230,6 +263,13 @@ function B.FillRow(out)
         if b.lit ~= c.lit then
             b.lit = c.lit
             if c.lit then b.back:SetColorTexture(1, .82, 0, 1) else b.back:SetColorTexture(0, 0, 0, .6) end
+            edge(b, c.lit)
+        end
+        local wait = c.wait == true
+        if b.wait ~= wait then
+            b.wait = wait
+            b:SetAlpha(wait and .4 or 1)
+            b.tex:SetDesaturated(wait)
         end
         b:Show()
         x = x + step

@@ -91,7 +91,7 @@ Every action has its own switch, and one button pauses them all.
 The newest of the four. It puts what you need in a fight in the middle of the screen, around the cast bar, so your eyes stay where the fight is. It knows all nine classes and each talent tree.
 
 - **Fight timer.** How long the fight lasts. It stays a few seconds after the fight.
-- **Cooldowns.** A row of small icons with your tree's main spells, six at most. The game itself draws the dark sweep on them, and a gold edge marks one that is worth pressing now.
+- **Cooldowns.** A row of small icons with your tree's main spells, six at most. The game itself draws the dark sweep on them, and a gold edge marks one that is worth pressing now. A spell that waits for its moment, such as Hammer of Wrath under a fifth of the target's health, is dim until then.
 - **Your own effects.** In the same row: what you keep on the enemy or on yourself, with its seconds. The last three seconds are red, and an effect that is gone is a dim square. A hunter's hawks stand there too, each with the seconds it still flies.
 - **Power and combo points.** A thin bar for your mana, rage or energy, and one for the combo points of a rogue or a cat.
 - **Swing bar.** Fills with each swing of your weapon or each shot, for the trees that fight that way.
