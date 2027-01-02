@@ -146,6 +146,13 @@ end
 -- game can draw
 function B.Effects(out, now)
     local list = {}
+    -- a big defensive that runs comes first of all: its seconds, red shortly before it ends
+    if R.Tank then
+        local ok, running = pcall(R.Tank.Now, now or GetTime())
+        for _, t in ipairs(ok and type(running) == "table" and running or {}) do
+            if #list < B.FX then list[#list + 1] = { key = t.key, state = t.warn and "low" or "up", left = t.left } end
+        end
+    end
     -- a hunter's hawks first: each with the seconds it still flies, by our own clock from the cast
     if out and out.tree and out.tree.hawks and R.Hawks then
         local ok, hawks = pcall(R.Hawks, now or GetTime())
