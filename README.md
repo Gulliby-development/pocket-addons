@@ -97,7 +97,7 @@ The newest of the four. It puts what you need in a fight in the middle of the sc
 - **Swing bar.** Fills with each swing of your weapon or each shot, for the trees that fight that way.
 - **Procs.** Squares left of the cast bar: a buff that came by chance, or a spell you can only use right now.
 - **Something is missing.** A red square right of the cast bar when a buff you should have is not up, such as a paladin's seal.
-- **A paladin's seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep. For Retribution and Protection the number on it counts the swings under it: in WoW Forever each one leaves a copy of the seal. At 3 the number turns green: time for the next seal.
+- **A paladin's seal.** The first icon of the row is the seal that is up, with its 30 seconds as a sweep. With Unsealed Wrath, the last talent of Retribution, the number on it counts the swings under it: each one leaves a copy of the seal. At 3 the number turns green: time for the next seal. Without that talent there is no number.
 
 It shows with an enemy as your target and in a fight, and hides after it. With Pocket GUI you move its plates in **Setup** like every other frame.
 
