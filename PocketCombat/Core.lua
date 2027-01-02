@@ -2,7 +2,7 @@
 -- swing and a fight timer. The class rules are in Rules\ (ns.Rules); this file feeds them the game's events.
 -- It only reads the game and draws; it never casts.
 local ADDON, ns = ...
-ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, resource = true, points = true, procs = true, missing = true, next = true,
+ns.DEFAULTS = { cooldowns = true, swing = true, timer = true, resource = true, points = true, procs = true, missing = true,
     copies = 3 }
 ns.KEEP = 5 -- seconds the fight's time stays after the fight
 ns.FIGHT_MAX = 3600 -- a saved fight older than this is not this fight
@@ -26,6 +26,7 @@ function ns.Mend(db)
     if type(db.fight) ~= "table" or not ns.Num(db.fight.at) then db.fight = nil end
     if type(db.errors) ~= "table" then db.errors = {} end
     if type(db.last) ~= "table" then db.last = nil end
+    db.next = nil -- the next-step square of 0.2.8 is gone (the owner's word: not on a handheld)
     for i = #db.errors, 1, -1 do
         local e = db.errors[i]
         if type(e) ~= "table" or type(e.text) ~= "string" or not ns.Num(e.n) then table.remove(db.errors, i) end

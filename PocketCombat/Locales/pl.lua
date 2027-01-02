@@ -8,6 +8,5 @@ ns.T.pl = {
     RESOURCE = "Zasób",
     POINTS = "Punkty kombinacji",
     PROCS = "Procy",
-    NEXT = "Następny krok",
     MISSING = "Brakujący buff",
 }

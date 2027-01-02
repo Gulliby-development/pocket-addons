@@ -28,6 +28,7 @@ What a fight needs on the screen: plates that only read the game and draw, never
 - A class's plate shows only for that class, and a tree's only with that tree (`P.There`): a new plate gets its row in `P.list`, its case there, a title in all eight languages and a case in the places and guest tests.
 - A class's spells are keys of `R.RANKS`, rank 1 first; the rank the character has is found by the spell's name (`R.Game.Rank`, `ns.KnownSpell`).
 - The tree is the one of the talents that are on now (`ns.ActiveTab`: the active set's own points, as the game's talent window counts them; a second set of talents is common). Each plate is drawn in its own `ns.Try`: a fault goes to `PocketCombatDB.errors` (`ns.Fail`, newest first, at most `ns.ERRORS_MAX`) and never hides another plate, and `PocketCombatDB.last` is a note of the last fight (tab, tree, swings told, plates shown, screen). A handheld has no error window: read these two after a report. A new plate gets its own `ns.Try` in `ns.Refresh`.
+- The rules' `next` (the spell to press now) is never drawn here: the owner's word of 2027-01-02, not on a handheld. Gulli Combat may show it.
 - It has no window and no slash command yet. A setting gets its switch with the first settings page, never a slash command.
 
 ## Pad buttons (Pocket Helper)

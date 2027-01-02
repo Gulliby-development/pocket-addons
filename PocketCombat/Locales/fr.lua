@@ -8,6 +8,5 @@ ns.T.fr = {
     RESOURCE = "Ressource",
     POINTS = "Points de combo",
     PROCS = "Procs",
-    NEXT = "Étape suivante",
     MISSING = "Amélioration manquante",
 }

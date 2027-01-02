@@ -166,7 +166,7 @@ do -- a character with no talent points yet has no tree: only the clock
 end
 
 do -- the switches
-    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false, resource = false, points = false, procs = false, missing = false, next = false } end)
+    local ns = fresh(function() PocketCombatDB = { timer = false, cooldowns = false, swing = false, resource = false, points = false, procs = false, missing = false } end)
     W.target = true
     W.Enter(true) W.Cast(20915) W.Swing(3)
     ok(next(ns.frames) == nil, "what is switched off is never built")
@@ -349,7 +349,7 @@ do -- the new plates: their places and Pocket GUI's setup
     x, y, w = P.Box("procs")
     ok(x + w == 401 and y == 504, "the proc squares end left of the block")
     x, y = P.Box("missing")
-    ok(x == 659 and y == 504, "the missing buff stands right of it")
+    ok(x == 623 and y == 504, "the missing buff stands right of it")
     ok(got["PocketCombat:points"].box() ~= nil and got["PocketCombat:resource"].title == "Power", "a rogue's plates join the setup")
     ns = fresh(function(w) PocketGUI = { api = 1, Place = function(t) got[t.key] = t end } end)
     ok(got["PocketCombat:points"].box() == nil and got["PocketCombat:resource"].box() ~= nil, "a paladin has the mana and no points")
@@ -513,25 +513,13 @@ do -- a tank's big defensive runs in the row by our own clock
     ok(#ns.Rules.Tank.Now(W.now) == 0, "death ends it")
 end
 
-do -- the next step: what the tree's order says to press now
-    local ns = fresh(function(w) w.known[10333] = true end)
+do -- no next-step square on a handheld (the owner's word of 2027-01-02); a save of 0.2.8 loses its switch
+    local ns = fresh(function(w) w.known[10333] = true PocketCombatDB = { next = true } end)
     W.target = true
     W.Enter(true)
-    local n = ns.frames.next
-    ok(n and n:IsShown() and n.icon.key == "sealOfCommand" and n.icon.tex.texture == "icon20915", "without a seal the next step is the seal")
-    W.Cast(20915)
-    W.Run(.3)
-    ok(n.icon.key == "holyStrike" and n.icon.hold == false and n.icon.edge:IsShown(), "then the attack that is ready, with its edge")
-    W.Cast(10333)
-    W.Run(.3)
-    ok(n.icon.key == "judgement" and n.icon.hold == true and n.icon.alpha == .45, "a step only waited for is dim")
-    local x, y = ns.Places.Box("next")
-    ok(x == 623 and y == 504, "it stands right of the block")
-    W.Enter(false) W.target = false W.Run(6)
-    ok(not n:IsShown(), "and goes after the fight")
-    ns = fresh(function(w) w.class = "WARRIOR" w.tab = 0 end)
-    W.target = true W.Enter(true)
-    ok(ns.frames.next == nil, "no tree, no next step")
+    ok(ns.frames.next == nil and ns.Places.list.next == nil and PocketCombatDB.next == nil, "the rules' advice is not drawn")
+    local x, y = ns.Places.Box("missing")
+    ok(x == 623 and y == 504, "the missing buff stands right of the block again")
 end
 
 print(("%d checks, %d failed"):format(count, fails))
