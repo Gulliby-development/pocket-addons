@@ -211,6 +211,7 @@ ns.T.de = {
     K_NO_PAD = "Tasten lassen sich nur in der Gamepad-Oberfläche des Spiels belegen",
     K_STATUS = "%s, Leistenseite %d. Zu ändernde Tasten: %d",
     K_MISSED = ". Zauber ohne Platz: %d",
+    K_STANCE = "%s: eigene Tasten je Haltung oder Gestalt, in jeder einmal belegen",
     K_APPLY = "Belegen",
     K_UNDO = "Zurück",
     K_SPEC = "Andere Skillung",

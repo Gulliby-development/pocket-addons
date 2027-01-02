@@ -18,70 +18,47 @@ local function page()
     local ok, n = pcall(function() return unit:GetCurrentPage() end)
     return ok and type(n) == "number" and n >= 1 and n <= 3 and n or 1
 end
+-- A class with stances or forms can have a row of its own for each of them, in place of one layer of a page (the game's
+-- setting GamepadStanceBarOverride: 2 to 4 are left, right and both of page 1, 5 on the four of page 2, then of page 3).
+local ROWS = { [2] = { "L", 1 }, [3] = { "R", 1 }, [4] = { "B", 1 }, [5] = { "N", 2 }, [6] = { "L", 2 }, [7] = { "R", 2 }, [8] = { "B", 2 },
+    [9] = { "N", 3 }, [10] = { "L", 3 }, [11] = { "R", 3 }, [12] = { "B", 3 } }
+-- The layer of this page that is the stance's own now, and its first action.
+function K.Stance(onPage)
+    local G = C_GamepadUI
+    local first = G and G.GetFirstGamepadActionBarStorageSlotIndexForActiveStance and G.GetFirstGamepadActionBarStorageSlotIndexForActiveStance()
+    local row = first and ROWS[tonumber(GetCVar and GetCVar("GamepadStanceBarOverride") or "") or 0]
+    if row and row[2] == onPage then return row[1], first end
+end
 -- The action behind a button, as the game counts it; nil for the four it keeps.
 function K.Slot(layer, button, onPage)
     local G = C_GamepadUI
     local first = G and G.GetFirstGamepadActionStorageSlotIndex and G.GetFirstGamepadActionStorageSlotIndex()
     local at = FIRST[layer] + button - 1
     if not first or layer == "N" and button > 4 then return nil end
+    local own, from = K.Stance(onPage)
+    if own == layer then return from + button - 1 end
     return first + (onPage - 1) * (PER_PAGE - OWN) + at - 1 - (at > 4 and OWN or 0)
 end
 
----- What goes where -----------------------------------------------------------------------------------
--- Any rank's id names a spell. A button has its first choice and what stands in for it while that one is not learned.
-local S = {
-    holyStrike = 679, hammer = 407632, judgement = 20271, swift = 1310994, consecration = 26573, holyShield = 20925,
-    exorcism = 879, wrath = 24275, holyWrath = 2812, shock = 20473, favor = 20216, vigil = 1310911, oath = 1328548, voice = 1310897,
-    fury = 1311649, wisdom = 20166, light = 20165, command = 20375, right = 21084, crusader = 21082, justice = 20164,
-    righteousFury = 25780, bulwark = 1311015, shield = 642, protection = 498, hands = 633, stun = 853, repentance = 20066,
-    flash = 19750, heal = 635, cleanse = 4987, purify = 1152, redemption = 7328, turn = 2878, intervention = 19752, sense = 5502,
-    might = 19740, bwisdom = 19742, kings = 20217, sanctuary = 20911, salvation = 1038, blight = 19977, freedom = 1044, bop = 1022, sacrifice = 6940,
-    retribution = 7294, devotion = 465, concentration = 19746, shadow = 19876, frost = 19888, fire = 19891,
-    charger = 23214, forsaken = 1296534, warhorse = 13819, horse = 1279399,
-    will = 7744, cannibalize = 20577, stoneform = 20594, perception = 20600,
-}
-local MOUNT, HORSE = { "forsaken", "charger", "horse", "warhorse" }, { forsaken = true, charger = true, horse = true, warhorse = true }
-local RACIAL, MEAL = { "will", "stoneform", "perception" }, { "cannibalize" }
--- Seals stand together, in every spec on the same place: the four letters of the right trigger, a fifth on the cross right
--- beside them. Auras are on no button: the game has a bar of its own for them, and one found on a button goes.
--- The left trigger's cross keeps two places for the macros of a healing and a mana potion (POTS).
-local SEAL = { fury = true, wisdom = true, light = true, command = true, right = true, crusader = true, justice = true }
-local POTS, POT = { health = { 2, 3, 4, 1 }, mana = { 3, 4, 1, 2 } }, {}
--- What is alike stands side by side: the racials on the same cross, both heals with the dispel on the left trigger's letters,
--- Divine Shield and Lay on Hands on the right trigger's cross, the blessings on the cross of both triggers.
-local WISDOM, LIGHT, CLEANSE, HANDS = { "wisdom" }, { "light" }, { "cleanse", "purify" }, { "hands" }
-local PLANS = {
-    PALADIN_PROTECTION = {
-        N = { { "holyShield", "judgement" }, { "consecration", "exorcism" }, { "hammer", "judgement", "swift" }, { "holyStrike" } },
-        R = { { "bulwark", "protection" }, { "shield", "protection" }, { "right", "justice" }, HANDS,
-            { "crusader", "justice" }, WISDOM, LIGHT, { "fury", "command" } },
-        L = { MEAL, POT, POT, RACIAL, CLEANSE, { "judgement", "stun" }, { "heal" }, { "flash" } },
-        B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "might", "sacrifice" }, { "righteousFury" }, { "wrath", "exorcism" }, { "stun", "swift", "exorcism" }, MOUNT },
-        rest = { "swift", "exorcism", "protection" } },
-    PALADIN_RETRIBUTION = {
-        N = { { "holyStrike" }, { "judgement" }, { "consecration", "exorcism" }, { "shock", "wrath", "exorcism" } },
-        R = { { "repentance", "stun" }, { "shield", "protection" }, { "crusader", "justice" }, HANDS,
-            { "right", "justice" }, WISDOM, LIGHT, { "command", "fury" } },
-        L = { MEAL, POT, POT, RACIAL, CLEANSE, { "exorcism", "stun" }, { "heal" }, { "flash" } },
-        B = { { "freedom" }, { "bop" }, { "blessings", "might" }, { "bwisdom", "sacrifice" }, { "kings" }, { "wrath", "swift" }, { "stun", "protection" }, MOUNT },
-        rest = { "swift", "protection" } },
-    PALADIN_HOLY = {
-        N = { { "flash" }, { "heal" }, { "shock", "judgement" }, { "vigil", "voice" } },
-        R = { { "judgement" }, { "shield", "protection" }, { "holyStrike" }, HANDS, { "right", "justice" }, WISDOM, LIGHT, { "crusader", "justice" } },
-        L = { MEAL, POT, POT, RACIAL, CLEANSE, { "stun" }, { "favor" }, { "oath" } },
-        B = { { "freedom" }, { "bop" }, { "blessings", "bwisdom" }, { "kings", "sacrifice" }, { "might" }, { "voice", "consecration" }, { "redemption" }, MOUNT },
-        rest = { "consecration", "protection", "intervention" } },
-}
--- Last of all, where a button is still free.
-local REST = { "might", "bwisdom", "sacrifice", "salvation", "blight", "sanctuary", "redemption", "holyWrath", "turn", "intervention", "sense" }
-local SPEC = { "PALADIN_PROTECTION", "PALADIN_RETRIBUTION", "PALADIN_HOLY" }
-
--- The layers are the gamepad interface's own; the plans are the paladin's so far.
-function K.Fits() return ns.Class() == "PALADIN" and ns.PadStyle() end
+---- What goes where: PadPlans.lua ---------------------------------------------------------------------
+-- The left trigger's cross keeps two places for the macros of a healing and a mana potion, one for a class without mana.
+local POTS = { health = { 2, 3, 4, 1 }, mana = { 3, 4, 1, 2 } }
+local FILL = { "R8", "R5", "R6", "R7", "L8", "L7", "R1", "R4", "L6", "L5" }
+local function data() return ns.PadPlans[ns.Class() or ""] end
+local function mana() local d = data() return d and not d.nomana end
+-- The layers are the gamepad interface's own.
+function K.Fits() return data() ~= nil and ns.PadStyle() end
+local function specs()
+    local c = ns.Classes[ns.Class()]
+    local out = { unpack(c.tabs) }
+    out[#out + 1] = c.extra
+    return out, c.first
+end
 function K.Spec()
-    if K.spec and PLANS[K.spec] then return K.spec end
+    local plans = data().plans
+    if K.spec and plans[K.spec] then return K.spec end
     local _, key = ns.Spec()
-    return PLANS[key or ""] and key or SPEC[1]
+    return plans[key or ""] and key or select(2, specs())
 end
 
 ---- What the character has ------------------------------------------------------------------------------
@@ -120,25 +97,38 @@ local function owned(id)
 end
 -- key -> the spell to put there (the best rank), and name -> true for every spell this tab looks after.
 local function learned()
-    local best, have, ours = ns.BestRanks(), {}, {}
-    for key, id in pairs(S) do
+    local d, best, have, ours = data(), ns.BestRanks(), {}, {}
+    for _, list in ipairs({ d.spells, ns.PadRacials }) do
+        for key, id in pairs(list) do
+            local name = nameOf(id)
+            if name then have[key], ours[name] = best[name], key end
+        end
+    end
+    for key, id in pairs(d.mounts or {}) do
         local name = nameOf(id)
         if name then
-            if HORSE[key] then
-                if owned(id) then have[key] = id end
-            else have[key] = best[name] end
+            if owned(id) then have[key] = id end
             ours[name] = key
         end
     end
-    -- The game's own button for all blessings stands for the long ones; Freedom and the like keep their own.
-    local books = flyouts()
+    -- What the game has a button of its own for is on none of ours.
+    local books, mine = flyouts(), {}
+    for _, id in ipairs(d.own and d.own.spells or {}) do
+        local name = nameOf(id)
+        if name then ours[name], mine[name] = "own", true end
+    end
+    -- A row of spells of the book that stands for its single ones; any other row is the player's own.
     for id, f in pairs(books) do
-        local mine
-        for name in pairs(f.names) do mine = mine or ours[name] end
-        f.ours = mine ~= nil
-        if f.names[nameOf(S.might) or ""] or f.names[nameOf(S.bwisdom) or ""] then
-            have.blessings = -id
-            for _, key in ipairs({ "might", "bwisdom", "kings", "salvation", "sanctuary", "blight" }) do if f.names[nameOf(S[key]) or ""] then have[key] = nil end end
+        f.ours = d.own and d.own.flyout == id or false
+        for name in pairs(f.names) do f.ours = f.ours or mine[name] or false end
+        f.stays = d.stays and d.stays[id]
+        for key, group in pairs(d.groups or {}) do
+            local stands
+            for _, by in ipairs(group.by) do stands = stands or f.names[nameOf(by) or ""] end
+            if stands then
+                have[key], f.ours = -id, true
+                for _, single in ipairs(group) do if f.names[nameOf(d.spells[single]) or ""] then have[single] = nil end end
+            end
         end
     end
     return have, ours, books
@@ -149,10 +139,10 @@ local function onBar(slot, ours, books)
     local kind, id = GetActionInfo(slot)
     if not kind or ns.Secret(kind) or ns.Secret(id) then return nil end
     if kind == "spell" and ours[nameOf(id) or ""] then return { spell = id } end
-    if kind == "flyout" and books and books[id] and books[id].ours then return { spell = -id } end
-    for key in pairs(HORSE) do
+    if kind == "flyout" and books and books[id] and books[id].ours then return { spell = -id, stays = books[id].stays } end
+    for _, mount in pairs(data().mounts or {}) do
         local M = C_MountJournal
-        if kind == "summonmount" and M and M.GetMountFromSpell and M.GetMountFromSpell(S[key]) == id then return { spell = S[key] } end
+        if kind == "summonmount" and M and M.GetMountFromSpell and M.GetMountFromSpell(mount) == id then return { spell = mount } end
     end
     local name = kind == "spell" and nameOf(id) or kind == "item" and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
         or GetActionText and GetActionText(slot)
@@ -202,7 +192,8 @@ end
 -- 28 places, each { layer, button, slot, now, spell, mine, from }; and how many known spells found no room.
 function K.Plan()
     local have, ours, books = learned()
-    local plan, out, at, used, n = PLANS[K.Spec()], {}, {}, {}, page()
+    local d, out, at, used, n = data(), {}, {}, {}, page()
+    local plan = d.plans[K.Spec()]
     for _, layer in ipairs(K.LAYERS) do
         for button = 1, layer == "N" and 4 or 8 do
             local slot = K.Slot(layer, button, n)
@@ -217,7 +208,7 @@ function K.Plan()
         local kind = p.now and p.now.mine and potOn(p.slot)
         if kind and (not pots[kind] or pots[kind].layer == "N" or pots[kind].layer == "R") then pots[kind] = p end
     end
-    for _, kind in ipairs({ "health", "mana" }) do
+    for _, kind in ipairs(mana() and { "health", "mana" } or { "health" }) do
         local has = pots[kind]
         if not has or has.layer == "N" or has.layer == "R" then
             for _, button in ipairs(POTS[kind]) do
@@ -229,6 +220,7 @@ function K.Plan()
     -- The player's own things: on a trigger's side layers they stay where the hand knows them.
     local moving = {}
     for _, p in ipairs(out) do
+        if p.now and p.now.stays then p.spell, p.pot, used[p.now.spell] = p.now.spell, nil, true end
         if p.now and p.now.mine then
             if p.layer == "L" or p.layer == "B" then p.mine = p.now else 
                 local kind = potOn(p.slot)
@@ -240,7 +232,7 @@ function K.Plan()
     local spare = {}
     for i, order in ipairs({ { 1, 4, 5, 6, 7, 8 }, { 1, 2, 3, 4, 8, 5, 6, 7 } }) do
         local layer = i == 1 and "L" or "B"
-        for _, button in ipairs(order) do if not at[layer .. button].mine and not at[layer .. button].pot then spare[#spare + 1] = at[layer .. button] end end
+        for _, button in ipairs(order) do if not at[layer .. button].mine and not at[layer .. button].pot and not at[layer .. button].spell then spare[#spare + 1] = at[layer .. button] end end
     end
     for i = #moving, 1, -1 do
         local to = table.remove(spare)
@@ -248,11 +240,13 @@ function K.Plan()
     end
     local macros = potMacros()
     for kind, p in pairs(kept) do if not p.mine then p.macro = macros[kind] end end
+    -- Several keys may be one spell (ranks with names of their own on one client only), so what is used is the spell.
     local function take(p, keys)
         for _, key in ipairs(keys) do
-            if have[key] and not used[key] then
-                p.spell, used[key] = have[key], true
-                if HORSE[key] then for h in pairs(HORSE) do used[h] = true end end
+            local id = have[key]
+            if id and not used[id] then
+                p.spell, used[id] = id, true
+                if d.mounts and d.mounts[key] then for other in pairs(d.mounts) do if have[other] then used[have[other]] = true end end end
                 return true
             end
         end
@@ -260,12 +254,12 @@ function K.Plan()
     local late = {}
     for _, p in ipairs(out) do
         local keys = plan[p.layer][p.button]
-        if p.pot then -- kept for a potion
+        if p.pot or p.spell then -- kept for a potion, or what the game keeps there
         elseif p.mine then late[#late + 1] = keys else take(p, keys) end
         if p.name == "N4" then -- while little is learned, the best buttons take the next important ones
             for i = 1, 4 do
                 local good = at["N" .. i]
-                for _, button in ipairs({ "L6", "R2", "R1", "R4", "L8", "L7" }) do
+                for _, button in ipairs(d.fill or FILL) do
                     if good.mine or good.spell then break end
                     take(good, plan[button:sub(1, 1)][tonumber(button:sub(2))])
                 end
@@ -273,15 +267,17 @@ function K.Plan()
         end
     end
     for _, key in ipairs(plan.rest) do late[#late + 1] = { key } end
-    for _, key in ipairs(REST) do late[#late + 1] = { key } end
+    for _, key in ipairs(d.rest) do late[#late + 1] = { key } end
     for _, p in ipairs(out) do
         while not p.mine and not p.pot and not p.spell and #late > 0 do take(p, table.remove(late, 1)) end
     end
     local left = {}
-    for _, keys in ipairs(late) do
-        for _, key in ipairs(keys) do if have[key] and not used[key] then used[key] = true left[#left + 1] = nameOf(have[key]) break end end
+    local function missing(key)
+        local id = have[key]
+        if id and not used[id] then used[id] = true left[#left + 1] = nameOf(id) return true end
     end
-    for key in pairs(SEAL) do if have[key] and not used[key] then left[#left + 1] = nameOf(have[key]) end end
+    for _, keys in ipairs(late) do for _, key in ipairs(keys) do if missing(key) then break end end end
+    for _, key in ipairs(d.seals or {}) do missing(key) end
     for _, p in ipairs(out) do
         p.change = p.from ~= nil or p.macro ~= nil or not p.mine and not (not p.spell and not p.now or p.spell and p.now and p.now.spell == p.spell)
     end
@@ -419,6 +415,8 @@ function K.Shown() K.note, K.spec = nil, nil end
 function K.Status()
     if #cells == 0 then return L.K_NO_PAD end
     if K.note then return K.note end
+    local stance = K.Stance(shownPage)
+    if stance then return L.K_STANCE:format(HEAD[stance]) end
     return L.K_STATUS:format(ns.Specs[K.Spec()].name, shownPage, count) .. (missed > 0 and L.K_MISSED:format(missed) or "")
 end
 function K.Hints()
@@ -428,7 +426,8 @@ function K.A() if count > 0 then K.Apply() end end
 function K.X() K.Undo() end
 function K.Y()
     local now = K.Spec()
-    for i, s in ipairs(SPEC) do if s == now then K.spec = SPEC[i % #SPEC + 1] break end end
+    local all = specs()
+    for i, s in ipairs(all) do if s == now then K.spec = all[i % #all + 1] break end end
     K.note = nil
     ns.Refresh()
 end

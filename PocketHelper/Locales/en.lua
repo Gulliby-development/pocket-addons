@@ -211,6 +211,7 @@ ns.T.en = {
     K_NO_PAD = "Buttons can be set only in the game's gamepad interface",
     K_STATUS = "%s, bar page %d. Buttons to change: %d",
     K_MISSED = ". Spells without room: %d",
+    K_STANCE = "%s: a row of its own in every stance or form, press Assign in each",
     K_APPLY = "Assign",
     K_UNDO = "Put back",
     K_SPEC = "Other spec",
