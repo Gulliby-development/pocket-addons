@@ -11,6 +11,9 @@ local W, H, PAD, HEAD, MOST = 220, 222, 10, 32, 8
 -- the effects over the target's box begin at 526, the focus, while there is one, at 408 (Units). 162: the target's left end
 -- from the middle; a plate the player moved further left has other things under it and keeps the least height, H.
 local FLOOR, FOCUS, SIDE = 768 - 520, 768 - 404, 162
+-- Over the game's own quest tracker, which stands at the same place: in a fight it may come back unseen (Map/Quests.lua can
+-- only make it see-through then), and what lies on top takes the touches
+local LEVEL = 200
 local high = H -- how tall it may be now
 local f, page, rows, view, on = nil, nil, {}, nil, false
 local short, menu, sure, inFight, asked = false, false, 0, false, false
@@ -62,9 +65,9 @@ local function build()
     f = CreateFrame("Frame", "PocketGUIGuide", UIParent)
     f:SetSize(W, H) f:SetFrameStrata("LOW")
     f.back = CreateFrame("Frame", nil, f) -- as high as what is on it; the place itself keeps its size
-    f.back:SetPoint("TOPLEFT") f.back:SetPoint("TOPRIGHT") f.back:SetFrameLevel(1)
+    f.back:SetPoint("TOPLEFT") f.back:SetPoint("TOPRIGHT") f.back:SetFrameLevel(LEVEL - 4)
     page = CreateFrame("Frame", nil, f) -- everything on it lies over the ground
-    page:SetPoint("TOPLEFT") page:SetPoint("TOPRIGHT") page:SetHeight(H) page:SetFrameLevel(5) page:SetClipsChildren(true) -- a last guard, should a font be taller than we count
+    page:SetPoint("TOPLEFT") page:SetPoint("TOPRIGHT") page:SetHeight(H) page:SetFrameLevel(LEVEL) page:SetClipsChildren(true) -- a last guard, should a font be taller than we count
     f.box = S.Flat(f.back, .55)
     f.head = f.back:CreateTexture(nil, "BACKGROUND", nil, -6) -- a warm band behind the number of the step
     f.head:SetPoint("TOPLEFT", 2, -2) f.head:SetPoint("TOPRIGHT", -2, -2) f.head:SetHeight(HEAD - 2) f.head:SetColorTexture(0, 0, 0, .25)
@@ -130,23 +133,29 @@ end
 
 ---------------------------------------------------------------------------
 local parts
-local function put(region, y, h, x) region:ClearAllPoints() region:SetPoint("TOPLEFT", x or PAD, -y) region:Show() return y + h end
+-- What this drawing shows. The rest goes at the end of it: a button that is hidden under a finger, even for a moment, loses
+-- the touch, and Polestar's messages can draw the plate several times a second.
+local drawn = {}
+local function show(region) drawn[region] = true region:Show() end
+local function sweep(list) for _, r in ipairs(list) do if not drawn[r] then r:Hide() end end end
+local function put(region, y, h, x) region:ClearAllPoints() region:SetPoint("TOPLEFT", x or PAD, -y) show(region) return y + h end
 local function tall(fs, least) return math.max(least or 0, HG.Num(fs:GetStringHeight()) or 0) end
 local function wide(text, go, y) f.wide.text:SetText(text) f.wide.go = go return put(f.wide, y, 34) + PAD end
 
--- Fills a row with a goal; returns its height
-local function fill(r, g)
+-- Fills a row with a goal; returns its height. Also only to measure: the tick comes with the last call
+local function fill(r, g, last)
     r.goal = g.i
     r.pic:SetTexture(g.pic) if g.pic:find("Icons") then r.pic:SetTexCoord(.08, .92, .08, .92) else r.pic:SetTexCoord(0, 1, 0, 1) end
     r.mark:SetShown(g.now) r.bar:SetShown(g.now)
     local count = g.cur and g.max and g.max > 1 and g.cur .. "/" .. g.max or ""
-    r.count:SetText(count) r.tick:SetShown(g.tick and count == "")
+    r.count:SetText(count)
     local room = count ~= "" and math.ceil(HG.Num(r.count:GetStringWidth()) or 30) + 6 or g.tick and 30 or 0
     r.text:SetWidth(W - 4 - 30 - room - 4)
     r.text:SetText(g.text) r.text:SetTextColor(unpack(g.optional and S.MUTED or S.TEXT))
     r.text:ClearAllPoints() r.text:SetPoint("TOPLEFT", 30, -6)
     local h = math.max(28, tall(r.text, 13) + 11)
     r:SetHeight(h)
+    if last then r.tick:SetShown(g.tick and count == "") end
     return h
 end
 -- The room from the plate's top down to what stands under it. Never less than H: so much was always free
@@ -179,7 +188,7 @@ local function here(d, y, most, measure)
     f.hereCount:SetText(d.total > 0 and d.done .. "/" .. d.total or "")
     f.here:SetWidth(W - 2 * PAD - 8 - math.ceil(HG.Num(f.hereCount:GetStringWidth()) or 24))
     f.here:SetText(d.name)
-    if not measure then put(f.hereLine, y + 5, 1, 2) f.hereCount:ClearAllPoints() f.hereCount:SetPoint("TOPRIGHT", -PAD, -y - 10) f.hereCount:Show() end
+    if not measure then put(f.hereLine, y + 5, 1, 2) f.hereCount:ClearAllPoints() f.hereCount:SetPoint("TOPRIGHT", -PAD, -y - 10) show(f.hereCount) end
     if measure then y = y + 10 + tall(f.here, 15) + 3 else y = put(f.here, y + 10, tall(f.here, 15) + 3) end
     local n, left = #d.lines, 0
     local shown = 0
@@ -201,7 +210,7 @@ local function here(d, y, most, measure)
     end
     left = math.floor(left)
     if shown > 0 and left > 0 and d.lines[shown].kind == "quest" then -- a quest's name alone at the end says nothing
-        y = y - lines[shown]:GetHeight() lines[shown]:Hide()
+        y = y - lines[shown]:GetHeight() drawn[lines[shown]] = nil
     end
     if left > 0 and not measure then f.hereMore:SetText(L.MORE:format(left)) y = put(f.hereMore, y, 14) end
     return measure and y - top or y
@@ -210,9 +219,11 @@ local function step(v, db, d)
     local small = inFight and db.fight
     f.step.text:SetText(v.at .. " / " .. v.total)
     f.step.text:SetTextColor(unpack(v.live and S.TEXT or S.WARN))
-    f.line:SetWidth(math.max(4, (W - 4) * v.share)) f.line:Show() f.track:Show()
-    for _, b in ipairs({ f.prev, f.next, f.dots, f.step }) do b:Show() end
-    f.pause:SetShown(G.CanHide()) f.step:SetPoint("RIGHT", f.pause:IsShown() and f.pause or f.dots, "LEFT", -4, 0)
+    f.line:SetWidth(math.max(4, (W - 4) * v.share)) show(f.line) show(f.track)
+    for _, b in ipairs({ f.prev, f.next, f.dots, f.step }) do show(b) end
+    local pause = G.CanHide()
+    if pause then show(f.pause) end
+    f.step:SetPoint("RIGHT", pause and f.pause or f.dots, "LEFT", -4, 0)
     f.dots.box.Edge(v.asks and S.WARN or menu and S.GOLD or S.EDGE)
     local y = HEAD + 10
     f.title:SetText(v.title or "") y = put(f.title, y, tall(f.title, 15) + 2)
@@ -242,8 +253,7 @@ local function step(v, db, d)
     gone = #list - n
     for i = #list, n + 1, -1 do list[i] = nil end
     table.sort(list, function(p, q) return p.i < q.i end)
-    for i, g in ipairs(list) do y = put(row(i), y, fill(row(i), g) + 1, 2) end
-    for i = n + 1, #rows do rows[i]:Hide() end
+    for i, g in ipairs(list) do y = put(row(i), y, fill(row(i), g, true) + 1, 2) end
     local extra = {}
     if gone > 0 then extra[1] = L.MORE:format(gone) end
     if v.done > 0 then extra[#extra + 1] = L.DONE:format(v.done) end
@@ -288,14 +298,12 @@ function G.Draw()
     local db, v = HG.DB(KEY), G.View()
     if view and (view.index ~= v.index or view.guide ~= v.guide) then short = false end
     view = v
-    for _, r in ipairs(parts) do r:Hide() end
-    for _, r in ipairs(lines) do r:Hide() end
+    drawn = {}
     high = room() page:SetHeight(high)
     local y
     local d = v.state ~= "away" and G.Dungeon() or nil
     if v.state == "step" then y = step(v, db, d)
     else
-        for _, r in ipairs(rows) do r:Hide() end
         if v.state == "pick" then f.title:SetText(L.PICK_D) y = put(f.title, 8, tall(f.title, 15) + 6) y = wide(L.PICK, function() bind("Menu") end, y)
         elseif v.state == "hidden" then f.title:SetText(L.PAUSED) y = put(f.title, 8, 21)
             y = wide(L.GO_ON, function() G.Hide(false) if v.again then bind("Pause") end end, y)
@@ -304,6 +312,7 @@ function G.Draw()
         elseif v.state == "away" then y = wide(L.FOLD, function() full(false) end, PAD) end
     end
     if d and y and v.state ~= "step" then y = here(d, y - 4, high - 6) + 6 end
+    sweep(parts) sweep(rows) sweep(lines)
     G.DungeonWindow(d ~= nil and y ~= nil)
     f:SetShown(y ~= nil)
     f.head:SetShown(v.state == "step")
