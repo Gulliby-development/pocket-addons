@@ -31,7 +31,14 @@ What a fight needs on the screen: plates that only read the game and draw, never
 
 ## Pad buttons (Pocket Helper)
 
-`PocketHelper/PadKeys.lua` is the Buttons tab, for a class with a plan in `PLANS` (the paladin today) and only with the game's gamepad interface. The places follow `ActionBindingUtil.lua` of the client: without a trigger only the cross takes spells. It changes the bars only from the Assign press, out of a fight, and never takes off something that is not one of its own spells (a macro, item, mount or profession moves or stays). Seals stand together (the right trigger's letters and the cross beside them), and so does everything alike (racials; both heals with the dispel; Divine Shield with Lay on Hands; blessings, where the spellbook's own blessings button, a flyout, stands for the long ones), auras are on no button, and the left trigger's cross keeps two places for potion macros (`POTS`; owner's words of 2027-01-02). Every change can be undone. A new class gets its plans per spec, its spells in `S` and a case in the buttons tests, which fill the bars at random and check that nothing of the player's is lost.
+`PocketHelper/PadKeys.lua` is the Buttons tab, for all nine classes and only with the game's gamepad interface; `PadPlans.lua` holds what goes where, class by class and spec by spec, as plain data. The places follow `ActionBindingUtil.lua` of the client: without a trigger only the cross takes spells. It changes the bars only from the Assign press, out of a fight, and never takes off something that is not one of its own spells (a macro, item, mount or profession moves or stays). Every change can be undone.
+
+- The order is the same for every class: the most important on the cross, what is pressed walking on the right trigger, the rest on the left one, buffs and summons on both.
+- What is alike stands side by side (owner's words of 2027-01-02): a paladin's seals, racials, heals with the dispel, what saves your life, traps, curses, shocks, totems, interrupts.
+- What the game has a button of its own for (`own`: auras, stances, forms) is on none of ours. A row of spells of the spellbook (a flyout: blessings, aspects, demons, teleports) stands for its single spells (`groups`); any other row is the player's own.
+- The left trigger's cross keeps two places for potion macros (`POTS`), one for a class without mana.
+- A stance or form can have a row of its own in place of a layer (the game's `GamepadStanceBarOverride`): then that row is filled for the stance that is on, and the window says so.
+- A new spell is a key in `spells` with any rank's id from the client's SkillLineAbility table and its place in a plan or in `rest`. The buttons tests check every plan, fill the bars at random for every spec and check that nothing of the player's is lost.
 
 ## The game's limits
 

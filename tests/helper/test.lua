@@ -955,8 +955,65 @@ do
         for _, b in pairs(before) do ok(b[1] ~= "macro" or mine[b[2]], "a macro is lost") end
         K.Undo() ok(alike(before, bars), "back as it was, round " .. round)
     end
-    -- other classes have no such tab
-    W.class = "MAGE" ok(not K.Fits(), "the paladin only")
+    -- every other class: the plans name only spells they know, every spec fills its buttons, nothing of his is lost
+    local plans, racials, count = ns.PadPlans, ns.PadRacials, 0
+    for class, info in pairs(ns.Classes) do
+        local d = plans[class]
+        ok(d, "a plan for " .. class)
+        local function known(keys, where) for _, key in ipairs(keys) do
+            ok(d.spells[key] or d.mounts and d.mounts[key] or d.groups and d.groups[key] or racials[key] or ({ forsaken = 1, charger = 1, horse = 1, warhorse = 1, dreadsteed = 1, felsteed = 1 })[key], where .. ": " .. key)
+        end end
+        known(d.rest, class)
+        local all = { unpack(info.tabs) } all[#all + 1] = info.extra
+        for _, spec in ipairs(all) do
+            local plan = d.plans[spec] count = count + 1
+            ok(plan and #plan.N == 4 and #plan.R == 8 and #plan.L == 8 and #plan.B == 8, "the layers of " .. spec) known(plan.rest, spec)
+            for _, layer in ipairs({ "N", "R", "L", "B" }) do for i, keys in ipairs(plan[layer]) do known(keys, spec .. layer .. i) end end
+        end
+    end
+    ok(count == 28, "every spec")
+    for class, info in pairs(ns.Classes) do if class ~= "PALADIN" then
+        local d, spells = plans[class], P.Learn(plans, racials, class)
+        local all = { unpack(info.tabs) } all[#all + 1] = info.extra
+        for _, spec in ipairs(all) do
+            fresh() P.Install(W, spells, class) ns = W.Load() ns.cdb.spec = spec K, bars = ns.PadKeys, P.bars
+            if d.own then P.Flyout(d.own.flyout, "Forms", d.own.spells) end
+            ok(K.Fits() and K.Spec() == spec, "the tab is there for " .. spec)
+            local mine, seen = {}, {} for _, id in ipairs(d.own and d.own.spells or {}) do mine[id] = true end
+            bars[501], bars[513] = { "macro", 7, "Pull" }, { "spell", d.own and d.own.spells[1] or spells[1] } before = copy(bars)
+            K.Apply()
+            for a = 501, 528 do
+                local b = bars[a]
+                ok(b or a == 506 or a == 507 and not d.nomana, spec .. ": an empty button " .. a)
+                ok(not b or b[1] == "macro" or not mine[b[2]] and not seen[b[2]], spec .. ": twice, or a form, on " .. a) if b then seen[b[2]] = true end
+            end
+            ok(bars[501][1] == "spell" and seen[7], spec .. ": his macro left the best button") K.List() K.Status()
+            for _, p in ipairs(K.Plan()) do ok(not p.change, spec .. ": a second look finds nothing") end
+            K.Undo() ok(alike(before, bars), spec .. ": back")
+            -- little is learned: the cross is full first, every time
+            for round = 1, 12 do
+                local few = {} for _, id in ipairs(spells) do if math.random(5) == 1 then few[#few + 1] = id end end
+                P.Install(W, few, class) bars = P.bars
+                for a = 501, 528 do local r = math.random(4) bars[a] = r == 1 and { "macro", a, "M" .. a } or r == 2 and { "spell", spells[math.random(#spells)] } or nil end
+                before = copy(bars) ns.cdb.padKeys = nil K.Apply()
+                local there = {} for _, b in pairs(bars) do if b[1] == "macro" then there[b[2]] = true end end
+                for _, b in pairs(before) do ok(b[1] ~= "macro" or there[b[2]], spec .. ": a macro is lost") end
+                K.Undo() ok(alike(before, bars), spec .. ": back, round " .. round)
+            end
+        end
+    end end
+    -- the other class's own rules: the aspects' button stays, a mage's portals are his own row, a warrior keeps one place for a potion
+    local function class(name, spec) fresh() P.Install(W, P.Learn(plans, racials, name), name) ns = W.Load() ns.cdb.spec = spec K, bars = ns.PadKeys, P.bars end
+    class("HUNTER", "HUNTER_SURVIVAL") P.Flyout(253, "Aspects", { 13165, 13163, 5118 }) bars[501] = { "flyout", 253 } K.Apply()
+    ok(bars[501][2] == 253, "the aspects stay") for _, b in pairs(bars) do ok(b[1] ~= "spell" or b[2] ~= 13165 and b[2] ~= 5118, "no single aspect") end K.Undo() ok(bars[501][2] == 253, "still")
+    bars[501] = nil K.Apply() ok(bars[528][1] == "flyout", "or they get their place") K.Undo()
+    class("WARRIOR", "WARRIOR_ARMS") P.macros = { [121] = { "HP", 1, "/use item:929" }, [122] = { "MP", 1, "/use item:2455" } } K.Apply()
+    ok(bars[506][1] == "macro" and bars[507][1] == "spell", "one potion for a warrior") K.Undo()
+    -- a stance with a row of its own in place of the left trigger's: that row is filled, the one under it left alone
+    local cvar = GetCVar GetCVar = function(n) if n == "GamepadStanceBarOverride" then return "2" end return cvar and cvar(n) end P.stance = 700
+    bars[505] = { "macro", 5, "Under" } K.Apply() ok(bars[505][1] == "macro" and not bars[506] and bars[704] and bars[704][1] == "spell", "the stance's own row") K.List() K.Shown()
+    ok(K.Status():find(ns.L.K_LEFT_T, 1, true), "and it says so") K.Undo() ok(not bars[704] and bars[505], "back") P.stance, GetCVar = nil, cvar
+    W.class = "MONK" ok(not K.Fits(), "no plan, no tab")
     GetActionInfo, PlaceAction, GetCursorInfo, ClearCursor, PickupAction, GetActionText, GetActionTexture = unpack(was, 1, 7)
     C_GamepadUI, GamepadMainActionBarFrame, C_InputInterfaceStyle = nil, nil, nil
 end

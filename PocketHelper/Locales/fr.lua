@@ -211,6 +211,7 @@ ns.T.fr = {
     K_NO_PAD = "Les touches ne se règlent que dans l'interface manette du jeu",
     K_STATUS = "%s, page de barre %d. Touches à changer : %d",
     K_MISSED = ". Sorts sans place : %d",
+    K_STANCE = "%s : boutons propres à chaque posture ou forme, à assigner dans chacune",
     K_APPLY = "Attribuer",
     K_UNDO = "Annuler",
     K_SPEC = "Autre spé",

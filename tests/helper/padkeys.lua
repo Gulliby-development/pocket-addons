@@ -18,15 +18,26 @@ P.ICONS = { [21082] = "Spell_Holy_HolySmite", [6940] = "Spell_Holy_SealOfSacrifi
     [4987] = "Spell_Holy_Renew", [7328] = "Spell_Holy_Resurrection", [19740] = "Spell_Holy_FistOfJustice", [19742] = "Spell_Holy_SealOfWisdom", [20217] = "Spell_Magic_MageArmor", [1038] = "Spell_Holy_SealOfSalvation",
     [1044] = "Spell_Holy_SealOfValor", [1022] = "Spell_Holy_SealOfProtection", [7294] = "Spell_Holy_AuraOfLight", [1279399] = "Spell_Nature_Swiftness", [7744] = "Spell_Shadow_RaiseDead", [20577] = "Ability_Racial_Cannibalize" }
 local FIRST = 501
-function P.Install(W, knows)
+-- class -> every spell its plans name, with the key as the name where no real one is known
+function P.Learn(plans, racials, class)
+    local out = {}
+    for _, list in ipairs({ plans[class].spells, racials }) do for key, id in pairs(list) do P.NAMES[id] = P.NAMES[id] or key out[#out + 1] = id end end
+    for key, id in pairs(plans[class].mounts or {}) do P.NAMES[id] = P.NAMES[id] or key end
+    for _, id in ipairs(plans[class].own and plans[class].own.spells or {}) do P.NAMES[id] = P.NAMES[id] or "form " .. id out[#out + 1] = id end
+    table.sort(out)
+    return out
+end
+function P.Install(W, knows, class)
     P.bars = {}
     local bars, held = P.bars, nil
-    W.class, W.spellNames, W.book = "PALADIN", P.NAMES, {}
+    W.class, W.spellNames, W.book = class or "PALADIN", P.NAMES, {}
     for _, id in ipairs(knows or P.KNOWS) do W.book[#W.book + 1] = { id = id, name = P.NAMES[id] } end
-    W.book[#W.book + 1] = { id = 679, name = "Holy Strike", low = true }
-    W.book[#W.book + 1] = { id = 6940, name = "Blessing of Sacrifice", future = true }
+    if not class then
+        W.book[#W.book + 1] = { id = 679, name = "Holy Strike", low = true }
+        W.book[#W.book + 1] = { id = 6940, name = "Blessing of Sacrifice", future = true }
+    end
     W.spells = { [1279399] = true }
-    C_GamepadUI = { GetFirstGamepadActionStorageSlotIndex = function() return FIRST end, IsValidGamepadActionStorageSlotIndex = function(a) return a >= FIRST and a < FIRST + 84 end }
+    C_GamepadUI = { GetFirstGamepadActionStorageSlotIndex = function() return FIRST end, GetFirstGamepadActionBarStorageSlotIndexForActiveStance = function() return P.stance end, IsValidGamepadActionStorageSlotIndex = function(a) return a >= FIRST and a < FIRST + 84 end }
     Enum.InputDeviceInterfaceType = { Gamepad = 2 } C_InputInterfaceStyle = { GetCurrentStyle = function() return 2 end }
     GamepadMainActionBarFrame = { PageUnit = { GetCurrentPage = function() return P.page or 1 end } }
     local function calm(what) if W.combat then error("blocked in a fight: " .. what) end end
@@ -53,6 +64,6 @@ function P.Install(W, knows)
     GetFlyoutInfo = function(id) local f = P.flyouts[id] if f then return f[1], "", #f[2], true end end
     GetFlyoutSlotInfo = function(id, n) local s = P.flyouts[id][2][n] return s, nil, s ~= 6940, P.NAMES[s] end
     PickupAction = function(a) calm("PickupAction") held, bars[a] = bars[a], nil end
-    PlaceAction = function(a) calm("PlaceAction") assert(a >= FIRST and a < FIRST + 84, "no such place") local was = bars[a] bars[a], held = held, was end
+    PlaceAction = function(a) calm("PlaceAction") assert(a >= FIRST and a < FIRST + 84 or P.stance and a >= P.stance and a < P.stance + 8, "no such place") local was = bars[a] bars[a], held = held, was end
 end
 return P

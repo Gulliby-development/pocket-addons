@@ -211,6 +211,7 @@ ns.T.pt = {
     K_NO_PAD = "Os botões só podem ser definidos na interface de controle do jogo",
     K_STATUS = "%s, página da barra %d. Botões a mudar: %d",
     K_MISSED = ". Feitiços sem espaço: %d",
+    K_STANCE = "%s: botões próprios em cada postura ou forma, atribua em cada uma",
     K_APPLY = "Atribuir",
     K_UNDO = "Desfazer",
     K_SPEC = "Outra spec",

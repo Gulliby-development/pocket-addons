@@ -211,6 +211,7 @@ ns.T.pl = {
     K_NO_PAD = "Przyciski można ustawić tylko w interfejsie gamepada w grze",
     K_STATUS = "%s, strona paska %d. Przyciski do zmiany: %d",
     K_MISSED = ". Zaklęcia bez miejsca: %d",
+    K_STANCE = "%s: osobne przyciski w każdej postawie i formie, przypisz w każdej",
     K_APPLY = "Przypisz",
     K_UNDO = "Cofnij",
     K_SPEC = "Inna spec.",

@@ -55,7 +55,7 @@ The game's own frames (minimap, buffs, pad buttons, the places of the health bar
 - **Auction house:** posts what your bags hold, and finds pieces on sale that beat yours.
 - **Consumables:** what suits your class and level, with prices. Potions come as a dearer and a cheaper one, healing potions with a debuff in a place of their own.
 - **Dungeons:** pick them, press Search, and fill your group.
-- **Pad buttons:** for a paladin, the Buttons tab puts the spells of your spec on the pad: the most important on the cross, then the right trigger, the left one, and both. Seals, blessings, heals and racials each stand together; auras stay on the game's own bar, and two places are kept for your potion macros. You see it before you press Assign, your own macros and items stay on the bars, and Put back undoes it.
+- **Pad buttons:** the Buttons tab puts the spells of your class and spec on the pad: the most important on the cross, then the right trigger, the left one, and both. It works for all nine classes and every spec. What is alike stands together, such as a paladin's seals, a hunter's traps, a warlock's curses or a shaman's totems. Auras, stances and forms stay on the game's own button, and places are kept for your potion macros. You see it before you press Assign, your own macros and items stay on the bars, and Put back undoes it.
 - **Full bags:** an icon tells you in time.
 
 Every action has its own switch, and one button pauses them all.

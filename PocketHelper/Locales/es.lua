@@ -211,6 +211,7 @@ ns.T.es = {
     K_NO_PAD = "Los botones solo se asignan en la interfaz de mando del juego",
     K_STATUS = "%s, página de barra %d. Botones por cambiar: %d",
     K_MISSED = ". Hechizos sin sitio: %d",
+    K_STANCE = "%s: botones propios en cada actitud o forma, asigna en cada una",
     K_APPLY = "Asignar",
     K_UNDO = "Deshacer",
     K_SPEC = "Otra rama",

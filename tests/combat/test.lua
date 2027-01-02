@@ -357,6 +357,7 @@ end
 
 do -- a hunter's hawks: two at most, each with its own seconds
     local ns = fresh(function(w) w.class = "HUNTER" w.tab = 2 end)
+    ok(ns.Rules.RANKS.deathWish[1] == 12328 and ns.Rules.RANKS.sweepingStrikes[1] == 12292, "Death Wish is Fury's, Sweeping Strikes is of Arms")
     local ids = ns.Rules.RANKS.summonHawk
     W.names[ids[1]] = "Summon Hawk" W.known[ids[1]] = true
     W.Fire("SPELLS_CHANGED")
