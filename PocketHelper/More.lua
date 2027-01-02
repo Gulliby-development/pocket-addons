@@ -10,7 +10,7 @@ local function starter(it)
     if type(id) ~= "number" or ns.Secret(id) or id == 0 or q.isActive then return nil end
     local Q = C_QuestLog
     if Q.IsOnQuest and Q.IsOnQuest(id) or Q.IsQuestFlaggedCompleted and Q.IsQuestFlaggedCompleted(id) then return nil end
-    if ns.EVENT_QUESTS[id] or Q.IsQuestTrivial and Q.IsQuestTrivial(id) then return nil end
+    if ns.EVENT_QUESTS[id] or Q.IsQuestTrivial and ns.CleanCore.Game.OfferIsGray(id, Q.IsQuestTrivial(id)) then return nil end
     return id
 end
 function ns.StartQuests()

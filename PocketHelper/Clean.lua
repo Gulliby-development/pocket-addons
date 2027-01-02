@@ -22,7 +22,7 @@ local function on(key)
     return d[key] ~= false
 end
 function S.Level()
-    return ns.cdb.clean.level or math.max(1, (UnitLevel("player") or 1) - 10)
+    return C.SavedLevel() or math.max(1, (UnitLevel("player") or 1) - 10)
 end
 local function setLevel(n)
     ns.cdb.clean.level = math.max(1, math.min(99, n))

@@ -3,7 +3,7 @@
 Usage: build_clean.py <Gulli-QuestCleaner folder> <Gulli Game.lua>"""
 import re, sys, pathlib
 src, game = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]).read_text()
-out = pathlib.Path(__file__).resolve().parent.parent / "PocketHelper"
+out = pathlib.Path(__file__).resolve().parents[2] / "PocketHelper"
 def cut(text, a, b):
     i = text.index(a); return text[i:text.index(b, i)]
 def swap(text, a, b):
@@ -20,6 +20,7 @@ body = swap(body, "ns.atBank and ns.Game.BankBags() or {}", "ns.atBank and ns.Al
 body = body.replace("ns.atMerchant", "PH.AtMerchant()").replace("/gqc last", "last cleaning").replace("/gqc would", "a cleaning would")
 bank = cut(game, "function G.BankBags()", "---- Names ---").replace("G.BankBags", "ns.AllBankBags")
 fold = cut(game, "local FOLD = {}", "function G.Fold(s)")
+gray = "local G = {}\nns.Game = G\n" + cut(game, "-- Is v a secret value?", "---- Texts ---") + cut(game, "-- The green range the client gives", "-- The points in a talent tab")
 head = '''-- The rules of Gulli-QuestCleaner %s (github.com/Gulliby-development/gulli-toolkit, GPLv3), written by
 -- tools/helper/build_clean.py: change the rules there, not here. The tab is Clean.lua.
 local _, PH = ...
@@ -45,4 +46,4 @@ function ns.AuctionPrice(id)
 end
 
 '''
-(out / "CleanCore.lua").write_text(head + rules + shim + bank + "\n" + body.rstrip() + "\n\n" + verdicts.rstrip() + "\n")
+(out / "CleanCore.lua").write_text(head + rules + shim + bank + gray + "\n" + body.rstrip() + "\n\n" + verdicts.rstrip() + "\n")
