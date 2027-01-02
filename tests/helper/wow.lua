@@ -469,6 +469,9 @@ local function stagedSum() local n = 0 for _, r in pairs(W.staged) do n = n + r 
 local function nodes() local out = {} for key, b in pairs(W.ns.Builds) do if key:find(W.class, 1, true) == 1 then for n, s in b:gmatch("(%d+):(%d+):") do out[tonumber(n)] = tonumber(s) end end end return out end
 C_Traits = {
     GetConfigInfo = function() return { treeIDs = { 1 } } end,
+    -- W.sets: group -> points of the three tabs; the tabs come as Holy, Protection, Retribution with their skill lines
+    GetGroupDisplayInfoByTreeID = function() return W.sets and { { groupID = 31, skillLineID = 184 }, { groupID = 32, skillLineID = 594 }, { groupID = 33, skillLineID = 267 } } or {} end,
+    GetGroupCurrencyInfo = function(id) local s = W.sets[id - 700] return { { traitNodeGroupID = 33, currencyInfos = { { spent = s[2] } } }, { traitNodeGroupID = 32, currencyInfos = { { spent = s[1] } } }, { traitNodeGroupID = 31, currencyInfos = { { spent = s[3] } } } } end,
     GetTreeCurrencyInfo = function() return { { traitCurrencyID = 5, quantity = W.points - stagedSum() } } end,
     GetTreeNodes = function() local l = {} for n in pairs(nodes()) do l[#l + 1] = n end return l end,
     GetNodeInfo = function(_, n) return { ID = n, entryIDs = { n }, ranksPurchased = (W.ranks[n] or 0) + (W.staged[n] or 0) } end,

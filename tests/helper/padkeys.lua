@@ -46,13 +46,14 @@ function P.Install(W, knows, class)
     GetActionTexture = function(a) return bars[a] and bars[a][4] end
     GetCursorInfo = function() if held then return held[1], held[2] end end
     ClearCursor = function() held = nil end
-    C_Spell.PickupSpell = function(id) calm("PickupSpell") if id ~= P.refused then held = { "spell", id } end end
+    C_Spell.PickupSpell = function(id) calm("PickupSpell") if id ~= P.refused then held = P.mounts and P.mounts[id] and { "summonmount", P.mounts[id] } or { "spell", id } end end
     C_Spell.GetSpellTexture = function(id) return "Interface\\Icons\\" .. (P.ICONS[id] or "INV_Misc_QuestionMark") end
     P.macros = {} -- index -> { name, icon, body }; the character's own from 121 on
     MAX_ACCOUNT_MACROS = 120
     GetNumMacros = function() local a, b = 0, 0 for i in pairs(P.macros) do if i > 120 then b = b + 1 else a = a + 1 end end return a, b end
     GetMacroInfo = function(i) local m = P.macros[i] if m then return m[1], m[2], m[3] end end
     GetMacroIndexByName = function(n) for i, m in pairs(P.macros) do if m[1] == n then return i end end return 0 end
+    C_Item.PickupItem = function(id) calm("PickupItem") held = { "item", id } end
     PickupMacro = function(i) calm("PickupMacro") local m = P.macros[i] held = m and { "macro", i, m[1], m[2] } end
     -- the spellbook's button for a row of spells; P.Flyout(id, name, ids) puts one into the book
     Enum.SpellBookItemType.Flyout = 4

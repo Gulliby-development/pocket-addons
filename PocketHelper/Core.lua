@@ -202,9 +202,42 @@ end
 
 ---- The character ----------------------------------------------------------------------------
 function ns.Class() return (select(2, UnitClass("player"))) end
+-- The tab with the most points of the talents that are on now. With two sets of talents the game's GetSpecializationInfo
+-- tells of the first set, so the points come from the active set itself, as the game's talent window counts them.
+local TAB = { [26] = 1, [256] = 2, [257] = 3, [594] = 1, [267] = 2, [184] = 3, [50] = 1, [163] = 2, [51] = 3, [253] = 1, [38] = 2, [39] = 3,
+    [613] = 1, [56] = 2, [78] = 3, [375] = 1, [373] = 2, [374] = 3, [237] = 1, [8] = 2, [6] = 3, [355] = 1, [354] = 2, [593] = 3, [574] = 1, [134] = 2, [573] = 3 } -- skill line -> tab
+function ns.ActiveTab()
+    local S, T = C_SpecializationInfo, C_Traits
+    if not (S and S.GetActiveSpecGroup and S.GetCombatConfigIDForSpecGroup and T and T.GetConfigInfo and T.GetGroupDisplayInfoByTreeID and T.GetGroupCurrencyInfo) then return nil end
+    local ok, best = pcall(function()
+        local id = S.GetCombatConfigIDForSpecGroup(S.GetActiveSpecGroup())
+        local info, tab, most = id and T.GetConfigInfo(id), nil, 0
+        for _, tree in ipairs(info and info.treeIDs or {}) do
+            local tabs, groups = {}, {}
+            for i, shown in ipairs(T.GetGroupDisplayInfoByTreeID(tree) or {}) do
+                groups[#groups + 1], tabs[shown.groupID] = shown.groupID, TAB[shown.skillLineID] or i
+            end
+            for _, g in ipairs(#groups > 0 and T.GetGroupCurrencyInfo(id, groups) or {}) do
+                local spent = 0
+                for _, c in ipairs(g.currencyInfos or {}) do spent = spent + (c.spent or 0) end
+                if spent > most and tabs[g.traitNodeGroupID] then tab, most = tabs[g.traitNodeGroupID], spent end
+            end
+        end
+        return tab
+    end)
+    return ok and best or nil
+end
+-- The number of the active set, for the calls that take it.
+function ns.ActiveGroup()
+    local S = C_SpecializationInfo
+    local ok, n = pcall(function() return S.GetActiveSpecGroup() end)
+    return ok and type(n) == "number" and n or nil
+end
 function ns.DetectSpec()
     local class = ns.Classes[ns.Class()]
     if not class then return nil end
+    local tab = ns.ActiveTab()
+    if tab then return class.tabs[tab] end
     local C = C_SpecializationInfo
     if C and C.GetSpecialization and C.GetSpecializationInfo then
         local chosen = true
@@ -220,7 +253,7 @@ function ns.DetectSpec()
         end
         local best, most = nil, 0
         for t = 1, 3 do
-            local fine, _, _, _, _, _, _, points = pcall(C.GetSpecializationInfo, t)
+            local fine, _, _, _, _, _, _, points = pcall(C.GetSpecializationInfo, t, false, false, nil, nil, ns.ActiveGroup())
             if fine and type(points) == "number" and points > most then best, most = t, points end
         end
         if best then return class.tabs[best] end

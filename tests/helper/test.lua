@@ -907,7 +907,7 @@ do
         local name = b[1] == "spell" and P.NAMES[b[2]]
         ok(not name or not seen[name], "twice: " .. tostring(name)) seen[name or a] = true
     end
-    ok(macro >= 505 and macro <= 528 and smith >= 505 and smith <= 528, "his macro and his craft moved, nothing of his is gone")
+    ok(macro > 528 and macro <= 584 and smith > 528 and smith <= 584, "a full bar: his macro and his craft moved to another page, nothing of his is gone")
     ok(not seen["Blessing of Sacrifice"], "nothing that is not learned")
     local plan = K.Plan() for _, p in ipairs(plan) do ok(not p.change, "a second look finds nothing to change: " .. p.name) end
     ok(K.Hints().a == nil and K.Hints().x, "only the way back is offered")
@@ -919,7 +919,7 @@ do
     P.macros = { [1] = { "MP", 1, "#showtooltip\n/use Minor Mana Potion" }, [121] = { "Pots", 1, "/use item:929" }, [122] = { "Healing", 1, "/cast Holy Light" } }
     before = copy(bars) K.Apply() ok(bars[506][2] == 121 and bars[507][2] == 1, "his macros are put there") K.Undo() ok(alike(before, bars), "and taken off again")
     bars[504], bars[524] = { "macro", 121, "Pots" }, { "item", 2455 } before = copy(bars)
-    K.Apply() ok(bars[506][2] == 121 and bars[524][2] == 2455 and bars[507], "from a good button to its place; a mana potion on another trigger stays, so no second place") K.Undo() ok(alike(before, bars), "back")
+    K.Apply() ok(bars[506][2] == 121 and bars[507][2] == 2455, "both from elsewhere to their places") K.Undo() ok(alike(before, bars), "back")
     bars[504], bars[524], P.macros = nil, nil, {} bars[504] = { "spell", 635 }
     -- the other specs, and the page that shows
     P.page = 2 W.Pad("PAD4") W.Run(1) ok(K.Spec() == "PALADIN_RETRIBUTION", "Y: another spec") K.Apply()
@@ -940,11 +940,30 @@ do
     end
     ok(other, "a row of other spells is his own") for _, p in ipairs(K.Plan()) do ok(not p.change, "nothing left to change") end
     ok(K.List()[1].title, "the list draws") K.Undo() ok(alike(before, bars), "back, the auras' button too")
+    -- his bars of 2027-01-02: two sets of old macros in the way of the blessings, a mana potion in the healing macro, three horses
+    K, bars = start() P.Flyout(264, "Blessings", { 19740, 19742, 20217, 1038, 1044, 1022, 6940 })
+    P.macros = { [1] = { "Mount", 1, "#showtooltip Blue Skeletal Horse\n/dismount [mounted]\n/stopmacro [mounted]\n/cast Blue Skeletal Horse" }, [2] = { "ddd", 1, "/cast summon warhorse" },
+        [3] = { "Potion", 1, "#showtooltip item:13443\n/use item:13443" }, [4] = { "Mana Potion", 1, "#showtooltip item:13443\n/use item:13443" }, [5] = { "PolestarTarget", 1, "/cleartarget [dead]\n/targetexact Kebok" }, [6] = { "Eat & Drink", 1, "/use item:1645" } }
+    bars[505], bars[506], bars[507] = { "macro", 6, "Eat & Drink" }, { "macro", 5, "PolestarTarget" }, { "spell", 20577 }
+    bars[522], bars[523], bars[524], bars[527], bars[528] = { "macro", 1, "Mount" }, { "macro", 3, "Potion" }, { "macro", 4, "Mana Potion" }, { "macro", 2, "ddd" }, { "companion", 77, nil, C_Spell.GetSpellTexture(1279399) }
+    P.mounts = { [1279399] = 77 }
+    before = copy(bars) K.Apply()
+    ok(bars[506][3] == "Potion" and bars[507][3] == "Mana Potion" and on(K, "L", 1) == "Cannibalize" and on(K, "L", 4) == "Will of the Forsaken", "the potions by their names, the racials together")
+    ok(on(K, "B", 1) == "Blessing of Freedom" and on(K, "B", 2) == "Blessing of Protection" and bars[523][1] == "flyout" and bars[523][2] == 264, "the blessings are all there")
+    local horses, lost = 0, { ["PolestarTarget"] = true, ["Mount"] = true, ["Eat & Drink"] = true }
+    for a, b in pairs(bars) do
+        if b[1] == "companion" or b[1] == "summonmount" or b[2] == 1279399 or b[3] == "ddd" then horses = horses + 1 ok(a == 528, "the horse has its place: " .. a) end
+        if b[3] then lost[b[3]] = nil end
+    end
+    ok(horses == 1 and not next(lost), "one horse of the class, and his other macros are on the bars") ok(bars[524][3] == "PolestarTarget", "what aims stays near")
+    for _, p in ipairs(K.Plan()) do ok(not p.change, "nothing left to change: " .. p.name) end
+    K.Undo() ok(alike(before, bars), "back as it was, the twins too") P.mounts = nil
     -- a low level: no gaps among the good buttons, and every macro he can have
     K, bars = start(nil, { 679, 20271, 635, 21084, 465, 498 }) W.spells = {} K.Apply() apart()
     for i = 1, 4 do ok(bars[500 + i], "the cross is full") end
     K, bars = start() for a = 501, 528 do bars[a] = { "macro", a, "M" .. a } end before = copy(bars)
-    K.Apply() ok(alike(before, bars), "a bar full of his own things stays")
+    K.Apply() local there = 0 for a, b in pairs(bars) do if b[1] == "macro" then there = there + 1 ok(a > 528, "the plan comes first") end end ok(there == 28, "his bar moves to the next page whole") K.Undo() ok(alike(before, bars), "and back")
+    for a = 501, 584 do bars[a] = { "macro", a, "M" .. a } end before = copy(bars) K.Apply() ok(alike(before, bars), "all three pages full of his own things stay") for a = 529, 584 do bars[a] = nil end
     -- random bars: nothing of his is lost, and the way back is exact
     math.randomseed(7)
     local ids = {} for id in pairs(P.NAMES) do ids[#ids + 1] = id end table.sort(ids)
@@ -955,6 +974,10 @@ do
         for _, b in pairs(before) do ok(b[1] ~= "macro" or mine[b[2]], "a macro is lost") end
         K.Undo() ok(alike(before, bars), "back as it was, round " .. round)
     end
+    -- two sets of talents: the one that is on counts; the game's own call tells of the first
+    fresh() P.Install(W) W.tab, W.group, W.sets = 3, 2, { { 0, 5, 31 }, { 2, 32, 0 } } ns = W.Load() ns.cdb.spec = "AUTO"
+    ok(ns.PadKeys.Spec() == "PALADIN_PROTECTION" and select(2, ns.Spec()) == "PALADIN_PROTECTION", "the second set is on") W.group = 1 ok(ns.PadKeys.Spec() == "PALADIN_RETRIBUTION", "the first again")
+    W.sets = nil ok(ns.PadKeys.Spec() == "PALADIN_RETRIBUTION", "no answer from the trees: as before")
     -- every other class: the plans name only spells they know, every spec fills its buttons, nothing of his is lost
     local plans, racials, count = ns.PadPlans, ns.PadRacials, 0
     for class, info in pairs(ns.Classes) do
@@ -987,7 +1010,7 @@ do
                 ok(b or a == 506 or a == 507 and not d.nomana, spec .. ": an empty button " .. a)
                 ok(not b or b[1] == "macro" or not mine[b[2]] and not seen[b[2]], spec .. ": twice, or a form, on " .. a) if b then seen[b[2]] = true end
             end
-            ok(bars[501][1] == "spell" and seen[7], spec .. ": his macro left the best button") K.List() K.Status()
+            for a = 529, 584 do if bars[a] then seen[bars[a][2]] = true end end ok(bars[501][1] == "spell" and seen[7], spec .. ": his macro left the best button") K.List() K.Status()
             for _, p in ipairs(K.Plan()) do ok(not p.change, spec .. ": a second look finds nothing") end
             K.Undo() ok(alike(before, bars), spec .. ": back")
             -- little is learned: the cross is full first, every time
