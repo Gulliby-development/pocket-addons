@@ -275,6 +275,14 @@ W.gActive = {} W.gAvail = { { questID = 8, isTrivial = true }, { questID = 9, re
 W.Fire("GOSSIP_SHOW") ok(W.Did("avail 7") == 1 and #W.did == 2, "skips gray, endless and escorts")
 W.Fire("GOSSIP_SHOW") ok(W.Did("avail 7") == 1, "a refused one is not tried in a loop")
 W.quest = 7 W.Fire("QUEST_DETAIL") ok(W.Did("accept 7") == 1, "accepts")
+do -- the client calls green quests trivial too: the level has the last word
+    local level = W.level
+    W.level, W.gAvail = 45, { { questID = 11, isTrivial = true, questLevel = 35 }, { questID = 12, isTrivial = true, questLevel = 39 } }
+    W.Fire("GOSSIP_SHOW") ok(W.Did("avail 11") == 0 and W.Did("avail 12") == 1, "a green quest at 45 is taken, a gray one is not")
+    W.trivial, C_QuestLog.GetQuestDifficultyLevel = 12, function() return 39 end
+    W.quest = 12 W.Fire("QUEST_DETAIL") ok(W.Did("accept 12") == 1, "and accepted")
+    W.level, W.trivial, C_QuestLog.GetQuestDifficultyLevel = level, nil, nil
+end
 W.quest = 155 W.Fire("QUEST_DETAIL") ok(W.Did("accept 155") == 0, "an escort waits for the player")
 W.quest, W.questPvp = 10, true W.Fire("QUEST_DETAIL") ok(W.Did("accept 10") == 0, "so does PvP") W.questPvp = false
 W.qlog = { [7] = 1 } W.quest = 7 W.Fire("QUEST_PROGRESS") ok(W.Did("complete 7") == 1, "goes on")
@@ -638,9 +646,16 @@ local function pick(name) for _, v in ipairs(ns.Clean.List()) do if v.name == na
 ns = nil cleaner({ clean = { keep = 5, keepQuests = "x" } }, { clean = { level = "a", last = { quests = 1 } } })
 ok(type(ns.db.clean.keep) == "table" and type(ns.db.clean.keepQuests) == "table" and not ns.cdb.clean.level and not ns.cdb.clean.last, "broken saves are mended")
 PocketHelper_Clean() W.Run(1) local K = ns.Clean
-ok(ns.window:IsShown() and K.Level() == 10 and ns.CleanCore.GrayLevel() == 14, "the tab opens, ten levels under")
+do -- the old Gray button saved 39 at level 45, where quests down to 36 are green
+    local level, clean = W.level, ns.cdb.clean
+    W.level, ns.cdb.clean = 45, { level = 39 }
+    ok(ns.CleanCore.GrayLevel() == 35 and K.Level() == 35, "a level the old gray button saved goes down: " .. K.Level())
+    ns.cdb.clean.level = 39 ok(K.Level() == 39, "once: a chosen one stays")
+    W.level, ns.cdb.clean = level, clean
+end
+ok(ns.window:IsShown() and K.Level() == 10 and ns.CleanCore.GrayLevel() == 13, "the tab opens, ten levels under")
 W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") ok(K.Level() == 12, "right adds a level: " .. K.Level()) W.Pad("PADDLEFT") W.Pad("PAD1") W.Pad("PAD4") W.Pad("PADDLEFT") ok(K.Level() == 10, "left, A and Y too: " .. K.Level())
-W.Pad("PADDDOWN") W.Pad("PAD1") ok(K.Level() == 14, "the gray level") W.Pad("PAD1") ok(K.Level() == 17, "the green one") K.Side(-7, pick("level"))
+W.Pad("PADDDOWN") W.Pad("PAD1") ok(K.Level() == 13, "the gray level") W.Pad("PAD1") ok(K.Level() == 17, "the green one") K.Side(-7, pick("level"))
 ok(K.Level() == 10 and #W.did == 0, "nothing goes from the settings")
 W.Pad("PAD3") W.Run(.1) ok(titles():find("z:Barrens q:50001", 1, true) and titles():find("q:50003", 1, true) and titles():find("q:50005", 1, true), "the list: " .. titles())
 ok(not titles():find("50002") and not titles():find("50004") and not titles():find("50006") and not titles():find("50007"), "high, done, elite and dungeon stay")

@@ -1,4 +1,4 @@
--- The rules of Gulli-QuestCleaner 1.18.5 (github.com/Gulliby-development/gulli-toolkit, GPLv3), written by
+-- The rules of Gulli-QuestCleaner 1.18.11 (github.com/Gulliby-development/gulli-toolkit, GPLv3), written by
 -- tools/helper/build_clean.py: change the rules there, not here. The tab is Clean.lua.
 local _, PH = ...
 local ns = {}
@@ -69,6 +69,73 @@ function ns.AllBankBags()
     local first = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) + 1
     for b = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do out[#out + 1] = b end
     return out
+end
+
+local G = {}
+ns.Game = G
+-- Is v a secret value? Always a boolean.
+function G.Secret(v)
+    return v ~= nil and issecretvalue ~= nil and issecretvalue(v) == true
+end
+
+-- Is v there and readable (not nil, not secret)?
+function G.Readable(v)
+    return v ~= nil and not G.Secret(v)
+end
+
+-- v when it is readable, else nil: `local name = G.Plain(UnitName(unit))`.
+function G.Plain(v)
+    if G.Secret(v) then return nil end
+    return v
+end
+
+-- The green range the client gives for the player's own level, or nil. On WoW Forever it is too
+-- small (5 at level 45, where the quest log still shows quests nine levels below in green), so it
+-- never makes a level gray by itself: ask G.GrayLevel.
+function G.TrivialRange()
+    local f = UnitQuestTrivialLevelRange or GetQuestGreenRange
+    if not f then return nil end
+    local ok, range = pcall(f, "player")
+    range = ok and G.Plain(range) or nil
+    return type(range) == "number" and range or nil
+end
+
+-- The highest quest level that is gray at a level (the player's own without one): the classic
+-- rule, or lower when the client says so for the player's own level.
+function G.GrayLevel(level)
+    local mine = G.Plain(UnitLevel and UnitLevel("player")) or 1
+    level = level or mine
+    local gray
+    if level <= 5 then gray = 0
+    elseif level <= 39 then gray = level - 5 - math.floor(level / 10)
+    elseif level <= 59 then gray = level - 1 - math.floor(level / 5)
+    else gray = level - 9 end
+    local range = level == mine and G.TrivialRange()
+    if range then gray = math.min(gray, level - range - 1) end
+    return math.max(0, gray)
+end
+
+-- Is a quest an NPC offers gray? `told` is what the client says; its level, when known, has the
+-- last word, since the client calls green quests trivial too.
+function G.OfferIsGray(questID, told, level)
+    if not G.Readable(told) or not told then return false end
+    if not level and questID and C_QuestLog and C_QuestLog.GetQuestDifficultyLevel then
+        local ok, l = pcall(C_QuestLog.GetQuestDifficultyLevel, questID)
+        level = ok and l or nil
+    end
+    level = G.Plain(level)
+    if type(level) ~= "number" or level <= 0 then return true end
+    return level <= G.GrayLevel()
+end
+
+-- Does the game's quest log show this quest in gray? nil when the client does not tell.
+function G.QuestIsGray(questID)
+    local f = C_PlayerInfo and C_PlayerInfo.GetContentDifficultyQuestForPlayer
+    local trivial = Enum and Enum.RelativeContentDifficulty and Enum.RelativeContentDifficulty.Trivial
+    if not f or not trivial or not questID then return nil end
+    local ok, v = pcall(f, questID)
+    if not ok or not G.Readable(v) then return nil end
+    return v == trivial
 end
 
 
@@ -169,16 +236,24 @@ function ns.GreenLevel()
 end
 
 -- The highest quest level that is gray (trivial) for the player.
-function ns.GrayLevel()
-    local level = UnitLevel("player") or 1
-    local range = (UnitQuestTrivialLevelRange and UnitQuestTrivialLevelRange("player"))
-        or (GetQuestGreenRange and GetQuestGreenRange())
-    if range then return math.max(0, level - range - 1) end
-    -- Vanilla's gray level when the client has neither call.
-    if level <= 5 then return 0 end
-    if level <= 39 then return level - 5 - math.floor(level / 10) end
-    if level <= 59 then return level - 1 - math.floor(level / 5) end
-    return level - 9
+function ns.GrayLevel() return ns.Game.GrayLevel() end
+
+-- The level saved for this character, or nil. Until 1.18.10 the Gray button took the client's
+-- green range alone and saved a level whose quests were still green: such a level goes down to
+-- the real gray level, once.
+function ns.SavedLevel()
+    local c = charDB()
+    local level = type(c.level) == "number" and c.level or nil
+    local mine, range = ns.Game.Plain(UnitLevel("player")) or 0, ns.Game.TrivialRange()
+    if not c.grayFixed and mine > 1 and range then
+        c.grayFixed = true
+        local gray = ns.GrayLevel()
+        if level and level > gray and level <= mine - range - 1 then
+            level = math.max(1, gray)
+            c.level = level
+        end
+    end
+    return level
 end
 
 local function inLog(questID)
@@ -365,12 +440,14 @@ end
 -- Quests at or below maxLevel, except the kinds the player protects. A quest that an
 -- item started is hard to take again, so it starts unticked; a quest in a chain gets a mark.
 -- opts.zone keeps only the quests of that quest log zone. A failed quest is planned at any
--- level (unless the player locked it), since it cannot be finished.
+-- level (unless the player locked it), since it cannot be finished. Up to the gray level only
+-- gray quests are meant, so one the quest log does not show in gray stays.
 function ns.PlanQuests(maxLevel, opts)
     opts = opts or {}
     local out = {}
     local D = data()
     local failed = db().offerFailed ~= false
+    local onlyGray = maxLevel <= math.max(1, ns.GrayLevel())
     for _, q in ipairs(ns.Quests()) do
         local inZone = not opts.zone or q.zone == opts.zone
         local why = protectedBy(q)
@@ -378,7 +455,8 @@ function ns.PlanQuests(maxLevel, opts)
             q.warn = "TAG_FAILED"
             q.checked = true
             out[#out + 1] = q
-        elseif inZone and q.level > 0 and q.level <= maxLevel and not why then
+        elseif inZone and q.level > 0 and q.level <= maxLevel and not why
+            and not (onlyGray and ns.Game.QuestIsGray(q.questID) == false) then
             if D.itemStart[q.questID] then
                 q.warn = "TAG_ITEM"
             elseif D.chain[q.questID] then
@@ -679,7 +757,7 @@ local function logHint()
         hinted = false
         return
     end
-    local level = charDB().level
+    local level = ns.SavedLevel()
     if hinted or not level then return end
     local count = 0
     for _, q in ipairs(ns.PlanQuests(level)) do

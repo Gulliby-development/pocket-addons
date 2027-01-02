@@ -24,7 +24,7 @@ local function tell(id, text)
     ns.Print(text)
 end
 -- Quests worth taking unseen. Gray ones give next to nothing, repeatable ones never end.
-local function wanted(q) return known(q.questID) and not q.isTrivial and not q.repeatable and not ns.EVENT_QUESTS[q.questID] end
+local function wanted(q) return known(q.questID) and not ns.CleanCore.Game.OfferIsGray(q.questID, q.isTrivial, q.questLevel) and not q.repeatable and not ns.EVENT_QUESTS[q.questID] end
 
 local function quests(active, available, takeActive, takeAvailable)
     for _, q in ipairs(active) do
@@ -75,7 +75,7 @@ ns.On("QUEST_DETAIL", function()
     local id = GetQuestID()
     if not ns.Does("quests") or not known(id) then return end
     if ns.EVENT_QUESTS[id] then return tell(id, L.EVENT_QUEST) end
-    if C_QuestLog.IsQuestTrivial and C_QuestLog.IsQuestTrivial(id) then return end
+    if C_QuestLog.IsQuestTrivial and ns.CleanCore.Game.OfferIsGray(id, C_QuestLog.IsQuestTrivial(id)) then return end
     if QuestFlagsPVP and QuestFlagsPVP() then return tell(id, L.PVP_QUEST) end
     AcceptQuest()
 end)
