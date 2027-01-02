@@ -432,6 +432,33 @@ local function showMissing(key)
     missing:Show()
 end
 
+---- The next step: the spell the tree's order says to press now. Dim while it is only waited for.
+local nextUp
+local function showNext(out)
+    local key = out and out.next
+    if type(key) ~= "string" or not R.RANKS[key] then if nextUp then nextUp:Hide() end return end
+    if not nextUp then
+        nextUp = plate("next")
+        nextUp.icon = icon(nextUp, B.SQUARE)
+        put(nextUp.icon, nextUp, 0)
+    end
+    local b = nextUp.icon
+    if b.key ~= key then
+        b.key = key
+        b.tex:SetTexture(keyTexture(key))
+        if not G.Sweep(b.cd, key) then b.cd:Clear() end
+    end
+    local hold = out.hold == true
+    if b.hold ~= hold then
+        b.hold = hold
+        b:SetAlpha(hold and .45 or 1)
+        b.tex:SetDesaturated(hold)
+        edge(b, not hold)
+    end
+    nextUp:Show()
+end
+function B.NextSweep() if nextUp and nextUp:IsShown() and nextUp.icon.key then G.Sweep(nextUp.icon.cd, nextUp.icon.key) end end
+
 ---- The swing: the kinds the tree names (0 main hand, 1 off hand, 2 shot); a Retribution paladin's main hand
 local MAIN = { W.MAIN }
 local kinds, kindsOf
@@ -515,6 +542,7 @@ local function drawMissing(out, active)
     local lack = B.Missing(out, active)
     if lack then showMissing(lack) else hide(missing) end
 end
+local function drawNext(on, out) if on then showNext(out) elseif nextUp then nextUp:Hide() end end
 local function drawSwing() if B.SwingView(GetTime()) then showSwing() end end
 function ns.Refresh()
     if not ns.db then return end
@@ -531,6 +559,7 @@ function ns.Refresh()
     ns.Try("points", drawPoints, active and tree and P.There("points"))
     ns.Try("procs", drawProcs, active and tree and P.There("procs"), tree, out)
     ns.Try("missing", drawMissing, out, active)
+    ns.Try("next", drawNext, active and tree and P.There("next"), out)
     ns.Try("swing", drawSwing)
     B.FeedPower()
     local ticking = text ~= nil or active
@@ -559,6 +588,7 @@ local function mine(unit) return not ns.Secret(unit) and unit == "player" end
 ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit) if mine(unit) then ns.Refresh() end end)
 ns.On("PLAYER_SWING", function() ns.Refresh() end)
 ns.On("SPELL_UPDATE_COOLDOWN", B.Cooldowns)
+ns.On("SPELL_UPDATE_COOLDOWN", B.NextSweep)
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_DEAD", "PLAYER_UPDATE_RESTING" }) do
     ns.On(e, function() ns.Refresh() end)
 end
