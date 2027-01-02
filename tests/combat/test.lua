@@ -191,7 +191,7 @@ do -- places
     local x, y, w, h = P.Box("cooldowns")
     ok(x == 407 and y == 489 and w == 210 and h == 26, "the row stands over the cast bar on the board")
     x, y = P.Box("timer")
-    ok(x == 623 and y == 566, "the clock stands right of the block")
+    ok(x == 489 and y == 469, "the clock stands over the row, clear of the target frame")
     W.sw, W.sh = 1365, 768
     x = P.Box("swing")
     ok(near(x, 577.5), "on a wide screen a plate goes with the middle")
@@ -219,7 +219,7 @@ do -- a guest of Pocket GUI's setup
     local t = got["PocketCombat:timer"]
     ok(t.title == "Fight timer" and t.addon == "Pocket Combat", "with their names")
     local x, y, w, h = t.box()
-    ok(x == 623 and w == 46 and h == 18, "and their boxes")
+    ok(x == 489 and w == 46 and h == 18, "and their boxes")
     t.move(10, 20, 1)
     ok(PocketCombatDB.places.timer.x == 10 and t.moved(), "the setup moves them")
     t.reset()
@@ -227,7 +227,7 @@ do -- a guest of Pocket GUI's setup
     ns = fresh(function(w) w.class = "MAGE" PocketGUI = { api = 1, Place = function(t) got[t.key] = t end } end)
     ok(got["PocketCombat:swing"].box() == nil and got["PocketCombat:timer"].box() ~= nil, "a plate the class never sees has no box")
     ns = fresh(function() PocketGUI = { api = 1, Place = function() error("broken") end } end)
-    ok(ns.Places.Box("timer") == 623, "a broken Pocket GUI changes nothing")
+    ok(ns.Places.Box("timer") == 489, "a broken Pocket GUI changes nothing")
     ns = fresh(function() PocketGUI = { Place = 1 } end)
     W.Enter(true)
     ok(ns.frames.timer.text.font == "Interface\\AddOns\\PocketGUI\\Fonts\\FiraSans-Bold.ttf" and ns.frames.timer.text.size >= 11, "Pocket GUI's letters, never under 11")
@@ -355,6 +355,20 @@ do -- the new plates: their places and Pocket GUI's setup
     ok(got["PocketCombat:points"].box() == nil and got["PocketCombat:resource"].box() ~= nil, "a paladin has the mana and no points")
 end
 
+do -- two sets of talents: the one that is on decides the row
+    local ns = fresh(function(w) w.class = "PALADIN" w.tab = 3 end)
+    local on = 2
+    C_SpecializationInfo.GetActiveSpecGroup = function() return on end
+    C_SpecializationInfo.GetCombatConfigIDForSpecGroup = function(g) return 700 + g end
+    C_Traits = C_Traits or {}
+    C_Traits.GetConfigInfo = function() return { treeIDs = { 1 } } end
+    C_Traits.GetGroupDisplayInfoByTreeID = function() return { { groupID = 1, skillLineID = 594 }, { groupID = 2, skillLineID = 267 }, { groupID = 3, skillLineID = 184 } } end
+    C_Traits.GetGroupCurrencyInfo = function(id) return { { traitNodeGroupID = id == 702 and 2 or 3, currencyInfos = { { spent = 30 } } } } end
+    W.Fire("ACTIVE_TALENT_GROUP_CHANGED") ok(ns.MainTab() == 2 and not ns.Retribution(), "Protection, the second set")
+    on = 1 W.Fire("ACTIVE_TALENT_GROUP_CHANGED") ok(ns.MainTab() == 3, "and back")
+    C_Traits = nil
+end
+
 do -- a hunter's hawks: two at most, each with its own seconds
     local ns = fresh(function(w) w.class = "HUNTER" w.tab = 2 end)
     ok(ns.Rules.RANKS.deathWish[1] == 12328 and ns.Rules.RANKS.sweepingStrikes[1] == 12292, "Death Wish is Fury's, Sweeping Strikes is of Arms")
@@ -376,6 +390,30 @@ do -- a hunter's hawks: two at most, each with its own seconds
     ok(row.fx[1].time.text == "6" and (row.effects < 2 or row.fx[2].key ~= "summonHawk"), "a hawk that flew off leaves the row")
     W.Fire("PLAYER_DEAD")
     ok(row.effects == 0 or row.fx[1].key ~= "summonHawk", "death ends them")
+end
+
+do -- a plate that fails is noted and takes no other with it; the last fight leaves a note
+    local ns = fresh()
+    local fill = ns.Block.FillRow
+    ns.Block.FillRow = function() error("row broke") end
+    W.target = true
+    W.Enter(true)
+    W.Fire("PLAYER_SWING", 3) -- told without its hand
+    W.Run(1)
+    ok(ns.frames.timer and ns.frames.timer:IsShown(), "the clock shows although the row fails")
+    ok(ns.frames.resource and ns.frames.resource:IsShown(), "and the mana bar")
+    ok(ns.frames.swing and ns.frames.swing:IsShown(), "a swing told without its hand is the main hand's")
+    local e = PocketCombatDB.errors[1]
+    ok(e and e.where == "row" and e.text:find("row broke") and e.n > 1 and #PocketCombatDB.errors == 1, "the fault is kept once, with its count")
+    ns.Block.FillRow = fill
+    W.Enter(false)
+    local l = PocketCombatDB.last
+    ok(l and l.tree == "retribution" and l.tab == 3 and l.swings == 1 and l.swing == "number,nil" and l.shown:find("timer"), "the last fight leaves a note of what was drawn")
+    ns = fresh(function() PocketCombatDB = { errors = { 1, { text = 2 }, { where = "a", text = "b", n = 1 } }, last = 5 } end)
+    ok(#PocketCombatDB.errors == 1 and PocketCombatDB.last == nil, "a broken list of faults is mended")
+    ns = fresh()
+    W.Fire("PLAYER_TARGET_CHANGED", W.SECRET)
+    ok(true, "events go on")
 end
 
 print(("%d checks, %d failed"):format(count, fails))

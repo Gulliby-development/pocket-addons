@@ -10,7 +10,8 @@ ns.frames = {}
 P.list = {
     cooldowns = { title = L.COOLDOWNS, x = 407, foot = 279, w = 210, h = 26 },
     swing = { title = L.SWING, x = 407, foot = 200, w = 210, h = 12 },
-    timer = { title = L.TIMER, x = 623, foot = 202, w = 46, h = 18 },
+    -- over the row, in the middle: right of the block the target frame's own buttons lie over it
+    timer = { title = L.TIMER, x = 489, foot = 299, w = 46, h = 18 },
     resource = { title = L.RESOURCE, x = 407, foot = 244, w = 210, h = 12 },
     points = { title = L.POINTS, x = 407, foot = 251, w = 210, h = 5 },
     procs = { title = L.PROCS, x = 295, foot = 264, w = 106, h = 34 },

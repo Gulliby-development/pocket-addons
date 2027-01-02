@@ -79,7 +79,7 @@ end
 -- nil without a tree, and when a rule breaks: then nothing of the class shows, the rest goes on
 function B.Out()
     if not ns.Tree() then return nil end
-    local ok, out = pcall(G.Show, ns.MainTab())
+    local ok, out = ns.Try("rules", G.Show, ns.MainTab())
     return ok and type(out) == "table" and out or nil
 end
 -- Something to fight is there: a fight, a little after it, or an enemy as the target
@@ -443,29 +443,46 @@ end
 ---- All of it. One hidden frame ticks while something that changes with time shows.
 local driver
 local function hide(f) if f then f:Hide() end end
-function ns.Refresh()
-    if not ns.db then return end
-    local now = GetTime()
-    local active = B.Active(now)
-    local tree = ns.Tree()
-    local out = tree and (active or P.There("missing")) and B.Out() or nil
-    local text = B.ClockText(now)
+-- Each plate is drawn by itself: one that fails is noted (ns.Fail) and never takes the others with it
+local function drawClock(text)
     if text then
         if not clock then buildClock() end
         clock.text:SetText(text)
         clock:Show()
     else hide(clock) end
-    if active and P.There("cooldowns") then
+end
+local function drawRow(on, out, now)
+    if on then
         if not row then buildRow() end
         row:Show()
         B.FillRow(out)
         paintSeal(now)
     else hide(row) end
-    if active and tree and P.There("resource") then showPower(tree) else hide(power) end
-    if active and tree and P.There("points") then showPoints() else hide(points) end
-    if active and tree and P.There("procs") then showProcs(tree, out) else hide(procs) end
+end
+local function drawPower(on, tree) if on then showPower(tree) else hide(power) end end
+local function drawPoints(on) if on then showPoints() else hide(points) end end
+local function drawProcs(on, tree, out) if on then showProcs(tree, out) else hide(procs) end end
+local function drawMissing(out, active)
     local lack = B.Missing(out, active)
     if lack then showMissing(lack) else hide(missing) end
+end
+local function drawSwing() if B.SwingView(GetTime()) then showSwing() end end
+function ns.Refresh()
+    if not ns.db then return end
+    local now = GetTime()
+    local active = B.Active(now)
+    local okTree, tree = ns.Try("tree", ns.Tree)
+    if not okTree then tree = nil end
+    local out = tree and (active or P.There("missing")) and B.Out() or nil
+    local okText, text = ns.Try("clock text", B.ClockText, now)
+    if not okText then text = nil end
+    ns.Try("clock", drawClock, text)
+    ns.Try("row", drawRow, active and P.There("cooldowns"), out, now)
+    ns.Try("power", drawPower, active and tree and P.There("resource"), tree)
+    ns.Try("points", drawPoints, active and tree and P.There("points"))
+    ns.Try("procs", drawProcs, active and tree and P.There("procs"), tree, out)
+    ns.Try("missing", drawMissing, out, active)
+    ns.Try("swing", drawSwing)
     B.FeedPower()
     local ticking = text ~= nil or active
     if ticking and not driver then
@@ -491,10 +508,7 @@ end
 
 local function mine(unit) return not ns.Secret(unit) and unit == "player" end
 ns.On("UNIT_SPELLCAST_SUCCEEDED", function(unit) if mine(unit) then ns.Refresh() end end)
-ns.On("PLAYER_SWING", function()
-    if B.SwingView(GetTime()) then showSwing() end
-    ns.Refresh()
-end)
+ns.On("PLAYER_SWING", function() ns.Refresh() end)
 ns.On("SPELL_UPDATE_COOLDOWN", B.Cooldowns)
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_DEAD", "PLAYER_UPDATE_RESTING" }) do
     ns.On(e, function() ns.Refresh() end)
@@ -503,6 +517,17 @@ ns.On("UNIT_AURA", function(unit) if mine(unit) and not ns.Fighting() then refre
 for _, e in ipairs({ "UNIT_POWER_UPDATE", "UNIT_POWER_FREQUENT" }) do
     ns.On(e, function(unit) if mine(unit) then B.FeedPower() end end)
 end
+-- A note of the last fight in the saved variables: what the addon took the character for and what it drew
+ns.On("PLAYER_REGEN_ENABLED", function()
+    local tree = ns.Tree()
+    local shown = {}
+    for key, f in pairs(ns.frames) do if f:IsShown() then shown[#shown + 1] = key end end
+    table.sort(shown)
+    ns.db.last = { at = time(), class = ns.Class(), tab = ns.MainTab() or 0, tree = tree and tostring(tree.key) or "none",
+        swings = ns.seen.swings, swing = ns.seen.swing or "none", shown = table.concat(shown, " "),
+        screen = ("%dx%d"):format(ns.Num(UIParent:GetWidth()) or 0, ns.Num(UIParent:GetHeight()) or 0) }
+    ns.seen.swings = 0
+end)
 local function read() B.ReadSeal(GetTime()) ns.Refresh() end
 ns.On("PLAYER_ENTERING_WORLD", read)
 ns.On("PLAYER_REGEN_ENABLED", read)
