@@ -5,9 +5,9 @@
 local _, ns = ...
 local P, R = ns.Places, ns.Rules
 local G, S, W = R.Game, R.Seal, R.Swings
-local B = { ICON = 26, GAP = 2, SEAL_GAP = 6, TICK = .2, MAX = 6, FX = 3, SQUARE = 34, SOON = .3 }
+local B = { ICON = 26, GAP = 2, SEAL_GAP = 6, TICK = .2, MAX = 6, FX = 4, SQUARE = 34, SOON = .3 }
 ns.Block = B
-R.MAX.cooldowns = B.MAX -- the row has room for more than the rules' three
+R.MAX.cooldowns, R.MAX.dots = B.MAX, 3 -- the row has room for more than the rules' three and two
 -- A paladin's cooldowns while the rules have no tree for the character, by their rank 1 spell, the most pressed
 -- first; only the ones the character knows get an icon
 B.SPELLS = {
