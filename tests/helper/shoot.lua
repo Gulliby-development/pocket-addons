@@ -108,7 +108,7 @@ PocketHelper_Clean() W.Run(1) save("clean") for i = 1, 9 do W.Pad("PADDDOWN") en
 W.Pad("PAD3") W.Run(1) W.Pad("PADDDOWN") W.Run(1) save("cleanlist") for i = 1, 3 do W.Pad("PADDDOWN") end W.Pad("PAD1") W.Run(1) save("cleanoff")
 -- The buttons tab: an undead paladin with a macro and a potion of his own
 ns.Close() W.Run(1)
-local P = dofile(ROOT .. "/tests/helper/padkeys.lua") P.Install(W) ns.cdb.spec = "PALADIN_PROTECTION"
+local P = dofile(ROOT .. "/tests/helper/padkeys.lua") P.Install(W) ns.cdb.spec = "PALADIN_PROTECTION" P.Flyout(9, "Blessings", { 19740, 19742, 20217, 1038, 1044, 1022 })
 P.bars[501], P.bars[502] = { "spell", 635 }, { "spell", 20271 }
 P.macros = { [121] = { "Healing Potion", I .. "INV_Potion_54", "/use item:929" } }
 ns.OpenOn("PadKeys") W.Run(1) save("keys") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PADDRIGHT") W.Pad("PAD1") W.Run(1) save("keysdone")

@@ -891,9 +891,10 @@ do
     W.Pad("PAD1") W.Run(1)
     ok(on(K, "N", 1) == "Holy Shield" and on(K, "N", 2) == "Consecration" and on(K, "N", 3) == "Judgement" and on(K, "N", 4) == "Holy Strike", "the best on the cross; no Hammer of the Righteous yet: Judgement")
     ok(bars[504][2] == 10332, "the best rank")
-    ok(on(K, "R", 8) == "Seal of Fury" and on(K, "R", 2) == "Templar's Bulwark" and on(K, "L", 8) == "Will of the Forsaken" and on(K, "L", 1) == "Cannibalize", "right trigger, racials on the left one")
-    ok(on(K, "B", 7) == "Summon Warhorse" and on(K, "B", 5) == "Blessing of Freedom" and on(K, "B", 8) == "Cleanse", "both triggers")
-    ok(on(K, "R", 5) == "Seal of the Crusader" and on(K, "R", 3) == "Seal of Righteousness" and on(K, "R", 6) == "Seal of Wisdom" and on(K, "R", 7) == "Seal of Light" and on(K, "R", 1) == "Hammer of Justice", "the seals together")
+    ok(on(K, "R", 8) == "Seal of Fury" and on(K, "R", 1) == "Templar's Bulwark" and on(K, "R", 2) == "Divine Shield" and on(K, "R", 4) == "Lay on Hands" and on(K, "L", 4) == "Will of the Forsaken" and on(K, "L", 1) == "Cannibalize", "right trigger, racials on the left one")
+    ok(on(K, "B", 8) == "Summon Warhorse" and on(K, "B", 1) == "Blessing of Freedom" and on(K, "B", 2) == "Blessing of Protection" and on(K, "B", 3) == "Blessing of Wisdom" and on(K, "B", 4) == "Blessing of Kings", "the blessings together")
+    ok(on(K, "L", 8) == "Flash of Light" and on(K, "L", 7) == "Holy Light" and on(K, "L", 5) == "Cleanse", "both heals and the dispel together")
+    ok(on(K, "R", 5) == "Seal of the Crusader" and on(K, "R", 3) == "Seal of Righteousness" and on(K, "R", 6) == "Seal of Wisdom" and on(K, "R", 7) == "Seal of Light" and on(K, "L", 6) == "Hammer of Justice", "the seals together")
     local function apart() for a, b in pairs(bars) do
         local name = b[1] == "spell" and P.NAMES[b[2]] or ""
         ok(not name:find(" Aura$") and (not name:find("^Seal ") or a >= 517 and a <= 520 or a == 515), name .. " on " .. a)
@@ -917,17 +918,28 @@ do
     K.Undo() bars[506] = nil K.Apply() ok(not bars[506] and not bars[507] and K.List()[14].ghost and K.List()[15].ghost, "two places stay free") K.Undo()
     P.macros = { [1] = { "MP", 1, "#showtooltip\n/use Minor Mana Potion" }, [121] = { "Pots", 1, "/use item:929" }, [122] = { "Healing", 1, "/cast Holy Light" } }
     before = copy(bars) K.Apply() ok(bars[506][2] == 121 and bars[507][2] == 1, "his macros are put there") K.Undo() ok(alike(before, bars), "and taken off again")
-    bars[504], bars[527] = { "macro", 121, "Pots" }, { "item", 2455 } before = copy(bars)
-    K.Apply() ok(bars[506][2] == 121 and bars[527][2] == 2455 and bars[507], "from a good button to its place; a mana potion on another trigger stays, so no second place") K.Undo() ok(alike(before, bars), "back")
-    bars[504], bars[527], P.macros = nil, nil, {} bars[504] = { "spell", 635 }
+    bars[504], bars[524] = { "macro", 121, "Pots" }, { "item", 2455 } before = copy(bars)
+    K.Apply() ok(bars[506][2] == 121 and bars[524][2] == 2455 and bars[507], "from a good button to its place; a mana potion on another trigger stays, so no second place") K.Undo() ok(alike(before, bars), "back")
+    bars[504], bars[524], P.macros = nil, nil, {} bars[504] = { "spell", 635 }
     -- the other specs, and the page that shows
     P.page = 2 W.Pad("PAD4") W.Run(1) ok(K.Spec() == "PALADIN_RETRIBUTION", "Y: another spec") K.Apply()
-    ok(on(K, "N", 1) == "Holy Strike" and bars[529][2] == 10332 and on(K, "L", 8) == "Will of the Forsaken", "on the second page") K.Undo() P.page = nil K.Apply() apart()
+    ok(on(K, "N", 1) == "Holy Strike" and bars[529][2] == 10332 and on(K, "L", 4) == "Will of the Forsaken", "on the second page") K.Undo() P.page = nil K.Apply() apart()
     K.Undo() W.Pad("PAD4") W.Run(1) K.Apply() ok(on(K, "N", 1) == "Flash of Light", "Holy") apart() K.Undo()
     -- a fight, something on the cursor, a spell the game does not give
     W.combat = true K.Apply() K.Undo() W.combat = false
     C_Spell.PickupSpell(635) local held = copy(bars) K.Apply() ok(alike(held, bars), "not over a full cursor") ClearCursor()
-    P.refused = 1279399 K.Apply() ok(K.note and not on(K, "B", 7), "a refused one leaves its place alone: " .. tostring(K.note)) P.refused = nil
+    P.refused = 1279399 K.Apply() ok(K.note and on(K, "B", 8) ~= "Summon Warhorse", "a refused one leaves its place alone: " .. tostring(K.note)) P.refused = nil
+    -- the game's own button for the blessings: in place of the single ones, Freedom and Protection beside it; the auras' one goes
+    K, bars = start() P.Flyout(9, "Blessings", { 19740, 19742, 20217, 1038, 1044, 1022, 6940 }) P.Flyout(270, "Auras", { 7294, 465 }) P.Flyout(5, "Portals", { 3561 })
+    bars[501], bars[503], bars[521] = { "flyout", 270 }, { "flyout", 5 }, { "spell", 19742 } before = copy(bars)
+    K.Apply() ok(bars[523][1] == "flyout" and bars[523][2] == 9 and on(K, "B", 1) == "Blessing of Freedom" and on(K, "B", 2) == "Blessing of Protection", "one button for the blessings")
+    local other for a, b in pairs(bars) do
+        local name = b[1] == "spell" and P.NAMES[b[2]]
+        ok(name ~= "Blessing of Wisdom" and name ~= "Blessing of Kings" and name ~= "Blessing of Might", "no single one: " .. tostring(name))
+        ok(b[1] ~= "flyout" or b[2] ~= 270, "no auras") other = other or b[1] == "flyout" and b[2] == 5
+    end
+    ok(other, "a row of other spells is his own") for _, p in ipairs(K.Plan()) do ok(not p.change, "nothing left to change") end
+    ok(K.List()[1].title, "the list draws") K.Undo() ok(alike(before, bars), "back, the auras' button too")
     -- a low level: no gaps among the good buttons, and every macro he can have
     K, bars = start(nil, { 679, 20271, 635, 21084, 465, 498 }) W.spells = {} K.Apply() apart()
     for i = 1, 4 do ok(bars[500 + i], "the cross is full") end
