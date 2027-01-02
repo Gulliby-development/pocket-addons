@@ -8,6 +8,5 @@ ns.T.de = {
     RESOURCE = "Energie",
     POINTS = "Combopunkte",
     PROCS = "Procs",
-    NEXT = "Nächster Schritt",
     MISSING = "Fehlender Buff",
 }

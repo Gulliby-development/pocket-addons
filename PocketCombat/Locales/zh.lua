@@ -8,6 +8,5 @@ ns.T.zh = {
     RESOURCE = "能量",
     POINTS = "连击点",
     PROCS = "触发",
-    NEXT = "下一步",
     MISSING = "缺少的增益",
 }

@@ -8,6 +8,5 @@ ns.T.ru = {
     RESOURCE = "Ресурс",
     POINTS = "Очки серии",
     PROCS = "Проки",
-    NEXT = "Следующий шаг",
     MISSING = "Нет баффа",
 }

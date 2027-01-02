@@ -8,6 +8,5 @@ ns.T.pt = {
     RESOURCE = "Recurso",
     POINTS = "Pontos de combo",
     PROCS = "Procs",
-    NEXT = "Próximo passo",
     MISSING = "Bônus em falta",
 }

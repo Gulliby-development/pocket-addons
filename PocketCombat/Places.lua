@@ -15,8 +15,7 @@ P.list = {
     resource = { title = L.RESOURCE, x = 407, foot = 244, w = 210, h = 12 },
     points = { title = L.POINTS, x = 407, foot = 251, w = 210, h = 5 },
     procs = { title = L.PROCS, x = 295, foot = 264, w = 106, h = 34 },
-    next = { title = L.NEXT, x = 623, foot = 264, w = 34, h = 34 },
-    missing = { title = L.MISSING, x = 659, foot = 264, w = 34, h = 34 },
+    missing = { title = L.MISSING, x = 623, foot = 264, w = 34, h = 34 },
 }
 function P.GUI(name, ...)
     local g = PocketGUI
@@ -82,7 +81,6 @@ function P.There(key)
     if key == "points" then return tree.points == "combo" end
     if key == "procs" then return some(tree.procs) or some(tree.lit) or some(tree.gates) end
     if key == "missing" then return some(tree.missing) end
-    if key == "next" then return type(tree.Next) == "function" end
     return false
 end
 function P.Share()
