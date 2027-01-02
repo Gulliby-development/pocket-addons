@@ -8,5 +8,9 @@ ns.T.pl = {
     RESOURCE = "Zasób",
     POINTS = "Punkty kombinacji",
     PROCS = "Procy",
+    CARDS = "Komunikaty",
+    STOPPED = "Przerwane",
+    MISSED = "Pudło",
+    LATE = "Za późno",
     MISSING = "Brakujący buff",
 }

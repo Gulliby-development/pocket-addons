@@ -8,5 +8,9 @@ ns.T.fr = {
     RESOURCE = "Ressource",
     POINTS = "Points de combo",
     PROCS = "Procs",
+    CARDS = "Messages",
+    STOPPED = "Interrompu",
+    MISSED = "Raté",
+    LATE = "Trop tard",
     MISSING = "Amélioration manquante",
 }

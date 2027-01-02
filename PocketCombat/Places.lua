@@ -15,6 +15,7 @@ P.list = {
     resource = { title = L.RESOURCE, x = 407, foot = 244, w = 210, h = 12 },
     points = { title = L.POINTS, x = 407, foot = 251, w = 210, h = 5 },
     procs = { title = L.PROCS, x = 295, foot = 264, w = 106, h = 34 },
+    cards = { title = L.CARDS, x = 295, foot = 300, w = 106, h = 28 },
     missing = { title = L.MISSING, x = 623, foot = 264, w = 34, h = 34 },
 }
 function P.GUI(name, ...)
@@ -72,7 +73,7 @@ end
 local function some(list) return type(list) == "table" and #list > 0 end
 function P.There(key)
     if not ns.db or ns.db[key] ~= true then return false end
-    if key == "timer" then return true end
+    if key == "timer" or key == "cards" then return true end
     local tree = ns.Tree()
     if key == "cooldowns" then return ns.Class() == "PALADIN" or tree ~= nil end
     if key == "swing" then return ns.Retribution() or (tree ~= nil and tree.swing ~= nil and tree.swing ~= false) end

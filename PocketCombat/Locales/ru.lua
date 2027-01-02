@@ -8,5 +8,9 @@ ns.T.ru = {
     RESOURCE = "Ресурс",
     POINTS = "Очки серии",
     PROCS = "Проки",
+    CARDS = "Сообщения",
+    STOPPED = "Сбито",
+    MISSED = "Промах",
+    LATE = "Поздно",
     MISSING = "Нет баффа",
 }

@@ -10,7 +10,7 @@
 ## Notes-ptBR: O que uma luta pede numa tela pequena, para cada classe: recargas, seus efeitos, recurso, golpe, procs e relógio da luta.
 ## Notes-zhCN: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
 ## Notes-zhTW: 小屏幕上战斗所需，适用于每个职业：冷却、自身效果、能量、挥击、触发和战斗计时。
-## Version: 0.2.9
+## Version: 0.3.0
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\PocketCombat\icon
 ## OptionalDeps: PocketGUI
@@ -32,6 +32,7 @@ Rules\Rules.lua
 Rules\Swing.lua
 Rules\Seals.lua
 Rules\Tank.lua
+Rules\Interrupt.lua
 Rules\Game.lua
 Rules\Classes\DRUID.lua
 Rules\Classes\HUNTER.lua
