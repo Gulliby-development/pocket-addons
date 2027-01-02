@@ -497,5 +497,21 @@ do -- a tank's debuffs and a rogue's Garrote show their time and never nag
     ok(fx("thunderClap") and fx("thunderClap").time.text == "10", "once cast, its time shows")
 end
 
+do -- a tank's big defensive runs in the row by our own clock
+    local ns = fresh(function(w) w.class = "WARRIOR" w.tab = 3 w.names[871] = "Shield Wall" w.known[871] = true end)
+    ok(ns.Rules.RANKS.shieldWall[1] == 871, "Shield Wall is a known key")
+    W.target = true
+    W.Enter(true)
+    W.Cast(871)
+    local b = ns.frames.cooldowns.fx[1]
+    ok(b.key == "shieldWall" and b.time.text == "12", "Shield Wall shows its 12 seconds first in the row")
+    W.Run(9.5)
+    ok(b.state == "low" and b.time.color[2] == .3, "red shortly before it ends")
+    W.Run(3)
+    ok(ns.frames.cooldowns.fx[1].key ~= "shieldWall" or not ns.frames.cooldowns.fx[1]:IsShown(), "and gone after")
+    W.Cast(871) W.Fire("PLAYER_DEAD")
+    ok(#ns.Rules.Tank.Now(W.now) == 0, "death ends it")
+end
+
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)
