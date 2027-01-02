@@ -96,6 +96,9 @@ C_Spell = {
     -- the game hands out a cooldown it draws itself; its numbers are hidden
     GetSpellCooldownDuration = function(id) return { spell = id } end,
     GetSpellCooldown = function() return W.combat and SECRET or { startTime = 0, duration = 0 } end,
+    -- usable is plain in a fight too; a spell that waits for its moment says no until then
+    IsSpellUsable = function(id) if W.unusable and W.unusable[id] then return false, false end return true, false end,
+    IsSpellInRange = function() return true end,
 }
 C_UnitAuras = { GetPlayerAuraBySpellID = function(id)
     if W.combat or W.hideAuras then return SECRET end

@@ -447,5 +447,21 @@ do -- the copies of a seal matter only with Unsealed Wrath; each tree asks for i
     ok(ns.Block.SealView(W.now).copies == 1 and ns.frames.cooldowns.icons[1].lit == false, "with the talent the swings count and Judgement waits")
 end
 
+do -- Hammer of Wrath in the row: dim until the target is low, lit with a thick edge then
+    local ns = fresh(function(w) w.known[24275] = true w.unusable = { [24275] = true } end)
+    W.target = true
+    W.Enter(true)
+    local how
+    for _, b in ipairs(ns.frames.cooldowns.icons) do if b.spell == 24275 then how = b end end
+    ok(how and how.wait == true and how.alpha == .4 and how.lit == false, "above a fifth of its health Hammer of Wrath is dim")
+    W.unusable = nil
+    W.Run(.3)
+    ok(how.wait == false and how.alpha == 1 and how.lit == true and how.edge and how.edge:IsShown(), "and lit with its edge once the game says it can be used")
+    ok(ns.frames.procs.lit:IsShown() and ns.frames.procs.lit.key == "hammerOfWrath", "the square left of the block says the same")
+    W.unusable = { [24275] = true }
+    W.Run(.3)
+    ok(how.wait == true and not how.edge:IsShown(), "and dim again")
+end
+
 print(("%d checks, %d failed"):format(count, fails))
 os.exit(fails == 0 and 0 or 1)
