@@ -27,7 +27,7 @@ local function region()
         HookScript = function(s, k, fn) local o = s.scripts[k] s.scripts[k] = function(...) if o then o(...) end fn(...) end end,
         SetValue = function(s, v) s.value = v end, SetMinMaxValues = function(s, a, b) s.min, s.max = a, b end,
         GetLeft = function() return 60 end, GetTop = function() return 700 end, GetCenter = function() return 512, 384 end,
-        GetFrameLevel = function() return 1 end, SetScale = function(s, v) s.scale = v end, GetScale = function(s) return s.scale or 1 end, GetEffectiveScale = function() return 1 end,
+        SetFrameLevel = function(s, v) s.level = v end, GetFrameLevel = function(s) return s.level or 1 end, SetScale = function(s, v) s.scale = v end, GetScale = function(s) return s.scale or 1 end, GetEffectiveScale = function() return 1 end,
         SetFont = function() return true end, GetFont = function() return "f", 12, "" end,
         SetPropagateKeyboardInput = function(s, v) if W.combat then W.blocked[#W.blocked + 1] = "propagate" end s.prop = v end }
     return setmetatable(r, { __index = function(_, k) return own[k] or (type(k) == "string" and k:match("^[A-Z]") and noop) or nil end })
@@ -44,6 +44,7 @@ function CreateFrame(_, name, ...)
     W.frames[#W.frames + 1] = f
     if name then _G[name] = f end
     local by = ...
+    f.GetParent = function() return by end
     if (select(2, ...) or ""):find("Secure") then
         -- a secure button and what holds it: nothing about them changes in a fight
         for _, g in ipairs({ f, by ~= UIParent and by or nil }) do

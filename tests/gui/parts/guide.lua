@@ -216,3 +216,23 @@ test("guide: the dungeon list: switched off in Polestar, odd answers, an older P
     Polestar.UI.DungeonTracker = nil G.Draw()
     PolestarDungeonTracker = nil forget()
 end)
+
+test("guide: a drawing never takes a button away under the finger, and the game's unseen tracker lies under the plate", function()
+    local _, G = load()
+    local f, gone = PocketGUIGuide, {}
+    local function watch(name, b) local hide = b.Hide b.Hide = function(s) if s:IsShown() then gone[#gone + 1] = name end hide(s) end end
+    local function page(names) for _, n in ipairs(names) do same(f[n]:IsShown(), true, n) watch(n, f[n]) end end
+    page({ "prev", "next", "pause", "dots", "step", "note" })
+    -- the rows of the goals and the round button of one: they are the other buttons of the plate's page
+    local page_ = f.prev:GetParent()
+    for _, b in ipairs(W.frames) do if b:GetParent() == page_ and b.mark and b:IsShown() then watch("row", b) if b.tick:IsShown() then watch("tick", b.tick) end end end
+    for _ = 1, 5 do Polestar.Set("x", 1) W.Run(.3) end
+    same(table.concat(gone, " "), "", "step")
+    f.dots.scripts.OnClick() gone = {} watch("menu", f.menu) G.Draw() G.Draw() same(table.concat(gone, " "), "", "menu")
+    f.pause.scripts.OnClick() W.Run(.3) gone = {} watch("go on", f.wide)
+    for _ = 1, 5 do Polestar.Set("x", 1) W.Run(.3) end
+    same(table.concat(gone, " "), "", "paused") same(f.next:IsShown(), false)
+    f.wide.scripts.OnClick() W.Run(.3) same(f.wide:IsShown(), false) same(f.next:IsShown(), true)
+    same(page_:GetFrameLevel() >= 100, true, "over the tracker")
+    forget()
+end)
